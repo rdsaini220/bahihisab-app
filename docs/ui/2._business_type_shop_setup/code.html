@@ -1,0 +1,219 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1-Minute Shop Setup — BahiHisab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#07382D',
+        'on-primary': '#FFFFFF',
+        'highlight': '#A3E635',
+        'on-highlight': '#07382D',
+        'emerald': '#00AF66',
+        'emerald-dark': '#07382D',
+        'emerald-soft': '#E6F7EF',
+        'on-emerald-soft': '#07382D',
+        'background': '#FFFFFF',
+        'on-background': '#09090B',
+        'surface': '#F4F4F5',
+        'on-surface': '#09090B',
+        'text-secondary': '#52525B',
+        'border': '#E4E4E7',
+        'success': '#0B8057',
+        'success-soft': '#E7FAF3',
+        'on-success-soft': '#07382D',
+        'warning': '#866D0B',
+        'warning-soft': '#FEF9C3',
+        'on-warning-soft': '#713F12',
+        'error': '#C44343',
+        'error-soft': '#FEECEC',
+        'on-error-soft': '#991B1B',
+        'info': '#1474BA',
+        'info-soft': '#E8F5FE',
+        'on-info-soft': '#0C4A6E',
+        'scrim': '#07382D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Roboto"', 'sans-serif'],
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-[390px] mx-auto px-page-margin py-gutter-lg flex flex-col justify-between bg-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div class="flex flex-col gap-gutter-lg">
+      <!-- Top Progress & Heading -->
+      <header class="flex flex-col gap-gutter-md pt-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="w-full h-2 rounded-full bg-surface border border-border overflow-hidden">
+            <div class="h-full w-full bg-emerald rounded-full"></div>
+          </div>
+          <span data-design-text-token="label-sm" class="text-label-sm text-emerald-dark shrink-0 tabular-nums">100%</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary">Setup Your Business</h1>
+          <p data-design-text-token="body-md" class="text-body-md text-text-secondary">Choose your store type to unlock tailored tools</p>
+        </div>
+      </header>
+
+      <!-- Business Type Grid -->
+      <section class="flex flex-col gap-gutter-sm">
+        <span data-design-text-token="label-lg" class="text-label-lg text-on-surface">Select Business Type</span>
+        <div class="grid grid-cols-1 gap-gutter-sm">
+          <!-- Selected: Kirana / Grocery -->
+          <button type="button" aria-pressed="true" class="w-full rounded-lg bg-emerald-soft/60 border-2 border-emerald p-gutter-md flex items-center justify-between gap-gutter-sm text-left">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <div class="w-10 h-10 rounded-md bg-primary text-highlight flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">shopping_basket</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="text-title-md text-primary">Kirana / Grocery</span>
+                <span data-design-text-token="body-sm" class="text-body-sm text-emerald-dark">Enables Loose Items &amp; Expiry</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[22px] text-emerald-dark shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          </button>
+
+          <!-- Medical / Pharmacy -->
+          <button type="button" aria-pressed="false" class="w-full rounded-lg bg-surface border border-border p-gutter-md flex items-center justify-between gap-gutter-sm text-left">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <div class="w-10 h-10 rounded-md bg-background border border-border text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">medication</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="text-title-md text-on-surface">Medical / Pharmacy</span>
+                <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary">Enables Batch No., Expiry &amp; Salt</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Garments -->
+          <button type="button" aria-pressed="false" class="w-full rounded-lg bg-surface border border-border p-gutter-md flex items-center justify-between gap-gutter-sm text-left">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <div class="w-10 h-10 rounded-md bg-background border border-border text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">checkroom</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="text-title-md text-on-surface">Garments</span>
+                <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary">Enables Size &amp; Color Variants</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Hardware & General Store (2-column compact) -->
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" aria-pressed="false" class="rounded-lg bg-surface border border-border p-gutter-sm flex flex-col gap-gutter-xs text-left">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">hardware</span>
+              <span data-design-text-token="label-lg" class="text-label-lg text-on-surface">Hardware</span>
+              <span data-design-text-token="label-sm" class="text-label-sm text-text-secondary">Unit/Box &amp; Bulk</span>
+            </button>
+            <button type="button" aria-pressed="false" class="rounded-lg bg-surface border border-border p-gutter-sm flex flex-col gap-gutter-xs text-left">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">storefront</span>
+              <span data-design-text-token="label-lg" class="text-label-lg text-on-surface">General Store</span>
+              <span data-design-text-token="label-sm" class="text-label-sm text-text-secondary">Standard Scan &amp; Bill</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Form Fields -->
+      <section class="flex flex-col gap-gutter-md">
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="text-label-sm text-on-surface">Shop Name</span>
+          <div class="flex items-center w-full min-h-[48px] rounded-md bg-surface border border-border px-gutter-md gap-gutter-sm focus-within:border-primary focus-within:bg-background">
+            <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">storefront</span>
+            <input type="text" placeholder="Sharma Kirana Store" class="w-full border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-text-secondary focus:ring-0">
+          </div>
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="text-label-sm text-on-surface">GSTIN (Optional)</span>
+          <input type="text" placeholder="e.g. 07AABCU9603R1ZM" class="w-full min-h-[48px] px-gutter-md rounded-md bg-surface border border-border text-body-md text-on-surface placeholder:text-text-secondary focus:border-primary focus:bg-background focus:ring-0">
+        </label>
+
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="text-label-sm text-on-surface">UPI ID for Payment QR (Optional)</span>
+          <div class="flex items-center w-full min-h-[48px] rounded-md bg-surface border border-border px-gutter-md gap-gutter-sm focus-within:border-primary focus-within:bg-background">
+            <span class="material-symbols-outlined text-[20px] text-emerald-dark shrink-0" aria-hidden="true">qr_code_2</span>
+            <input type="text" placeholder="sharmakirana@okaxis" class="w-full border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-text-secondary focus:ring-0">
+          </div>
+        </label>
+
+        <!-- Helper Pill -->
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-emerald-soft text-on-emerald-soft self-start">
+          <span class="material-symbols-outlined text-[16px] text-emerald-dark" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Features will auto-customize for your business type</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom CTA -->
+    <footer class="pt-gutter-md pb-gutter-sm">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[56px] px-gutter-lg rounded-lg bg-primary text-on-primary font-label transition-colors duration-state-change ease-state-change hover:opacity-95 active:scale-[0.99]">
+        <span data-design-text-token="label-lg" class="text-label-lg">Start Using BahiHisab</span>
+        <span class="material-symbols-outlined text-[22px] text-highlight" aria-hidden="true">arrow_forward</span>
+      </button>
+    </footer>
+
+  </main>
+
+
+</body></html>

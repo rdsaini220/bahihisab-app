@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barcode Scanner &amp; Live Cart — BahiHisab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#07382D',
+        'on-primary': '#FFFFFF',
+        'highlight': '#A3E635',
+        'on-highlight': '#07382D',
+        'emerald': '#00AF66',
+        'emerald-dark': '#07382D',
+        'emerald-soft': '#E6F7EF',
+        'on-emerald-soft': '#07382D',
+        'background': '#FFFFFF',
+        'on-background': '#09090B',
+        'surface': '#F4F4F5',
+        'on-surface': '#09090B',
+        'text-secondary': '#52525B',
+        'border': '#E4E4E7',
+        'success': '#0B8057',
+        'success-soft': '#E7FAF3',
+        'on-success-soft': '#07382D',
+        'warning': '#866D0B',
+        'warning-soft': '#FEF9C3',
+        'on-warning-soft': '#713F12',
+        'error': '#C44343',
+        'error-soft': '#FEECEC',
+        'on-error-soft': '#991B1B',
+        'info': '#1474BA',
+        'info-soft': '#E8F5FE',
+        'on-info-soft': '#0C4A6E',
+        'scrim': '#07382D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Roboto"', 'sans-serif'],
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-scrim text-on-background font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col justify-between bg-scrim" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top 55%: Camera Viewfinder -->
+    <section class="relative flex-1 min-h-[420px] px-page-margin pt-gutter-md pb-gutter-lg flex flex-col justify-between bg-scrim text-on-primary">
+      <!-- Top Controls -->
+      <header class="flex items-center justify-between z-10">
+        <button data-component-id="button-icon-overlay" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to Home" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-on-primary/15 text-on-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <div class="flex items-center gap-gutter-sm">
+          <button data-component-id="button-icon-overlay" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle Flashlight" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-on-primary/15 text-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">flashlight_on</span>
+          </button>
+          <button data-component-id="button-icon-overlay" data-component-type="button" data-component-variant="icon" type="button" aria-label="Manual Barcode Entry" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-on-primary/15 text-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">keyboard</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scanning Frame with Neon Green Corner Brackets -->
+      <div class="my-auto mx-auto w-64 h-44 relative flex items-center justify-center">
+        <!-- 4 Corner Brackets -->
+        <span class="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-highlight rounded-tl-md"></span>
+        <span class="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-highlight rounded-tr-md"></span>
+        <span class="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-highlight rounded-bl-md"></span>
+        <span class="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-highlight rounded-br-md"></span>
+
+        <!-- Sample Product Barcode Inside Frame -->
+        <div class="px-gutter-md py-gutter-sm rounded-sm bg-background/90 flex flex-col items-center gap-gutter-xs">
+          <svg width="108" height="36" viewBox="0 0 108 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="2" y="2" width="4" height="32" fill="#121212"></rect>
+            <rect x="9" y="2" width="2" height="32" fill="#121212"></rect>
+            <rect x="14" y="2" width="6" height="32" fill="#121212"></rect>
+            <rect x="24" y="2" width="3" height="32" fill="#121212"></rect>
+            <rect x="30" y="2" width="2" height="32" fill="#121212"></rect>
+            <rect x="36" y="2" width="5" height="32" fill="#121212"></rect>
+            <rect x="45" y="2" width="3" height="32" fill="#121212"></rect>
+            <rect x="52" y="2" width="6" height="32" fill="#121212"></rect>
+            <rect x="62" y="2" width="2" height="32" fill="#121212"></rect>
+            <rect x="68" y="2" width="4" height="32" fill="#121212"></rect>
+            <rect x="76" y="2" width="3" height="32" fill="#121212"></rect>
+            <rect x="83" y="2" width="5" height="32" fill="#121212"></rect>
+            <rect x="92" y="2" width="2" height="32" fill="#121212"></rect>
+            <rect x="98" y="2" width="6" height="32" fill="#121212"></rect>
+          </svg>
+          <span data-design-text-token="label-sm" class="text-label-sm text-on-background tabular-nums">8901491101837</span>
+        </div>
+
+        <!-- Laser Line -->
+        <div class="absolute inset-x-3 top-1/2 h-1 rounded-full bg-highlight"></div>
+      </div>
+
+      <!-- Floating Confirmation Toast -->
+      <div class="mx-auto inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-primary border border-highlight/40 text-on-primary shadow-md">
+        <span class="material-symbols-outlined text-[18px] text-highlight" aria-hidden="true">check_circle</span>
+        <span data-design-text-token="label-sm" class="text-label-sm">✓ Scanned: Fortune Oil 1L (+1)</span>
+      </div>
+    </section>
+
+    <!-- Bottom 45%: White Rounded Bottom Sheet -->
+    <section class="bg-background rounded-t-xl px-page-margin pt-gutter-md pb-gutter-md flex flex-col gap-gutter-md">
+      <!-- Sheet Handle & Header -->
+      <div class="w-10 h-1 rounded-full bg-border mx-auto"></div>
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-background tabular-nums">Current Bill (3 Items)</h1>
+        <button data-component-id="chip-quick-add" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-emerald-soft text-on-emerald-soft shrink-0">
+          <span data-design-text-token="label-sm" class="text-label-sm">+ Quick Add</span>
+        </button>
+      </div>
+
+      <!-- Cart Item Rows -->
+      <div class="flex flex-col divide-y divide-border">
+        <!-- Item 1 -->
+        <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Parle-G 100g</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary tabular-nums">₹10 / unit</span>
+          </div>
+          <div class="flex items-center gap-gutter-md shrink-0">
+            <div class="inline-flex items-center gap-gutter-sm rounded-full bg-surface border border-border px-gutter-xs py-gutter-xs">
+              <button type="button" aria-label="Decrease quantity" class="w-7 h-7 rounded-full bg-background border border-border flex items-center justify-center text-on-surface">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+              </button>
+              <span data-design-text-token="label-lg" class="text-label-lg text-on-surface tabular-nums w-5 text-center">1</span>
+              <button type="button" aria-label="Increase quantity" class="w-7 h-7 rounded-full bg-background border border-border text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+            <span data-design-text-token="title-md" class="text-title-md text-on-surface tabular-nums w-12 text-right">₹10</span>
+          </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Fortune Oil 1L</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary tabular-nums">₹145 / unit</span>
+          </div>
+          <div class="flex items-center gap-gutter-md shrink-0">
+            <div class="inline-flex items-center gap-gutter-sm rounded-full bg-surface border border-border px-gutter-xs py-gutter-xs">
+              <button type="button" aria-label="Decrease quantity" class="w-7 h-7 rounded-full bg-background border border-border flex items-center justify-center text-on-surface">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+              </button>
+              <span data-design-text-token="label-lg" class="text-label-lg text-on-surface tabular-nums w-5 text-center">1</span>
+              <button type="button" aria-label="Increase quantity" class="w-7 h-7 rounded-full bg-background border border-border text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+            <span data-design-text-token="title-md" class="text-title-md text-on-surface tabular-nums w-12 text-right">₹145</span>
+          </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Tata Salt 1kg</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary tabular-nums">₹28 / unit</span>
+          </div>
+          <div class="flex items-center gap-gutter-md shrink-0">
+            <div class="inline-flex items-center gap-gutter-sm rounded-full bg-surface border border-border px-gutter-xs py-gutter-xs">
+              <button type="button" aria-label="Decrease quantity" class="w-7 h-7 rounded-full bg-background border border-border flex items-center justify-center text-on-surface">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+              </button>
+              <span data-design-text-token="label-lg" class="text-label-lg text-on-surface tabular-nums w-5 text-center">1</span>
+              <button type="button" aria-label="Increase quantity" class="w-7 h-7 rounded-full bg-background border border-border text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+            <span data-design-text-token="title-md" class="text-title-md text-on-surface tabular-nums w-12 text-right">₹28</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Footer Bar -->
+      <footer class="pt-gutter-sm border-t border-border flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col">
+          <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary">Total</span>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background tabular-nums">₹183</span>
+        </div>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-sm min-h-[52px] px-gutter-lg rounded-lg bg-primary text-on-primary font-label">
+          <span data-design-text-token="label-lg" class="text-label-lg">Generate Bill</span>
+          <span class="material-symbols-outlined text-[20px] text-highlight" aria-hidden="true">arrow_forward</span>
+        </button>
+      </footer>
+    </section>
+
+  </main>
+
+
+</body></html>

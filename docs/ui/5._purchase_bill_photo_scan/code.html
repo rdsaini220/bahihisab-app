@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Purchase Bill Photo Scan — BahiHisab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#07382D',
+        'on-primary': '#FFFFFF',
+        'highlight': '#A3E635',
+        'on-highlight': '#07382D',
+        'emerald': '#00AF66',
+        'emerald-dark': '#07382D',
+        'emerald-soft': '#E6F7EF',
+        'on-emerald-soft': '#07382D',
+        'background': '#FFFFFF',
+        'on-background': '#09090B',
+        'surface': '#F4F4F5',
+        'on-surface': '#09090B',
+        'text-secondary': '#52525B',
+        'border': '#E4E4E7',
+        'success': '#0B8057',
+        'success-soft': '#E7FAF3',
+        'on-success-soft': '#07382D',
+        'warning': '#866D0B',
+        'warning-soft': '#FEF9C3',
+        'on-warning-soft': '#713F12',
+        'error': '#C44343',
+        'error-soft': '#FEECEC',
+        'on-error-soft': '#991B1B',
+        'info': '#1474BA',
+        'info-soft': '#E8F5FE',
+        'on-info-soft': '#0C4A6E',
+        'scrim': '#07382D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Roboto"', 'sans-serif'],
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-sm flex items-center justify-between gap-gutter-sm border-b border-border bg-background sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface border border-border text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-background">Purchase Bill Scan</h1>
+      </div>
+      <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-soft text-on-emerald-soft text-label-sm">
+        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">auto_awesome</span>
+        AI OCR
+      </span>
+    </header>
+
+    <main class="px-page-margin py-gutter-md flex flex-col gap-gutter-md flex-1">
+
+      <!-- Captured Bill Preview Area -->
+      <section class="relative rounded-lg bg-scrim p-gutter-md overflow-hidden border border-border">
+        <div class="flex items-center gap-gutter-md">
+          <!-- Mock Paper Bill Thumbnail -->
+          <div class="relative w-20 h-24 rounded-sm bg-background p-gutter-xs shrink-0 overflow-hidden border border-border">
+            <div class="flex flex-col gap-1">
+              <div class="h-1.5 w-12 bg-primary/80 rounded-full"></div>
+              <div class="h-1 w-10 bg-text-secondary/40 rounded-full"></div>
+              <div class="border-t border-border my-1"></div>
+              <div class="h-1 w-full bg-text-secondary/30 rounded-full"></div>
+              <div class="h-1 w-14 bg-text-secondary/30 rounded-full"></div>
+              <div class="h-1 w-full bg-text-secondary/30 rounded-full"></div>
+              <div class="h-1 w-12 bg-text-secondary/30 rounded-full"></div>
+              <div class="border-t border-border my-1"></div>
+              <div class="h-1.5 w-10 bg-emerald rounded-full self-end"></div>
+            </div>
+            <!-- Green Scanning Beam Overlay -->
+            <div class="absolute inset-x-0 top-1/2 h-1 bg-highlight"></div>
+            <div class="absolute inset-x-0 top-1/2 h-4 -mt-2 bg-emerald/20"></div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs flex-1 min-w-0">
+            <span data-design-text-token="label-sm" class="text-label-sm text-highlight">Supplier Bill Captured</span>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-primary/80">Mahavir_INV8842.jpg</p>
+            <div class="pt-gutter-xs">
+              <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-background/15 text-on-primary border border-on-primary/20">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">photo_camera</span>
+                <span data-design-text-token="label-sm" class="text-label-sm">Re-take</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI Extraction Status Banner -->
+      <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-emerald-soft text-on-emerald-soft border border-emerald/25">
+        <span class="material-symbols-outlined text-[18px] text-emerald-dark shrink-0" aria-hidden="true">check_circle</span>
+        <span data-design-text-token="label-sm" class="text-label-sm">AI Extracted 6 Items • Ready to Review</span>
+      </div>
+
+      <!-- Extracted Invoice Header Form -->
+      <section data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-surface border border-border p-gutter-md flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="text-title-md text-on-surface">Invoice Details</h2>
+
+        <div class="flex flex-col gap-[4px]">
+          <label for="supplier-name" data-design-text-token="label-sm" class="text-label-sm text-text-secondary">Supplier Name</label>
+          <input id="supplier-name" type="text" value="Mahavir Distributors" class="w-full h-11 px-gutter-md rounded-md bg-background border border-border text-body-md text-on-background focus:border-primary focus:ring-0">
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="flex flex-col gap-[4px]">
+            <label for="invoice-no" data-design-text-token="label-sm" class="text-label-sm text-text-secondary">Invoice No.</label>
+            <input id="invoice-no" type="text" value="INV-8842" class="w-full h-11 px-gutter-md rounded-md bg-background border border-border text-body-md text-on-background tabular-nums focus:border-primary focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-[4px]">
+            <label for="invoice-date" data-design-text-token="label-sm" class="text-label-sm text-text-secondary">Invoice Date</label>
+            <input id="invoice-date" type="text" value="22 Dec 2026" class="w-full h-11 px-gutter-md rounded-md bg-background border border-border text-body-md text-on-background tabular-nums focus:border-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-gutter-xs border-t border-border">
+          <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary">Total Invoice Amount</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">₹14,280</span>
+        </div>
+      </section>
+
+      <!-- Detected Items List -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="text-title-md text-on-background">Detected Items (6)</h2>
+          <span data-design-text-token="label-sm" class="text-label-sm text-emerald-dark">6 Selected</span>
+        </div>
+
+        <!-- Item 1 -->
+        <div class="rounded-md bg-surface border border-border p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <label class="flex items-center gap-gutter-sm min-w-0 flex-1 cursor-pointer">
+              <input type="checkbox" checked class="w-4 h-4 rounded-sm text-primary border-border focus:ring-0">
+              <span data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Fortune Sunlite Oil 1L</span>
+            </label>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-1 rounded-full bg-background border border-border text-label-sm text-on-surface tabular-nums shrink-0">Qty: 24</span>
+          </div>
+          <div class="pl-6 grid grid-cols-3 gap-gutter-xs text-body-sm text-text-secondary tabular-nums">
+            <span>Buy: <strong class="text-on-surface">₹128</strong></span>
+            <span>MRP: <strong class="text-on-surface">₹155</strong></span>
+            <span>Exp: <strong class="text-on-surface">08/27</strong></span>
+          </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="rounded-md bg-surface border border-border p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <label class="flex items-center gap-gutter-sm min-w-0 flex-1 cursor-pointer">
+              <input type="checkbox" checked class="w-4 h-4 rounded-sm text-primary border-border focus:ring-0">
+              <span data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Aashirvaad Atta 5kg</span>
+            </label>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-1 rounded-full bg-background border border-border text-label-sm text-on-surface tabular-nums shrink-0">Qty: 15</span>
+          </div>
+          <div class="pl-6 grid grid-cols-3 gap-gutter-xs text-body-sm text-text-secondary tabular-nums">
+            <span>Buy: <strong class="text-on-surface">₹210</strong></span>
+            <span>MRP: <strong class="text-on-surface">₹255</strong></span>
+            <span>Exp: <strong class="text-on-surface">03/27</strong></span>
+          </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="rounded-md bg-surface border border-border p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <label class="flex items-center gap-gutter-sm min-w-0 flex-1 cursor-pointer">
+              <input type="checkbox" checked class="w-4 h-4 rounded-sm text-primary border-border focus:ring-0">
+              <span data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Tata Salt 1kg</span>
+            </label>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-1 rounded-full bg-background border border-border text-label-sm text-on-surface tabular-nums shrink-0">Qty: 50</span>
+          </div>
+          <div class="pl-6 grid grid-cols-3 gap-gutter-xs text-body-sm text-text-secondary tabular-nums">
+            <span>Buy: <strong class="text-on-surface">₹23</strong></span>
+            <span>MRP: <strong class="text-on-surface">₹28</strong></span>
+            <span>Exp: <strong class="text-on-surface">12/28</strong></span>
+          </div>
+        </div>
+
+        <!-- Item 4 -->
+        <div class="rounded-md bg-surface border border-border p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <label class="flex items-center gap-gutter-sm min-w-0 flex-1 cursor-pointer">
+              <input type="checkbox" checked class="w-4 h-4 rounded-sm text-primary border-border focus:ring-0">
+              <span data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Parle-G Gold 100g</span>
+            </label>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-1 rounded-full bg-background border border-border text-label-sm text-on-surface tabular-nums shrink-0">Qty: 100</span>
+          </div>
+          <div class="pl-6 grid grid-cols-3 gap-gutter-xs text-body-sm text-text-secondary tabular-nums">
+            <span>Buy: <strong class="text-on-surface">₹8.20</strong></span>
+            <span>MRP: <strong class="text-on-surface">₹10</strong></span>
+            <span>Exp: <strong class="text-on-surface">06/27</strong></span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Sticky CTA -->
+    <footer class="px-page-margin py-gutter-md bg-background border-t border-border sticky bottom-0 z-20">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full h-12 rounded-lg bg-primary text-on-primary flex items-center justify-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] text-highlight" aria-hidden="true">inventory</span>
+        <span data-design-text-token="label-lg" class="text-label-lg">Save Purchase &amp; Update Stock</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>

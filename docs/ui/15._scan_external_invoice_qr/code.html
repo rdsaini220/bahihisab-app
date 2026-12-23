@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scan External Invoice QR — BahiHisab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#07382D',
+        'on-primary': '#FFFFFF',
+        'highlight': '#A3E635',
+        'on-highlight': '#07382D',
+        'emerald': '#00AF66',
+        'emerald-dark': '#07382D',
+        'emerald-soft': '#E6F7EF',
+        'on-emerald-soft': '#07382D',
+        'background': '#FFFFFF',
+        'on-background': '#09090B',
+        'surface': '#F4F4F5',
+        'on-surface': '#09090B',
+        'text-secondary': '#52525B',
+        'border': '#E4E4E7',
+        'success': '#0B8057',
+        'success-soft': '#E7FAF3',
+        'on-success-soft': '#07382D',
+        'warning': '#866D0B',
+        'warning-soft': '#FEF9C3',
+        'on-warning-soft': '#713F12',
+        'error': '#C44343',
+        'error-soft': '#FEECEC',
+        'on-error-soft': '#991B1B',
+        'info': '#1474BA',
+        'info-soft': '#E8F5FE',
+        'on-info-soft': '#0C4A6E',
+        'scrim': '#07382D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Roboto"', 'sans-serif'],
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-scrim text-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-scrim flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top 45%: Camera Viewfinder -->
+    <section class="relative flex flex-col justify-between p-gutter-md min-h-[340px]">
+      <!-- Top Controls -->
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <button type="button" aria-label="Back" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-background/15 text-on-primary border border-on-primary/20">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <span data-design-text-token="label-lg" class="text-label-lg text-on-primary">Scan Supplier Invoice QR</span>
+        <button type="button" aria-label="Toggle Flashlight" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-background/15 text-on-primary border border-on-primary/20">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">flashlight_on</span>
+        </button>
+      </header>
+
+      <!-- QR Scanning Frame -->
+      <div class="my-auto flex flex-col items-center gap-gutter-sm">
+        <div class="relative w-44 h-44 flex items-center justify-center">
+          <!-- Neon Green Corner Brackets -->
+          <span class="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-highlight rounded-tl-md"></span>
+          <span class="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-highlight rounded-tr-md"></span>
+          <span class="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-highlight rounded-bl-md"></span>
+          <span class="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-highlight rounded-br-md"></span>
+
+          <!-- Mock Supplier QR Inside Frame -->
+          <svg width="112" height="112" viewBox="0 0 44 44" fill="none" aria-label="Supplier Smart Invoice QR">
+            <rect width="44" height="44" rx="4" fill="#FFFFFF" fill-opacity="0.95"></rect>
+            <rect x="4" y="4" width="12" height="12" rx="2" stroke="#023325" stroke-width="2.5"></rect>
+            <rect x="8" y="8" width="4" height="4" fill="#023325"></rect>
+            <rect x="28" y="4" width="12" height="12" rx="2" stroke="#023325" stroke-width="2.5"></rect>
+            <rect x="32" y="8" width="4" height="4" fill="#023325"></rect>
+            <rect x="4" y="28" width="12" height="12" rx="2" stroke="#023325" stroke-width="2.5"></rect>
+            <rect x="8" y="32" width="4" height="4" fill="#023325"></rect>
+            <rect x="20" y="6" width="4" height="4" fill="#00AF66"></rect>
+            <rect x="20" y="14" width="4" height="4" fill="#023325"></rect>
+            <rect x="14" y="20" width="4" height="4" fill="#023325"></rect>
+            <rect x="22" y="20" width="6" height="6" fill="#00AF66"></rect>
+            <rect x="32" y="20" width="6" height="4" fill="#023325"></rect>
+            <rect x="20" y="30" width="4" height="8" fill="#023325"></rect>
+            <rect x="28" y="28" width="10" height="4" fill="#023325"></rect>
+            <rect x="32" y="34" width="6" height="6" fill="#00AF66"></rect>
+          </svg>
+        </div>
+
+        <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-background/15 text-on-primary border border-on-primary/20">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">photo_library</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Import from Gallery</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Bottom 55%: Extracted JSON Invoice Sheet -->
+    <section class="rounded-t-xl bg-background p-gutter-md flex flex-col gap-gutter-md flex-1">
+      <div class="w-10 h-1 rounded-full bg-border mx-auto"></div>
+
+      <!-- Verified JSON Badge -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-soft text-on-emerald-soft text-label-sm">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">verified</span>
+          Valid BahiHisab JSON Invoice
+        </span>
+        <span data-design-text-token="label-sm" class="text-label-sm text-text-secondary tabular-nums">3 Items</span>
+      </div>
+
+      <!-- Supplier Summary -->
+      <div class="rounded-lg bg-surface border border-border p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col min-w-0">
+          <h2 data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Mahavir Wholesale</h2>
+          <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary tabular-nums">INV-2041 • 22 Dec 2026</span>
+        </div>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums shrink-0">₹14,280</span>
+      </div>
+
+      <!-- Itemized Preview -->
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between p-gutter-sm rounded-md bg-surface border border-border">
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Fortune Oil 1L</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary tabular-nums">24 units × ₹128</span>
+          </div>
+          <span data-design-text-token="title-md" class="text-title-md text-on-surface tabular-nums">₹3,072</span>
+        </div>
+
+        <div class="flex items-center justify-between p-gutter-sm rounded-md bg-surface border border-border">
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Tata Salt 1kg</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary tabular-nums">50 units × ₹23</span>
+          </div>
+          <span data-design-text-token="title-md" class="text-title-md text-on-surface tabular-nums">₹1,150</span>
+        </div>
+
+        <div class="flex items-center justify-between p-gutter-sm rounded-md bg-surface border border-border">
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Parle-G 100g</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary tabular-nums">100 units × ₹8.20</span>
+          </div>
+          <span data-design-text-token="title-md" class="text-title-md text-on-surface tabular-nums">₹820</span>
+        </div>
+      </div>
+
+      <!-- Bottom CTA -->
+      <button data-component-id="button-highlight" data-component-type="button" data-component-variant="highlight" type="button" class="w-full h-12 rounded-lg bg-highlight text-on-highlight flex items-center justify-center gap-gutter-sm mt-auto">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">download_done</span>
+        <span data-design-text-token="label-lg" class="text-label-lg">Import All Items to Inventory</span>
+      </button>
+    </section>
+
+  </div>
+
+
+</body></html>

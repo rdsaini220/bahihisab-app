@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Dashboard — BahiHisab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#07382D',
+        'on-primary': '#FFFFFF',
+        'highlight': '#A3E635',
+        'on-highlight': '#07382D',
+        'emerald': '#00AF66',
+        'emerald-dark': '#07382D',
+        'emerald-soft': '#E6F7EF',
+        'on-emerald-soft': '#07382D',
+        'background': '#FFFFFF',
+        'on-background': '#09090B',
+        'surface': '#F4F4F5',
+        'on-surface': '#09090B',
+        'text-secondary': '#52525B',
+        'border': '#E4E4E7',
+        'success': '#0B8057',
+        'success-soft': '#E7FAF3',
+        'on-success-soft': '#07382D',
+        'warning': '#866D0B',
+        'warning-soft': '#FEF9C3',
+        'on-warning-soft': '#713F12',
+        'error': '#C44343',
+        'error-soft': '#FEECEC',
+        'on-error-soft': '#991B1B',
+        'info': '#1474BA',
+        'info-soft': '#E8F5FE',
+        'on-info-soft': '#0C4A6E',
+        'scrim': '#07382D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Roboto"', 'sans-serif'],
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col justify-between pb-[88px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <main class="px-page-margin pt-gutter-md pb-gutter-lg flex flex-col gap-gutter-md">
+      <!-- Header -->
+      <header class="flex items-center justify-between gap-gutter-sm py-gutter-xs">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px] text-highlight" aria-hidden="true">storefront</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-background truncate">Sharma Kirana Store</h1>
+            <span data-design-text-token="label-sm" class="inline-flex self-start px-gutter-sm py-1 rounded-full bg-emerald-soft text-on-emerald-soft text-label-sm">Kirana</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-border text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-emerald"></span>
+          </button>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Shop Profile" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-border text-primary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_circle</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Hero Summary Card -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-primary text-on-primary p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="body-sm" class="text-body-sm text-on-primary/80">Today&#39;s Sales</span>
+          <span data-design-text-token="label-sm" class="text-label-sm text-highlight">22 Dec</span>
+        </div>
+        <p data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-primary tabular-nums">₹12,450</p>
+        <div class="pt-gutter-sm border-t border-on-primary/15 flex items-center justify-between gap-gutter-xs">
+          <span data-design-text-token="body-sm" class="text-body-sm text-on-primary/90 tabular-nums">Bills: <strong class="text-highlight">42</strong></span>
+          <span class="text-on-primary/30" aria-hidden="true">|</span>
+          <span data-design-text-token="body-sm" class="text-body-sm text-on-primary/90 tabular-nums">UPI: <strong class="text-highlight">₹8,250</strong></span>
+          <span class="text-on-primary/30" aria-hidden="true">|</span>
+          <span data-design-text-token="body-sm" class="text-body-sm text-on-primary/90 tabular-nums">Cash: <strong>₹4,200</strong></span>
+        </div>
+      </section>
+
+      <!-- Alert Strip -->
+      <div class="flex items-center gap-gutter-sm">
+        <a href="#expiring" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-error-soft text-on-error-soft border border-error/20">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+          <span data-design-text-token="label-sm" class="text-label-sm tabular-nums">4 Expiring Soon</span>
+        </a>
+        <a href="#low-stock" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-warning-soft text-on-warning-soft border border-warning/20">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">warning</span>
+          <span data-design-text-token="label-sm" class="text-label-sm tabular-nums">7 Low Stock</span>
+        </a>
+      </div>
+
+      <!-- Primary Action Button -->
+      <button data-component-id="button-highlight" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[56px] px-gutter-lg rounded-lg bg-highlight text-on-highlight font-label transition-colors duration-state-change ease-state-change hover:opacity-95 active:scale-[0.99]">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">qr_code_scanner</span>
+        <span data-design-text-token="title-md" class="text-title-md">Scan &amp; Create Bill</span>
+      </button>
+
+      <!-- Quick Actions Grid (2x3) -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="text-title-md text-on-background">Quick Actions</h2>
+        <div class="grid grid-cols-2 gap-gutter-sm items-stretch">
+          <a href="#purchase-scan" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface border border-border p-gutter-md flex items-center gap-gutter-sm hover:border-primary/40">
+            <div class="w-9 h-9 rounded-md bg-emerald-soft text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">document_scanner</span>
+            </div>
+            <span data-design-text-token="label-sm" class="text-label-sm text-on-surface">Purchase Bill Scan</span>
+          </a>
+
+          <a href="#add-product" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface border border-border p-gutter-md flex items-center gap-gutter-sm hover:border-primary/40">
+            <div class="w-9 h-9 rounded-md bg-emerald-soft text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_box</span>
+            </div>
+            <span data-design-text-token="label-sm" class="text-label-sm text-on-surface">Add Product</span>
+          </a>
+
+          <a href="#stock-alerts" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface border border-border p-gutter-md flex items-center gap-gutter-sm hover:border-primary/40">
+            <div class="w-9 h-9 rounded-md bg-warning-soft text-on-warning-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications_active</span>
+            </div>
+            <span data-design-text-token="label-sm" class="text-label-sm text-on-surface">Stock Alerts</span>
+          </a>
+
+          <a href="#waste-damage" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface border border-border p-gutter-md flex items-center gap-gutter-sm hover:border-primary/40">
+            <div class="w-9 h-9 rounded-md bg-error-soft text-on-error-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete_sweep</span>
+            </div>
+            <span data-design-text-token="label-sm" class="text-label-sm text-on-surface">Waste / Damage</span>
+          </a>
+
+          <a href="#reports" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface border border-border p-gutter-md flex items-center gap-gutter-sm hover:border-primary/40">
+            <div class="w-9 h-9 rounded-md bg-emerald-soft text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+            </div>
+            <span data-design-text-token="label-sm" class="text-label-sm text-on-surface">Reports</span>
+          </a>
+
+          <a href="#design-invoice" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface border border-border p-gutter-md flex items-center gap-gutter-sm hover:border-primary/40">
+            <div class="w-9 h-9 rounded-md bg-emerald-soft text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+            </div>
+            <span data-design-text-token="label-sm" class="text-label-sm text-on-surface">Design Invoice</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Recent Bills List -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="text-title-md text-on-background">Recent Bills</h2>
+          <a href="#all-bills" data-design-text-token="label-sm" class="text-label-sm text-emerald-dark">View All</a>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Row 1 -->
+          <div data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-surface border border-border px-gutter-md py-gutter-sm flex items-center justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="text-title-md text-on-surface tabular-nums">Bill #1042</span>
+              <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary tabular-nums">2 mins ago</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-emerald-soft text-on-emerald-soft text-label-sm">UPI Paid</span>
+              <span data-design-text-token="title-md" class="text-title-md text-on-surface tabular-nums">₹340</span>
+            </div>
+          </div>
+
+          <!-- Row 2 -->
+          <div data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-surface border border-border px-gutter-md py-gutter-sm flex items-center justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="text-title-md text-on-surface tabular-nums">Bill #1041</span>
+              <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary tabular-nums">14 mins ago</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-background border border-border text-on-surface text-label-sm">Cash</span>
+              <span data-design-text-token="title-md" class="text-title-md text-on-surface tabular-nums">₹185</span>
+            </div>
+          </div>
+
+          <!-- Row 3 -->
+          <div data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-surface border border-border px-gutter-md py-gutter-sm flex items-center justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="text-title-md text-on-surface tabular-nums">Bill #1040</span>
+              <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary tabular-nums">28 mins ago</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-emerald-soft text-on-emerald-soft text-label-sm">UPI Paid</span>
+              <span data-design-text-token="title-md" class="text-title-md text-on-surface tabular-nums">₹620</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar (Shared Shell) -->
+    <nav aria-label="Main Navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-background border-t border-border px-gutter-sm py-gutter-sm grid grid-cols-5 items-center z-30">
+      <a href="#home" aria-current="page" class="flex flex-col items-center gap-gutter-xs text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="text-label-sm">Home</span>
+      </a>
+      <a href="#stock" class="flex flex-col items-center gap-gutter-xs text-text-secondary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">inventory_2</span>
+        <span data-design-text-token="label-sm" class="text-label-sm">Stock</span>
+      </a>
+      <div class="flex flex-col items-center -mt-6">
+        <a href="#scan" aria-label="Scan Barcode" class="w-14 h-14 rounded-full bg-primary text-highlight flex items-center justify-center shadow-md border-4 border-background">
+          <span class="material-symbols-outlined text-[26px]" aria-hidden="true">qr_code_scanner</span>
+        </a>
+        <span data-design-text-token="label-sm" class="text-label-sm text-primary mt-gutter-xs">Scan</span>
+      </div>
+      <a href="#reports" class="flex flex-col items-center gap-gutter-xs text-text-secondary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">analytics</span>
+        <span data-design-text-token="label-sm" class="text-label-sm">Reports</span>
+      </a>
+      <a href="#settings" class="flex flex-col items-center gap-gutter-xs text-text-secondary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+        <span data-design-text-token="label-sm" class="text-label-sm">Settings</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+</body></html>

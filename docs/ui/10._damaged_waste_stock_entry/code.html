@@ -1,0 +1,195 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Damaged / Waste Stock Entry — BahiHisab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#07382D',
+        'on-primary': '#FFFFFF',
+        'highlight': '#A3E635',
+        'on-highlight': '#07382D',
+        'emerald': '#00AF66',
+        'emerald-dark': '#07382D',
+        'emerald-soft': '#E6F7EF',
+        'on-emerald-soft': '#07382D',
+        'background': '#FFFFFF',
+        'on-background': '#09090B',
+        'surface': '#F4F4F5',
+        'on-surface': '#09090B',
+        'text-secondary': '#52525B',
+        'border': '#E4E4E7',
+        'success': '#0B8057',
+        'success-soft': '#E7FAF3',
+        'on-success-soft': '#07382D',
+        'warning': '#866D0B',
+        'warning-soft': '#FEF9C3',
+        'on-warning-soft': '#713F12',
+        'error': '#C44343',
+        'error-soft': '#FEECEC',
+        'on-error-soft': '#991B1B',
+        'info': '#1474BA',
+        'info-soft': '#E8F5FE',
+        'on-info-soft': '#0C4A6E',
+        'scrim': '#07382D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Roboto"', 'sans-serif'],
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-sm flex items-center justify-between gap-gutter-sm border-b border-border bg-background sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface border border-border text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-background">Record Waste / Damage</h1>
+      </div>
+    </header>
+
+    <main class="px-page-margin py-gutter-md flex flex-col gap-gutter-md flex-1">
+
+      <!-- Search / Scan Product -->
+      <div class="flex items-center gap-gutter-sm h-12 px-gutter-md rounded-md bg-surface border border-border">
+        <span class="material-symbols-outlined text-[20px] text-text-secondary" aria-hidden="true">search</span>
+        <input type="text" value="Amul Taaza Milk 1L" placeholder="Search or scan damaged item" class="flex-1 bg-transparent border-0 p-0 text-body-md text-on-background focus:ring-0">
+        <button type="button" aria-label="Scan Barcode" class="text-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_scanner</span>
+        </button>
+      </div>
+
+      <!-- Selected Item Card -->
+      <section data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-surface border border-border p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-11 h-11 rounded-md bg-emerald-soft flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px] text-emerald-dark" aria-hidden="true">inventory_2</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <h2 data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Amul Taaza Milk 1L</h2>
+            <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary tabular-nums">In Stock: 12 pcs • Cost: ₹54/pc</p>
+          </div>
+        </div>
+        <span data-design-text-token="label-sm" class="text-label-sm text-emerald-dark shrink-0">Change</span>
+      </section>
+
+      <!-- Reason Chips -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="text-title-md text-on-background">Reason for Stock Loss</h2>
+        <div class="flex flex-wrap gap-gutter-sm">
+          <button type="button" class="px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary text-label-sm">Expired</button>
+          <button type="button" class="px-gutter-md py-gutter-sm rounded-full bg-surface border border-border text-on-surface text-label-sm">Damaged</button>
+          <button type="button" class="px-gutter-md py-gutter-sm rounded-full bg-surface border border-border text-on-surface text-label-sm">Leaked / Spoiled</button>
+          <button type="button" class="px-gutter-md py-gutter-sm rounded-full bg-surface border border-border text-on-surface text-label-sm">Theft / Missing</button>
+        </div>
+      </section>
+
+      <!-- Quantity Stepper -->
+      <section class="rounded-lg bg-surface border border-border p-gutter-md flex items-center justify-between">
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="text-title-md text-on-surface">Waste Quantity</span>
+          <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary">Units to deduct from stock</span>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" aria-label="Decrease quantity" class="w-10 h-10 rounded-full bg-background border border-border flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">remove</span>
+          </button>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-background tabular-nums w-6 text-center">2</span>
+          <button type="button" aria-label="Increase quantity" class="w-10 h-10 rounded-full bg-background border border-border text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Stock Loss Value Preview -->
+      <div class="rounded-lg bg-error-soft border border-error/25 p-gutter-md flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[22px] text-on-error-soft" aria-hidden="true">trending_down</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="text-label-sm text-on-error-soft">Estimated Stock Loss Value</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-on-error-soft/80 tabular-nums">2 units × ₹54 cost price</span>
+          </div>
+        </div>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-error-soft tabular-nums">₹108</span>
+      </div>
+
+      <!-- Optional Note -->
+      <div class="flex flex-col gap-1">
+        <label for="waste-note" data-design-text-token="label-sm" class="text-label-sm text-text-secondary">Optional Note</label>
+        <textarea id="waste-note" rows="2" placeholder="Add remark (e.g., pack torn in transit)" class="w-full p-gutter-md rounded-md bg-surface border border-border text-body-md text-on-background focus:border-primary focus:ring-0">2 tetra packs expired on shelf</textarea>
+      </div>
+    </main>
+
+    <!-- Bottom Sticky CTA -->
+    <footer class="px-page-margin py-gutter-md bg-background border-t border-border sticky bottom-0 z-20">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full h-12 rounded-lg bg-primary text-on-primary flex items-center justify-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] text-highlight" aria-hidden="true">delete_sweep</span>
+        <span data-design-text-token="label-lg" class="text-label-lg">Deduct from Stock</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>

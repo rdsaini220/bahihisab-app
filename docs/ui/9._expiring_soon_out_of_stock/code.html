@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expiring Soon &amp; Stock Alerts — BahiHisab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#07382D',
+        'on-primary': '#FFFFFF',
+        'highlight': '#A3E635',
+        'on-highlight': '#07382D',
+        'emerald': '#00AF66',
+        'emerald-dark': '#07382D',
+        'emerald-soft': '#E6F7EF',
+        'on-emerald-soft': '#07382D',
+        'background': '#FFFFFF',
+        'on-background': '#09090B',
+        'surface': '#F4F4F5',
+        'on-surface': '#09090B',
+        'text-secondary': '#52525B',
+        'border': '#E4E4E7',
+        'success': '#0B8057',
+        'success-soft': '#E7FAF3',
+        'on-success-soft': '#07382D',
+        'warning': '#866D0B',
+        'warning-soft': '#FEF9C3',
+        'on-warning-soft': '#713F12',
+        'error': '#C44343',
+        'error-soft': '#FEECEC',
+        'on-error-soft': '#991B1B',
+        'info': '#1474BA',
+        'info-soft': '#E8F5FE',
+        'on-info-soft': '#0C4A6E',
+        'scrim': '#07382D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Roboto"', 'sans-serif'],
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-sm flex items-center justify-between gap-gutter-sm border-b border-border bg-background sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface border border-border text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-background">Stock Alerts</h1>
+      </div>
+      <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-error-soft text-on-error-soft text-label-sm tabular-nums">14 Active</span>
+    </header>
+
+    <main class="px-page-margin py-gutter-md flex flex-col gap-gutter-md flex-1">
+
+      <!-- Segmented Tabs -->
+      <div class="flex items-center gap-gutter-xs overflow-x-auto pb-gutter-xs">
+        <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary text-label-sm whitespace-nowrap tabular-nums">Expiring Soon (4)</button>
+        <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-surface border border-border text-text-secondary text-label-sm whitespace-nowrap tabular-nums">Out of Stock (3)</button>
+        <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-surface border border-border text-text-secondary text-label-sm whitespace-nowrap tabular-nums">Low Stock (7)</button>
+      </div>
+
+      <!-- Alert Card 1 (Critical Expiry) -->
+      <article class="rounded-lg bg-surface border border-border border-l-4 border-l-error p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-1 min-w-0">
+            <h2 data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Amul Taaza Milk 1L</h2>
+            <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary tabular-nums">Stock: 12 packs • MRP ₹58</p>
+          </div>
+          <span data-design-text-token="label-sm" class="px-gutter-sm py-1 rounded-full bg-error-soft text-on-error-soft text-label-sm whitespace-nowrap tabular-nums">Expires in 2 days</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs pt-gutter-xs border-t border-border">
+          <button type="button" class="flex-1 py-gutter-xs px-gutter-sm rounded-full bg-background border border-border text-on-surface text-label-sm">Mark Discount</button>
+          <button type="button" class="flex-1 py-gutter-xs px-gutter-sm rounded-full bg-error-soft text-on-error-soft text-label-sm">Move to Waste</button>
+          <button type="button" class="py-gutter-xs px-gutter-md rounded-full bg-primary text-on-primary text-label-sm">Restock</button>
+        </div>
+      </article>
+
+      <!-- Alert Card 2 (Critical Expiry) -->
+      <article class="rounded-lg bg-surface border border-border border-l-4 border-l-error p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-1 min-w-0">
+            <h2 data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Britannia Brown Bread</h2>
+            <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary tabular-nums">Stock: 6 loaves • MRP ₹45</p>
+          </div>
+          <span data-design-text-token="label-sm" class="px-gutter-sm py-1 rounded-full bg-error-soft text-on-error-soft text-label-sm whitespace-nowrap tabular-nums">Expires in 3 days</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs pt-gutter-xs border-t border-border">
+          <button type="button" class="flex-1 py-gutter-xs px-gutter-sm rounded-full bg-background border border-border text-on-surface text-label-sm">Mark Discount</button>
+          <button type="button" class="flex-1 py-gutter-xs px-gutter-sm rounded-full bg-error-soft text-on-error-soft text-label-sm">Move to Waste</button>
+          <button type="button" class="py-gutter-xs px-gutter-md rounded-full bg-primary text-on-primary text-label-sm">Restock</button>
+        </div>
+      </article>
+
+      <!-- Alert Card 3 (Upcoming Expiry) -->
+      <article class="rounded-lg bg-surface border border-border border-l-4 border-l-warning p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-1 min-w-0">
+            <h2 data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Mother Dairy Curd 400g</h2>
+            <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary tabular-nums">Stock: 9 cups • MRP ₹40</p>
+          </div>
+          <span data-design-text-token="label-sm" class="px-gutter-sm py-1 rounded-full bg-warning-soft text-on-warning-soft text-label-sm whitespace-nowrap tabular-nums">Expires in 5 days</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs pt-gutter-xs border-t border-border">
+          <button type="button" class="flex-1 py-gutter-xs px-gutter-sm rounded-full bg-background border border-border text-on-surface text-label-sm">Mark Discount</button>
+          <button type="button" class="flex-1 py-gutter-xs px-gutter-sm rounded-full bg-error-soft text-on-error-soft text-label-sm">Move to Waste</button>
+          <button type="button" class="py-gutter-xs px-gutter-md rounded-full bg-primary text-on-primary text-label-sm">Restock</button>
+        </div>
+      </article>
+
+      <!-- Alert Card 4 (Upcoming Expiry) -->
+      <article class="rounded-lg bg-surface border border-border border-l-4 border-l-warning p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-1 min-w-0">
+            <h2 data-design-text-token="title-md" class="text-title-md text-on-surface truncate">Epigamia Greek Yogurt</h2>
+            <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary tabular-nums">Stock: 4 cups • MRP ₹60</p>
+          </div>
+          <span data-design-text-token="label-sm" class="px-gutter-sm py-1 rounded-full bg-warning-soft text-on-warning-soft text-label-sm whitespace-nowrap tabular-nums">Expires in 7 days</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs pt-gutter-xs border-t border-border">
+          <button type="button" class="flex-1 py-gutter-xs px-gutter-sm rounded-full bg-background border border-border text-on-surface text-label-sm">Mark Discount</button>
+          <button type="button" class="flex-1 py-gutter-xs px-gutter-sm rounded-full bg-error-soft text-on-error-soft text-label-sm">Move to Waste</button>
+          <button type="button" class="py-gutter-xs px-gutter-md rounded-full bg-primary text-on-primary text-label-sm">Restock</button>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+
+</body></html>

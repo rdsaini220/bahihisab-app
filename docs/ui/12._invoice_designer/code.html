@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice Designer — BahiHisab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#07382D',
+        'on-primary': '#FFFFFF',
+        'highlight': '#A3E635',
+        'on-highlight': '#07382D',
+        'emerald': '#00AF66',
+        'emerald-dark': '#07382D',
+        'emerald-soft': '#E6F7EF',
+        'on-emerald-soft': '#07382D',
+        'background': '#FFFFFF',
+        'on-background': '#09090B',
+        'surface': '#F4F4F5',
+        'on-surface': '#09090B',
+        'text-secondary': '#52525B',
+        'border': '#E4E4E7',
+        'success': '#0B8057',
+        'success-soft': '#E7FAF3',
+        'on-success-soft': '#07382D',
+        'warning': '#866D0B',
+        'warning-soft': '#FEF9C3',
+        'on-warning-soft': '#713F12',
+        'error': '#C44343',
+        'error-soft': '#FEECEC',
+        'on-error-soft': '#991B1B',
+        'info': '#1474BA',
+        'info-soft': '#E8F5FE',
+        'on-info-soft': '#0C4A6E',
+        'scrim': '#07382D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Roboto"', 'sans-serif'],
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-sm flex items-center justify-between gap-gutter-sm border-b border-border bg-background sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface border border-border text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-background">Invoice Designer</h1>
+      </div>
+      <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-emerald-soft text-on-emerald-soft text-label-sm">Live Preview</span>
+    </header>
+
+    <main class="px-page-margin py-gutter-md flex flex-col gap-gutter-md flex-1">
+
+      <!-- Live Mini-Preview Card -->
+      <section class="rounded-lg bg-surface border border-border p-gutter-md flex justify-center">
+        <div class="w-full max-w-[260px] rounded-md bg-background border border-border p-gutter-md flex flex-col gap-gutter-xs">
+          <!-- Receipt Header -->
+          <div class="flex flex-col items-center text-center gap-1 pb-gutter-xs border-b border-dashed border-border">
+            <div class="w-7 h-7 rounded-sm bg-primary flex items-center justify-center mb-1">
+              <span class="material-symbols-outlined text-[16px] text-highlight" aria-hidden="true">storefront</span>
+            </div>
+            <span data-design-text-token="label-lg" class="text-label-lg text-primary">Sharma Kirana Store</span>
+            <span class="text-[11px] text-text-secondary tabular-nums">GSTIN: 07AABCU9603R1ZM</span>
+            <span class="text-[11px] text-text-secondary tabular-nums">INV #1043 • 22 Dec 2026</span>
+          </div>
+
+          <!-- Itemized Table -->
+          <div class="flex flex-col gap-1 py-gutter-xs border-b border-dashed border-border text-[11px] tabular-nums">
+            <div class="flex justify-between text-text-secondary">
+              <span>Fortune Oil 1L × 1</span>
+              <span class="text-on-background">₹145</span>
+            </div>
+            <div class="flex justify-between text-text-secondary">
+              <span>Tata Salt 1kg × 1</span>
+              <span class="text-on-background">₹28</span>
+            </div>
+            <div class="flex justify-between text-text-secondary">
+              <span>Parle-G 100g × 1</span>
+              <span class="text-on-background">₹10</span>
+            </div>
+          </div>
+
+          <!-- Total -->
+          <div class="flex justify-between items-center py-1 border-b border-dashed border-border">
+            <span class="text-label-sm text-on-background">Total</span>
+            <span class="text-title-md text-primary tabular-nums">₹183.00</span>
+          </div>
+
+          <!-- Smart JSON QR Code -->
+          <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+            <div class="flex flex-col">
+              <span class="text-[11px] font-semibold text-primary">Smart Invoice QR</span>
+              <span class="text-[10px] text-text-secondary">Scan to verify / import</span>
+            </div>
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-label="Smart JSON Invoice QR">
+              <rect width="44" height="44" rx="4" fill="#F8FAFC"></rect>
+              <rect x="4" y="4" width="12" height="12" rx="2" stroke="#023325" stroke-width="2.5"></rect>
+              <rect x="8" y="8" width="4" height="4" fill="#023325"></rect>
+              <rect x="28" y="4" width="12" height="12" rx="2" stroke="#023325" stroke-width="2.5"></rect>
+              <rect x="32" y="8" width="4" height="4" fill="#023325"></rect>
+              <rect x="4" y="28" width="12" height="12" rx="2" stroke="#023325" stroke-width="2.5"></rect>
+              <rect x="8" y="32" width="4" height="4" fill="#023325"></rect>
+              <rect x="20" y="6" width="4" height="4" fill="#00AF66"></rect>
+              <rect x="20" y="14" width="4" height="4" fill="#023325"></rect>
+              <rect x="14" y="20" width="4" height="4" fill="#023325"></rect>
+              <rect x="22" y="20" width="6" height="6" fill="#00AF66"></rect>
+              <rect x="32" y="20" width="6" height="4" fill="#023325"></rect>
+              <rect x="20" y="30" width="4" height="8" fill="#023325"></rect>
+              <rect x="28" y="28" width="10" height="4" fill="#023325"></rect>
+              <rect x="32" y="34" width="6" height="6" fill="#00AF66"></rect>
+            </svg>
+          </div>
+          <p class="text-[10px] text-center text-text-secondary pt-1">Thank you! Visit Sharma Kirana again</p>
+        </div>
+      </section>
+
+      <!-- Template Style -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="title-md" class="text-title-md text-on-background">Template Style</h2>
+        <div class="grid grid-cols-3 gap-gutter-xs">
+          <button type="button" class="py-gutter-sm px-gutter-xs rounded-md bg-primary text-on-primary text-label-sm text-center">Thermal 58mm</button>
+          <button type="button" class="py-gutter-sm px-gutter-xs rounded-md bg-surface border border-border text-on-surface text-label-sm text-center">Standard A4</button>
+          <button type="button" class="py-gutter-sm px-gutter-xs rounded-md bg-surface border border-border text-on-surface text-label-sm text-center">Minimal</button>
+        </div>
+      </section>
+
+      <!-- Visibility Toggles -->
+      <section class="rounded-lg bg-surface border border-border p-gutter-md flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="text-title-md text-on-surface">Invoice Elements</h2>
+
+        <label class="flex items-center justify-between cursor-pointer">
+          <span data-design-text-token="body-md" class="text-body-md text-on-surface">Show Shop Logo</span>
+          <input type="checkbox" checked class="w-5 h-5 rounded-sm text-primary border-border focus:ring-0">
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span data-design-text-token="body-md" class="text-body-md text-on-surface">Show GSTIN</span>
+          <input type="checkbox" checked class="w-5 h-5 rounded-sm text-primary border-border focus:ring-0">
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span data-design-text-token="body-md" class="text-body-md text-on-surface">Show Customer Phone</span>
+          <input type="checkbox" class="w-5 h-5 rounded-sm text-primary border-border focus:ring-0">
+        </label>
+        <label class="flex items-center justify-between p-gutter-xs rounded-md bg-emerald-soft/70 cursor-pointer">
+          <span data-design-text-token="label-sm" class="text-label-sm text-primary">Embed Smart JSON Invoice QR</span>
+          <input type="checkbox" checked class="w-5 h-5 rounded-sm text-primary border-border focus:ring-0">
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span data-design-text-token="body-md" class="text-body-md text-on-surface">Show UPI Payment QR</span>
+          <input type="checkbox" checked class="w-5 h-5 rounded-sm text-primary border-border focus:ring-0">
+        </label>
+      </section>
+
+      <!-- Accent Color Dots & Footer Message -->
+      <section class="rounded-lg bg-surface border border-border p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="title-md" class="text-title-md text-on-surface">Accent Color</span>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" aria-label="Dark Green" class="p-1 rounded-full border-2 border-primary">
+              <svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#023325"></circle></svg>
+            </button>
+            <button type="button" aria-label="Emerald" class="p-1 rounded-full border border-border">
+              <svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#00AF66"></circle></svg>
+            </button>
+            <button type="button" aria-label="Classic Black" class="p-1 rounded-full border border-border">
+              <svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#121212"></circle></svg>
+            </button>
+            <button type="button" aria-label="Royal Blue" class="p-1 rounded-full border border-border">
+              <svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#2563EB"></circle></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-[4px]">
+          <label for="footer-msg" data-design-text-token="label-sm" class="text-label-sm text-text-secondary">Footer Message</label>
+          <input id="footer-msg" type="text" value="Thank you! Visit Sharma Kirana again" class="w-full h-11 px-gutter-md rounded-md bg-background border border-border text-body-md text-on-background focus:border-primary focus:ring-0">
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Sticky CTA -->
+    <footer class="px-page-margin py-gutter-md bg-background border-t border-border sticky bottom-0 z-20">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full h-12 rounded-lg bg-primary text-on-primary flex items-center justify-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] text-highlight" aria-hidden="true">save</span>
+        <span data-design-text-token="label-lg" class="text-label-lg">Save Invoice Design</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>
