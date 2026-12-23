@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "996317854871",
+    "project_id": "bahipenofficial-new",
+    "storage_bucket": "bahipenofficial-new.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:996317854871:android:4e0e3deb2418c02b517dd2",
+        "android_client_info": {
+          "package_name": "com.bahipen"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDARw6LnRhHKMvmTxIWQtXGhO8ytSSahIc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:996317854871:android:d52b75aac715bce7517dd2",
+        "android_client_info": {
+          "package_name": "com.bahipen.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDARw6LnRhHKMvmTxIWQtXGhO8ytSSahIc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:996317854871:android:d1e0624a76a4d0d4517dd2",
+        "android_client_info": {
+          "package_name": "com.bahipen.staging"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDARw6LnRhHKMvmTxIWQtXGhO8ytSSahIc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

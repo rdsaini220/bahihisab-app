@@ -1,0 +1,155 @@
+export const financeColors = {
+  /* =========================
+   TRANSACTION TYPES
+  ========================== */
+
+  expense: '#F75555',
+  expenseSoft: '#F755551A',
+
+  income: '#00AF66',
+  incomeSoft: '#00AF661A',
+
+  investment: '#1A96F0',
+  investmentSoft: '#1A96F01A',
+
+  loan: '#FF981F',
+  loanSoft: '#FF981F1A',
+
+  settlement: '#00BCD4',
+  settlementSoft: '#00BCD41A',
+
+  transfer: '#00BCD4',
+  transferSoft: '#00BCD41A',
+
+  friend: '#616161',
+  friendSoft: '#6161611A',
+
+  group: '#673AB3',
+  groupSoft: '#673AB31A',
+
+  savings: '#12D18E',
+  savingsSoft: '#12D18E1A',
+
+  subscription: '#EA1E61',
+  subscriptionSoft: '#EA1E611A',
+
+  cash: '#4CAF50',
+  cashSoft: '#4CAF501A',
+
+  bank: '#235DFF',
+  bankSoft: '#235DFF1A',
+
+  card: '#009689',
+  cardSoft: '#0096891A',
+
+  wallet: '#F89300',
+  walletSoft: '#F893001A',
+
+  crypto: '#FACC15',
+  cryptoSoft: '#FACC151A',
+
+  stock: '#3F51B2',
+  stockSoft: '#3F51B21A',
+
+  emi: '#A4634D',
+  emiSoft: '#A4634D1A',
+
+  pending: '#FACC15',
+  pendingSoft: '#FACC151A',
+
+  completed: '#12D18E',
+  completedSoft: '#12D18E1A',
+
+  failed: '#F75555',
+  failedSoft: '#F755551A',
+
+  refunded: '#00BCD4',
+  refundedSoft: '#00BCD41A',
+
+  primarySoft: '#00AF661A',
+} as const;
+
+export const colors = {
+  primary: '#00AF66',
+  primaryForeground: '#FFFFFF',
+  secondary: '#07382d',
+  accent: '#00AF66',
+
+  success: '#12D18E',
+  successSoft: 'rgba(18, 209, 142, 0.1)',
+  warning: '#FACC15',
+  warningSoft: 'rgba(250, 204, 21, 0.14)',
+  error: '#F75555',
+  errorSoft: 'rgba(247, 85, 85, 0.1)',
+  info: '#00AF66',
+  infoSoft: 'rgba(0, 175, 102, 0.1)',
+
+  white: '#FFFFFF',
+  black: '#000000',
+  shadow: '#000000',
+
+  // Light Theme Semantic Tokens (Exact 1:1 match with global.css :root)
+  background: '#FFFFFF',
+  foreground: '#09090B',
+  card: '#FFFFFF',
+  cardForeground: '#09090B',
+  popover: '#FFFFFF',
+  popoverForeground: '#09090B',
+  muted: '#F4F4F5',
+  mutedForeground: '#71717A',
+  mutedForegroundSoft: 'rgba(113, 113, 122, 0.12)',
+  border: '#E4E4E7',
+  input: '#E4E4E7',
+  ring: '#00AF66',
+  tabActiveBg: 'rgba(0, 175, 102, 0.14)',
+  topBorder: 'rgba(0, 0, 0, 0.06)',
+  scrim: 'rgba(0, 0, 0, 0.4)',
+
+  dark: {
+    1: '#121214', // Background
+    2: '#1C1C1E', // Card / Popover / Secondary
+    3: '#1C1C1E', // Popover
+    4: '#27272A', // Muted / Input
+    5: '#3A3A3F', // Border
+    // Dark Theme Semantic Tokens (Exact 1:1 match with global.css .dark)
+    background: '#121214',
+    foreground: '#FFFFFF',
+    card: '#1C1C1E',
+    cardForeground: '#FFFFFF',
+    popover: '#1C1C1E',
+    popoverForeground: '#FFFFFF',
+    primaryForeground: '#FFFFFF',
+    secondary: '#07382d',
+    secondaryForeground: '#FFFFFF',
+    muted: '#27272A',
+    mutedForeground: '#9CA3AF',
+    mutedForegroundSoft: 'rgba(156, 163, 175, 0.2)',
+    accent: '#00AF66',
+    accentForeground: '#FFFFFF',
+    border: '#3A3A3F',
+    input: '#27272A',
+    ring: '#00AF66',
+    shadow: '#000000',
+    successSoft: 'rgba(18, 209, 142, 0.22)',
+    warningSoft: 'rgba(250, 204, 21, 0.22)',
+    errorSoft: 'rgba(247, 85, 85, 0.25)',
+    infoSoft: 'rgba(0, 175, 102, 0.25)',
+    tabActiveBg: 'rgba(0, 175, 102, 0.22)',
+    topBorder: 'rgba(255, 255, 255, 0.08)',
+    scrim: 'rgba(0, 0, 0, 0.55)',
+  },
+
+  gray: {
+    900: '#212121',
+    800: '#424242',
+    700: '#616161',
+    600: '#757575',
+    500: '#9E9E9E',
+    400: '#BDBDBD',
+    300: '#E0E0E0',
+    200: '#EEEEEE',
+    100: '#F5F5F5',
+    50: '#FAFAFA',
+  },
+  finance: financeColors,
+} as const;

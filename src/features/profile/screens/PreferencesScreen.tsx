@@ -1,0 +1,334 @@
+import React, { useEffect, useRef, useCallback } from 'react';
+import { View, Switch, TouchableOpacity } from 'react-native';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Ionicons } from '@expo/vector-icons';
+import * as z from 'zod';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { ScrollContainer } from '@/components/ui/templates/ScrollContainer';
+import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
+import { Header } from '@/components/ui/organisms/Header';
+import { Button } from '@/components/ui/atoms/Button';
+import { Text } from '@/components/ui/atoms/Text';
+import { useAuthStore } from '@/core/store/auth.store';
+import { useAppMutation } from '@/core/hooks/useAppQuery';
+import { User } from '@/features/auth/types';
+import { useTheme } from '@/core/hooks/useTheme';
+import { SelectionBottomSheet } from '@/features/add-transaction/components/SelectionBottomSheet';
+import { PAYMENT_METHODS } from '@/features/add-transaction/constants';
+import { storageService } from '@/core/lib/storage';
+import { APP_CONSTANTS } from '@/core/constants/app.constants';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { httpClient } from '@/core/lib/axios';
+import { logger } from '@/core/lib/logger';
+
+const preferencesSchema = z.object({
+  theme: z.enum(['light', 'dark']),
+  notification_enabled: z.boolean(),
+  payment_method: z.string().min(1, 'Payment method is required'),
+  language: z.string(),
+  timezone: z.string(),
+});
+
+type PreferencesFormValues = z.infer<typeof preferencesSchema>;
+
+export const PreferencesScreen: React.FC = () => {
+  const { setTheme, isDark, colors: themeColors } = useTheme();
+  const user = useAuthStore((state) => state.user);
+  const setUser = useAuthStore((state) => state.setUser);
+
+  const methodSheetRef = useRef<BottomSheetModal>(null);
+  const isInitialMount = useRef(true);
+  const syncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const initialTheme: 'light' | 'dark' =
+    (user?.preferences?.theme as 'light' | 'dark') || (isDark ? 'dark' : 'light');
+  const latestThemeRef = useRef<'light' | 'dark'>(initialTheme);
+
+  const { control, handleSubmit, reset, setValue } = useForm<PreferencesFormValues>({
+    resolver: zodResolver(preferencesSchema),
+    defaultValues: {
+      theme: initialTheme,
+      notification_enabled: user?.preferences?.notification_enabled ?? true,
+      payment_method: user?.preferences?.payment_method || 'UPI',
+      language: user?.preferences?.language || 'en',
+      timezone: user?.preferences?.timezone || 'UTC',
+    },
+  });
+
+  // Flush any pending background sync if component unmounts
+  useEffect(() => {
+    return () => {
+      if (syncTimeoutRef.current) {
+        clearTimeout(syncTimeoutRef.current);
+        const finalTheme = latestThemeRef.current;
+        httpClient
+          .patch('/users/me/profile', {
+            preferences: { theme: finalTheme },
+          })
+          .catch(() => {});
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isInitialMount.current && user?.preferences) {
+      isInitialMount.current = false;
+      const themeVal = (user.preferences.theme as 'light' | 'dark') || (isDark ? 'dark' : 'light');
+      latestThemeRef.current = themeVal;
+      reset({
+        theme: themeVal,
+        notification_enabled: user.preferences.notification_enabled ?? true,
+        payment_method: user.preferences.payment_method || 'UPI',
+        language: user.preferences.language || 'en',
+        timezone: user.preferences.timezone || 'UTC',
+      });
+    }
+  }, [user, reset, isDark]);
+
+  // Immediately toggle theme and persist to mobile cache (no Save button required)
+  const handleThemeToggle = useCallback(
+    (isDarkMode: boolean) => {
+      const nextTheme: 'light' | 'dark' = isDarkMode ? 'dark' : 'light';
+      latestThemeRef.current = nextTheme;
+
+      // 1. Update react-hook-form value
+      setValue('theme', nextTheme, { shouldDirty: true });
+
+      // 2. Immediately update ThemeProvider & NativeWind color scheme + mobile cache
+      setTheme(nextTheme);
+
+      // 3. Update local user state in auth store (persisted to device disk via authMultiplexStorage)
+      const currentUser = useAuthStore.getState().user;
+      if (currentUser) {
+        setUser({
+          ...currentUser,
+          preferences: {
+            ...currentUser.preferences,
+            theme: nextTheme,
+          },
+        });
+      }
+
+      // 4. Debounced silent background sync to API (prevents race conditions on rapid taps)
+      if (syncTimeoutRef.current) {
+        clearTimeout(syncTimeoutRef.current);
+      }
+      syncTimeoutRef.current = setTimeout(() => {
+        syncTimeoutRef.current = null;
+        httpClient
+          .patch('/users/me/profile', {
+            preferences: {
+              theme: nextTheme,
+            },
+          })
+          .catch((err) => {
+            if (__DEV__) {
+              logger.warn('Silent theme background sync skipped or failed:', err);
+            }
+          });
+      }, 500);
+    },
+    [setTheme, setValue, setUser]
+  );
+
+  const { mutate: updatePreferences, isPending: isUpdating } = useAppMutation<
+    User,
+    { preferences: any }
+  >({
+    endpoint: '/users/me/profile',
+    method: 'PATCH',
+    showErrorToast: true,
+    showSuccessToast: true,
+    mutationOptions: {
+      onSuccess: (updatedUser) => {
+        setUser(updatedUser);
+        if (updatedUser.preferences?.theme) {
+          const syncedTheme = updatedUser.preferences.theme as 'light' | 'dark';
+          setTheme(syncedTheme);
+          storageService.set(APP_CONSTANTS.STORAGE_KEYS.THEME_STORAGE, syncedTheme);
+          AsyncStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.THEME_STORAGE, syncedTheme).catch(() => {});
+        }
+      },
+    },
+  });
+
+  const onSubmit = (data: PreferencesFormValues) => {
+    updatePreferences({
+      preferences: {
+        theme: data.theme,
+        notification_enabled: data.notification_enabled,
+        payment_method: data.payment_method,
+        language: data.language,
+        timezone: data.timezone,
+      },
+    });
+  };
+
+  return (
+    <ScreenContainer>
+      <Header title="Preferences" showBackButton />
+      <ScrollContainer className="py-4">
+        {/* Theme Switch Row */}
+        <View className="mb-5">
+          <Text className="text-sm font-semibold text-foreground mb-2 ml-1">
+            Dark Mode
+          </Text>
+          <View className="bg-card border border-border rounded-md px-4 h-16 flex-row justify-between items-center">
+            <View className="flex-row items-center">
+              <Ionicons
+                name="moon-outline"
+                size={20}
+                color={isDark ? themeColors.gray[400] : themeColors.gray[600]}
+              />
+              <Text className="text-base text-foreground font-semibold ml-3">
+                Enable Dark Mode
+              </Text>
+            </View>
+            <Controller
+              control={control}
+              name="theme"
+              render={({ field: { value } }) => (
+                <Switch
+                  value={value === 'dark'}
+                  onValueChange={handleThemeToggle}
+                  trackColor={{
+                    false: isDark ? '#38383A' : '#EEEEEE',
+                    true: themeColors.primary,
+                  }}
+                  thumbColor="#FFFFFF"
+                />
+              )}
+            />
+          </View>
+        </View>
+
+        {/* Default Payment Method Card */}
+        <View className="mb-5">
+          <Text className="text-sm font-semibold text-foreground mb-2 ml-1">
+            Default Payment Method
+          </Text>
+          <Controller
+            control={control}
+            name="payment_method"
+            render={({ field: { value, onChange } }) => {
+              const selectedMethod = PAYMENT_METHODS.find((m) => m.value === value) || PAYMENT_METHODS[1];
+
+              return (
+                <>
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={() => methodSheetRef.current?.present()}
+                    className="flex-row items-center justify-between bg-card border border-border rounded-md px-4 h-16"
+                  >
+                    <View className="flex-row items-center">
+                      <Ionicons
+                        name={selectedMethod.icon as React.ComponentProps<typeof Ionicons>['name']}
+                        size={20}
+                        color={isDark ? themeColors.gray[400] : themeColors.gray[600]}
+                      />
+                      <Text className="text-base text-foreground font-semibold ml-3">
+                        {selectedMethod.label}
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name="chevron-down"
+                      size={18}
+                      color={isDark ? themeColors.gray[400] : themeColors.gray[600]}
+                    />
+                  </TouchableOpacity>
+
+                  <SelectionBottomSheet
+                    sheetRef={methodSheetRef}
+                    title="Default Payment Method"
+                    options={PAYMENT_METHODS}
+                    selectedValue={value}
+                    onSelect={onChange}
+                  />
+                </>
+              );
+            }}
+          />
+        </View>
+
+        {/* Push Notifications Toggle */}
+        <View className="mb-5">
+          <Text className="text-sm font-semibold text-foreground mb-2 ml-1">
+            Push Notifications
+          </Text>
+          <View className="bg-card border border-border rounded-md px-4 h-16 flex-row justify-between items-center">
+            <View className="flex-row items-center">
+              <Ionicons
+                name="notifications-outline"
+                size={20}
+                color={isDark ? themeColors.gray[400] : themeColors.gray[600]}
+              />
+              <Text className="text-base text-foreground font-semibold ml-3">
+                Enable Notifications
+              </Text>
+            </View>
+            <Controller
+              control={control}
+              name="notification_enabled"
+              render={({ field: { value, onChange } }) => (
+                <Switch
+                  value={value}
+                  onValueChange={onChange}
+                  trackColor={{
+                    false: isDark ? '#38383A' : '#EEEEEE',
+                    true: themeColors.primary,
+                  }}
+                  thumbColor="#FFFFFF"
+                />
+              )}
+            />
+          </View>
+        </View>
+
+        {/* Read-only Language Info */}
+        <View className="mb-5 opacity-60">
+          <Text className="text-sm font-semibold text-foreground mb-2 ml-1">
+            App Language (Read-Only)
+          </Text>
+          <View className="flex-row items-center justify-between bg-muted border border-border rounded-md px-4 h-16">
+            <View className="flex-row items-center">
+              <Ionicons name="globe-outline" size={20} color={themeColors.gray[500]} />
+              <Text className="text-base text-muted-foreground ml-3">
+                English (en)
+              </Text>
+            </View>
+            <Ionicons name="lock-closed-outline" size={16} color={themeColors.gray[500]} />
+          </View>
+        </View>
+
+        {/* Read-only Timezone Info */}
+        <View className="mb-5 opacity-60">
+          <Text className="text-sm font-semibold text-foreground mb-2 ml-1">
+            Timezone (Read-Only)
+          </Text>
+          <View className="flex-row items-center justify-between bg-muted border border-border rounded-md px-4 h-16">
+            <View className="flex-row items-center">
+              <Ionicons name="time-outline" size={20} color={themeColors.gray[500]} />
+              <Text className="text-base text-muted-foreground ml-3">
+                Coordinated Universal Time (UTC)
+              </Text>
+            </View>
+            <Ionicons name="lock-closed-outline" size={16} color={themeColors.gray[500]} />
+          </View>
+        </View>
+      </ScrollContainer>
+
+      {/* Fixed Bottom Action Area */}
+      <ScreenFooter className="pt-4">
+        <Button
+          label="Save Preferences"
+          onPress={handleSubmit(onSubmit)}
+          loading={isUpdating}
+          disabled={isUpdating}
+          className="w-full"
+        />
+      </ScreenFooter>
+    </ScreenContainer>
+  );
+};
