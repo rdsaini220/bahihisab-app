@@ -40,6 +40,7 @@ export const PATHS = {
     DESIGNER: '/(protected)/settings/invoice-designer' as const,
     TEAM: '/(protected)/settings/team' as const,
     SUBSCRIPTION: '/(protected)/settings/subscription' as const,
+    SHOP_PROFILE: '/(protected)/settings/shop-profile' as const,
   },
   PROFILE: {
     PERSONAL_INFO: '/(protected)/profile/personal-info' as const,

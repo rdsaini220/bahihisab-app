@@ -102,6 +102,7 @@ export const routes = {
     designer: PATHS.SETTINGS.DESIGNER,
     team: PATHS.SETTINGS.TEAM,
     subscription: PATHS.SETTINGS.SUBSCRIPTION,
+    shopProfile: PATHS.SETTINGS.SHOP_PROFILE,
   },
 
   profile: {

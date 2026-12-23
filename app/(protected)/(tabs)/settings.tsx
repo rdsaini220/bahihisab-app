@@ -14,7 +14,7 @@ export default function SettingsTabRoute() {
   ) => {
     switch (target) {
       case 'shop_profile':
-        router.push(routes.profile.personalInfo);
+        router.push(routes.settings.shopProfile);
         break;
       case 'team':
         router.push(routes.settings.team);

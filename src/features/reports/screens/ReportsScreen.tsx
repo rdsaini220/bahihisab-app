@@ -47,15 +47,20 @@ export const ReportsScreen: React.FC = () => {
   const topProducts = topQuery.data ?? [];
 
   const chartData = useMemo(() => {
-    const net = Number(summary?.net_sales ?? 0);
-    const weights = [0.6, 0.8, 0.55, 0.9, 0.72, 1.0, 0.85];
-    const base = net > 0 ? Math.max(net / 5.42, 1) : 0;
+    const series = summary?.daily_sales ?? [];
+    if (series.length > 0) {
+      return series.map((point, idx) => ({
+        value: Number(point.total) || 0,
+        label: point.label,
+        frontColor: idx === series.length - 1 ? colors.highlight : colors.primary,
+      }));
+    }
     return WEEK_LABELS.map((label, idx) => ({
-      value: Math.round(base * weights[idx]),
+      value: 0,
       label,
       frontColor: idx === WEEK_LABELS.length - 1 ? colors.highlight : colors.primary,
     }));
-  }, [colors.highlight, colors.primary, summary?.net_sales]);
+  }, [colors.highlight, colors.primary, summary?.daily_sales]);
 
   const handleExportCsv = async () => {
     setExporting(true);

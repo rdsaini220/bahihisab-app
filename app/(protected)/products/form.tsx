@@ -5,9 +5,10 @@ import { AddProductScreen } from '@/features/products/screens/AddProductScreen';
 
 export default function ProductFormRoute() {
   const router = useRouter();
-  const { barcode } = useLocalSearchParams<{ barcode?: string }>();
+  const { productId, barcode } = useLocalSearchParams<{ productId?: string; barcode?: string }>();
   return (
     <AddProductScreen
+      productId={productId}
       initialBarcode={barcode ?? ''}
       onSaved={() => (router.canGoBack() ? router.back() : router.replace(routes.tabs.stock))}
     />

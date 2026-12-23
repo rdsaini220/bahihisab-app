@@ -230,6 +230,12 @@ export interface SalesSummary {
   gross_profit?: string | null;
   waste_loss: string;
   payment_mode_split: Record<string, string>;
+  daily_sales?: Array<{
+    date: string;
+    label: string;
+    total: string;
+    bill_count: number;
+  }>;
 }
 
 export interface GstSlabItem {
