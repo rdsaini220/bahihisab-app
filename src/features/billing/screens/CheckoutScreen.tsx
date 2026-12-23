@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import QRCode from 'react-native-qrcode-svg';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
@@ -12,6 +13,7 @@ import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
+import { BRAND_CONFIG } from '@/core/config/brand';
 import { useInvoice, useUpdatePaymentStatus } from '@/features/billing/api/useBillingApi';
 import type { PaymentMode } from '@/types/pos';
 import { cn } from '@/utils/cn';
@@ -141,14 +143,39 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
             })}
           </View>
 
-          {/* QR Payload Card */}
+          {/* Real Scannable QR Code Card (White quiet zone for Dark Mode scan reliability) */}
           <View className="items-center rounded-3xl border border-border bg-card p-6">
-            <View className="mb-3 h-48 w-48 items-center justify-center rounded-2xl border border-dashed border-border bg-muted">
-              <Ionicons name="qr-code-outline" size={84} color={colors.secondary} />
-              <Text size="c1" variant="muted" className="mt-2 font-semibold">
-                {qrTab === 'upi' ? 'Dynamic UPI QR' : 'Smart JSON QR v1.0'}
-              </Text>
-            </View>
+            {(() => {
+              const qrValue =
+                qrTab === 'upi'
+                  ? invoice.upi_uri ?? ''
+                  : invoice.qr?.qr_content ||
+                    invoice.qr?.preview_url ||
+                    `${BRAND_CONFIG.invoicePreviewBaseUrl}/${invoice.id}`;
+
+              if (!qrValue) {
+                return (
+                  <View className="mb-3 h-52 w-52 items-center justify-center rounded-2xl border border-dashed border-border bg-muted px-4">
+                    <Ionicons name="qr-code-outline" size={64} color={colors.mutedForeground} />
+                    <Text size="c1" variant="muted" className="mt-2 text-center font-semibold">
+                      Add shop UPI ID in Settings to generate dynamic UPI QR
+                    </Text>
+                  </View>
+                );
+              }
+
+              return (
+                <View className="mb-3 rounded-2xl border border-border bg-white p-4">
+                  <QRCode
+                    value={qrValue}
+                    size={176}
+                    color={colors.secondary}
+                    backgroundColor="#FFFFFF"
+                    ecl="M"
+                  />
+                </View>
+              );
+            })()}
             <View className="mb-2 flex-row items-center gap-1 rounded-full bg-emerald-soft px-3 py-1">
               <Ionicons name="shield-checkmark" size={14} color={colors.successDark} />
               <Text size="c1" className="font-semibold text-success-dark">
@@ -159,8 +186,8 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
               {qrTab === 'upi'
                 ? invoice.upi_uri
                   ? 'Scan using GPay, PhonePe, or Paytm'
-                  : 'Add shop UPI ID in Settings to enable instant UPI QR'
-                : invoice.qr?.preview_url ?? 'Offline Smart QR ready to scan'}
+                  : 'Shop UPI ID not configured yet'
+                : invoice.qr?.preview_url ?? `${BRAND_CONFIG.invoicePreviewBaseUrl}/${invoice.id}`}
             </Text>
           </View>
 

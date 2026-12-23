@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { toast } from '@/components/primitives/toast';
-import { Button } from '@/components/ui/atoms/Button';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -77,6 +76,9 @@ export const ShopSetupScreen: React.FC<ShopSetupScreenProps> = ({ onComplete }) 
   return (
     <ScreenContainer includeSafeArea>
       <Header title="1-Minute Shop Setup" />
+      <View className="h-1 w-full bg-muted">
+        <View className="h-1 w-full bg-primary" />
+      </View>
 
       <ScrollView contentContainerStyle={normalScrollStyle}>
         <AppContainer className="gap-5 pt-2">
@@ -98,7 +100,7 @@ export const ShopSetupScreen: React.FC<ShopSetupScreenProps> = ({ onComplete }) 
                   onPress={() => setBusinessType(v.key)}
                   className={cn(
                     'min-h-16 flex-row items-center gap-3 rounded-2xl border p-3.5 active:opacity-80',
-                    active ? 'border-primary bg-primary/10' : 'border-border bg-card'
+                    active ? 'border-primary bg-emerald-soft' : 'border-border bg-card'
                   )}>
                   <Ionicons
                     name={v.icon}
@@ -166,12 +168,17 @@ export const ShopSetupScreen: React.FC<ShopSetupScreenProps> = ({ onComplete }) 
       </ScrollView>
 
       <ScreenFooter variant="card">
-        <Button
-          label={`Start Using ${BRAND_CONFIG.name}`}
+        <Pressable
           onPress={handleSubmit}
-          loading={createShop.isPending}
-          disabled={shopName.trim().length < 2}
-        />
+          disabled={shopName.trim().length < 2 || createShop.isPending}
+          className={`min-h-14 flex-row items-center justify-center gap-2 rounded-2xl bg-highlight px-6 active:opacity-80 ${
+            shopName.trim().length < 2 || createShop.isPending ? 'opacity-60' : ''
+          }`}>
+          <Text size="p1" className="font-bold text-highlight-foreground">
+            {createShop.isPending ? 'Setting up...' : `Start Using ${BRAND_CONFIG.name}`}
+          </Text>
+          <Ionicons name="arrow-forward" size={18} color={colors.highlightForeground} />
+        </Pressable>
       </ScreenFooter>
     </ScreenContainer>
   );

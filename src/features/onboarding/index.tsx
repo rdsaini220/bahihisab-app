@@ -22,23 +22,23 @@ import spendingInsightsImage from '@/assets/images/onboarding/spending-insights.
 const SLIDES = [
   {
     id: '1',
-    title: 'Pocket Bahi-Khata\nFor Everyday Money',
+    title: 'Scan & Bill\nIn Under 3 Seconds',
     description:
-      'Keep income, expenses, investments, and loans together—so your money stays clear, organised, and in your control.',
+      'Use your phone camera to scan barcodes, add loose items fast, and generate GST-ready bills even offline.',
     image: spendingInsightsImage,
   },
   {
     id: '2',
-    title: 'Every Rupee,\nClearly Accounted For',
+    title: 'Smart Stock Alerts\nZero Expiry Loss',
     description:
-      'Record daily transactions, stay on top of spending, and build better money habits—without the paperwork.',
+      'Track low stock, expiring batches, and damaged goods in real time—plus scan supplier bills with AI OCR.',
     image: sharedGoalsImage,
   },
   {
     id: '3',
-    title: 'Plan Today,\nGrow Tomorrow',
+    title: 'Instant UPI QR &\nSmart Invoice QR',
     description:
-      'See your complete financial picture, make informed decisions, and move confidently toward your goals.',
+      'Accept GPay, PhonePe, or Paytm with dynamic UPI QR and share verified digital bills on WhatsApp.',
     image: groupExpensesImage,
   },
 ];
@@ -125,20 +125,12 @@ export const OnboardingScreen: React.FC = () => {
             <PaginationDots slidesCount={SLIDES.length} currentIndex={currentIndex} />
           </View>
 
-          {/* Primary Action Button: Get Started */}
+          {/* Primary Action Button: Get Started with Mobile OTP */}
           <Button
             variant="primary"
-            label="Create an Account"
-            onPress={handleRegister}
-            className="mb-4 w-full"
-          />
-
-          {/* Secondary Action Button: Create an Account */}
-          <Button
-            variant="outline"
-            label="Get Started"
+            label="Start with Mobile OTP"
             onPress={handleLogin}
-            className="border-border bg-card w-full"
+            className="mb-3 w-full"
           />
         </View>
       </View>

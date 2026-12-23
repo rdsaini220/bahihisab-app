@@ -49,14 +49,26 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
       <ScrollView contentContainerStyle={tabScrollStyle}>
         <AppContainer className="gap-4 pt-2">
           {/* Active Shop Card */}
-          <View className="rounded-2xl border border-border bg-card p-4">
-            <Text size="s2" className="font-bold text-foreground">
-              {activeShop?.name ?? BRAND_CONFIG.name}
-            </Text>
-            <Text size="c1" variant="muted" className="mt-0.5 capitalize">
-              {activeShop?.business_type ?? 'general'} • Role: {role ?? 'owner'} • v{BRAND_CONFIG.version}
-            </Text>
-          </View>
+          <Pressable
+            onPress={() => onNavigate('shop_profile')}
+            className="flex-row items-center gap-3 rounded-2xl border border-border bg-card p-4 active:opacity-80">
+            <View className="h-12 w-12 items-center justify-center rounded-xl bg-secondary">
+              <Ionicons name="storefront" size={22} color={colors.highlight} />
+            </View>
+            <View className="min-w-0 flex-1">
+              <Text size="s2" numberOfLines={1} className="font-bold text-foreground">
+                {activeShop?.name ?? BRAND_CONFIG.name}
+              </Text>
+              <Text size="c1" variant="muted" className="mt-0.5 capitalize">
+                {activeShop?.business_type ?? 'general'} • {role ?? 'owner'} • v{BRAND_CONFIG.version}
+              </Text>
+            </View>
+            <View className="rounded-full bg-emerald-soft px-3 py-1">
+              <Text size="c1" variant="primary" className="font-bold">
+                Edit
+              </Text>
+            </View>
+          </Pressable>
 
           {/* Menu List */}
           <View className="overflow-hidden rounded-2xl border border-border bg-card">
@@ -65,7 +77,9 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
                 key={item.key}
                 onPress={() => onNavigate(item.key)}
                 className={`min-h-14 flex-row items-center gap-3 px-4 py-3 active:opacity-70 ${idx > 0 ? 'border-t border-border/50' : ''}`}>
-                <Ionicons name={item.icon} size={20} color={colors.primary} />
+                <View className="h-9 w-9 items-center justify-center rounded-xl bg-emerald-soft">
+                  <Ionicons name={item.icon} size={18} color={colors.primary} />
+                </View>
                 <View className="flex-1">
                   <Text size="p2" className="font-semibold text-foreground">
                     {item.title}
@@ -82,7 +96,9 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
             <Pressable
               onPress={() => setLocale(locale === 'en' ? 'hi' : 'en')}
               className="min-h-14 flex-row items-center gap-3 border-t border-border/50 px-4 py-3 active:opacity-70">
-              <Ionicons name="language-outline" size={20} color={colors.primary} />
+              <View className="h-9 w-9 items-center justify-center rounded-xl bg-emerald-soft">
+                <Ionicons name="language-outline" size={18} color={colors.primary} />
+              </View>
               <View className="flex-1">
                 <Text size="p2" className="font-semibold text-foreground">
                   App Language
@@ -98,7 +114,7 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
           </View>
 
           {/* Future Integration Teaser */}
-          <View className="rounded-2xl border border-primary/30 bg-primary/10 p-4">
+          <View className="rounded-2xl border border-primary/30 bg-emerald-soft p-4">
             <View className="flex-row items-center justify-between">
               <Text size="p2" className="font-bold text-foreground">
                 Link with {BRAND_CONFIG.futureIntegrationName}
