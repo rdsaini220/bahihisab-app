@@ -1,0 +1,304 @@
+import React, { memo, useCallback, useRef, useState } from 'react';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as Haptics from 'expo-haptics';
+import { Ionicons } from '@expo/vector-icons';
+import { MoneyText } from '@/components/pos/MoneyText';
+import { toast } from '@/components/primitives/toast';
+import { Button } from '@/components/ui/atoms/Button';
+import { Text } from '@/components/ui/atoms/Text';
+import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
+import { httpClient } from '@/core/lib/axios';
+import { useTheme } from '@/core/hooks/useTheme';
+import { useCartStore } from '@/core/store/cart.store';
+import { useOfflineQueueStore } from '@/core/store/offlineQueue.store';
+import { useShopStore } from '@/core/store/shop.store';
+import { useCreateInvoice } from '@/features/pos/api/useBillingApi';
+import type { ApiResponse } from '@/types/common';
+import type { CartItem, Product } from '@/types/pos';
+import { normalizeBarcode } from '@/utils/barcode';
+import { formatQty } from '@/utils/money';
+
+interface BarcodeLookupPayload {
+  source: 'shop' | 'global_catalog';
+  product?: Product | null;
+}
+
+const CartLineRow = memo<{
+  item: CartItem;
+  onInc: (key: string) => void;
+  onDec: (key: string) => void;
+}>(({ item, onInc, onDec }) => (
+  <View className="mb-2 flex-row items-center justify-between rounded-2xl border border-border/60 bg-muted p-3">
+    <View className="min-w-0 flex-1 pr-2">
+      <Text size="p2" numberOfLines={1} className="font-semibold text-foreground">
+        {item.name}
+      </Text>
+      <MoneyText amount={item.unitPrice} size="c1" variant="muted" />
+    </View>
+
+    <View className="flex-row items-center gap-2">
+      <Pressable
+        onPress={() => onDec(item.key)}
+        className="h-9 w-9 items-center justify-center rounded-xl border border-border bg-card active:opacity-70">
+        <Text size="p1" className="font-bold text-foreground">
+          −
+        </Text>
+      </Pressable>
+      <Text
+        size="p2"
+        className="min-w-8 text-center font-bold text-foreground"
+        style={{ fontVariant: ['tabular-nums'] }}>
+        {formatQty(item.qty)}
+      </Text>
+      <Pressable
+        onPress={() => onInc(item.key)}
+        className="h-9 w-9 items-center justify-center rounded-xl bg-primary active:opacity-70">
+        <Text size="p1" className="font-bold text-white">
+          +
+        </Text>
+      </Pressable>
+    </View>
+  </View>
+));
+
+interface BarcodeScannerCartScreenProps {
+  onBack: () => void;
+  onOpenQuickAdd: () => void;
+  onCheckoutCreated: (invoiceId: string) => void;
+}
+
+function generateClientSyncId(): string {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> = ({
+  onBack,
+  onOpenQuickAdd,
+  onCheckoutCreated,
+}) => {
+  const { colors, isDark } = useTheme();
+  const [permission, requestPermission] = useCameraPermissions();
+  const [torch, setTorch] = useState(false);
+  const [manualCode, setManualCode] = useState('');
+  const [lastToast, setLastToast] = useState<string | null>(null);
+  const scanLockRef = useRef<number>(0);
+
+  const activeShop = useShopStore((s) => s.activeShop);
+  const items = useCartStore((s) => s.items);
+  const paymentMode = useCartStore((s) => s.paymentMode);
+  const billDiscountAmount = useCartStore((s) => s.billDiscountAmount);
+  const addProduct = useCartStore((s) => s.addProduct);
+  const incrementQty = useCartStore((s) => s.incrementQty);
+  const decrementQty = useCartStore((s) => s.decrementQty);
+  const getSummary = useCartStore((s) => s.getSummary);
+  const clearCart = useCartStore((s) => s.clearCart);
+  const enqueueInvoice = useOfflineQueueStore((s) => s.enqueueInvoice);
+  const createInvoice = useCreateInvoice();
+
+  const handleLookupAndAdd = useCallback(
+    async (rawCode: string) => {
+      const code = normalizeBarcode(rawCode);
+      if (!code) return;
+
+      try {
+        const res = await httpClient.get<ApiResponse<BarcodeLookupPayload>>(
+          `/products/barcode/${encodeURIComponent(code)}`
+        );
+        const prod = res.data.data?.product;
+        if (prod) {
+          addProduct(prod, 1);
+          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          setLastToast(`Added: ${prod.name} (+1)`);
+          setTimeout(() => setLastToast(null), 1800);
+        } else {
+          toast.info(`Product not found for ${code}. Use Quick Add.`);
+        }
+      } catch {
+        toast.error(`Lookup failed for ${code}.`);
+      }
+    },
+    [addProduct]
+  );
+
+  const handleBarCodeScanned = useCallback(
+    ({ data }: { data: string }) => {
+      const now = Date.now();
+      if (now - scanLockRef.current < 1200) return;
+      scanLockRef.current = now;
+      void handleLookupAndAdd(data);
+    },
+    [handleLookupAndAdd]
+  );
+
+  const handleGenerateBill = async () => {
+    if (items.length === 0) return;
+    const syncId = generateClientSyncId();
+    const payload = {
+      client_sync_id: syncId,
+      payment_mode: paymentMode,
+      bill_discount_amount: billDiscountAmount,
+      items: items.map((it) => ({
+        product_id: it.productId,
+        batch_id: it.batchId ?? null,
+        name: it.productId ? undefined : it.name,
+        unit: it.unit,
+        qty: String(it.qty),
+        unit_price: it.unitPrice,
+        discount_amount: it.discountAmount,
+        tax_rate: it.taxRate,
+        inclusive_tax: it.inclusiveTax,
+      })),
+    };
+
+    try {
+      const inv = await createInvoice.mutateAsync(payload);
+      clearCart();
+      onCheckoutCreated(inv.id);
+    } catch {
+      if (activeShop?.id) {
+        enqueueInvoice(activeShop.id, syncId, payload);
+        clearCart();
+        toast.info('Saved offline — will sync automatically when online.');
+        onBack();
+      }
+    }
+  };
+
+  const summary = getSummary();
+
+  return (
+    <ScreenContainer includeSafeArea statusBarStyle="light">
+      {/* Top Camera Viewfinder */}
+      <View className="relative h-64 w-full bg-secondary">
+        {permission?.granted ? (
+          <CameraView
+            style={{ flex: 1 }}
+            enableTorch={torch}
+            onBarcodeScanned={handleBarCodeScanned}
+            barcodeScannerSettings={{
+              barcodeTypes: ['ean13', 'ean8', 'upc_a', 'code128', 'qr'],
+            }}
+          />
+        ) : (
+          <View className="flex-1 items-center justify-center gap-3 px-6">
+            <Ionicons name="camera-outline" size={36} color={colors.white} />
+            <Text size="p2" className="text-center text-white">
+              Camera permission required to scan barcodes.
+            </Text>
+            <Button label="Allow Camera" onPress={() => void requestPermission()} />
+          </View>
+        )}
+
+        {/* Top Bar Controls */}
+        <View className="absolute left-4 right-4 top-3 flex-row items-center justify-between">
+          <Pressable
+            onPress={onBack}
+            className="h-10 w-10 items-center justify-center rounded-full bg-black/50 active:opacity-70">
+            <Ionicons name="arrow-back" size={20} color={colors.white} />
+          </Pressable>
+          <Pressable
+            onPress={() => setTorch((t) => !t)}
+            className="h-10 w-10 items-center justify-center rounded-full bg-black/50 active:opacity-70">
+            <Ionicons name={torch ? 'flash' : 'flash-outline'} size={20} color={colors.white} />
+          </Pressable>
+        </View>
+
+        {lastToast && (
+          <View className="absolute bottom-3 self-center rounded-full bg-highlight px-4 py-1.5">
+            <Text size="c1" className="font-bold text-highlight-foreground">
+              ✓ {lastToast}
+            </Text>
+          </View>
+        )}
+      </View>
+
+      {/* Manual Barcode Input */}
+      <View className="flex-row items-center gap-2 border-b border-border bg-card px-4 py-2.5">
+        <TextInput
+          value={manualCode}
+          onChangeText={setManualCode}
+          placeholder="Enter barcode manually..."
+          placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
+          className="min-h-10 flex-1 rounded-xl border border-border bg-muted px-3 text-sm text-foreground"
+          onSubmitEditing={() => {
+            void handleLookupAndAdd(manualCode);
+            setManualCode('');
+          }}
+        />
+        <Pressable
+          onPress={() => {
+            void handleLookupAndAdd(manualCode);
+            setManualCode('');
+          }}
+          className="min-h-10 items-center justify-center rounded-xl bg-primary px-4 active:opacity-80">
+          <Text size="l1" className="font-bold text-white">
+            Add
+          </Text>
+        </Pressable>
+      </View>
+
+      {/* Live Cart */}
+      <View className="flex-1 bg-background px-4 pt-3">
+        <View className="mb-3 flex-row items-center justify-between">
+          <Text size="s2" className="font-bold text-foreground">
+            Current Bill ({items.length})
+          </Text>
+          <Pressable
+            onPress={onOpenQuickAdd}
+            className="flex-row items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 active:opacity-70">
+            <Ionicons name="add" size={16} color={colors.primary} />
+            <Text size="c1" variant="primary" className="font-bold">
+              Quick Add
+            </Text>
+          </Pressable>
+        </View>
+
+        <ScrollView>
+          {items.length === 0 ? (
+            <View className="items-center py-10">
+              <Text size="p2" variant="muted">
+                Scan a product barcode or tap Quick Add for loose items.
+              </Text>
+            </View>
+          ) : (
+            items.map((item) => (
+              <CartLineRow
+                key={item.key}
+                item={item}
+                onInc={incrementQty}
+                onDec={decrementQty}
+              />
+            ))
+          )}
+        </ScrollView>
+      </View>
+
+      <ScreenFooter variant="card">
+        <View className="flex-row items-center justify-between gap-4">
+          <View>
+            <Text size="c1" variant="muted">
+              Total Payable
+            </Text>
+            <MoneyText amount={summary.totalAmount} size="h4" className="font-bold text-foreground" />
+          </View>
+          <Pressable
+            onPress={handleGenerateBill}
+            disabled={items.length === 0 || createInvoice.isPending}
+            className={`min-h-14 flex-1 items-center justify-center rounded-2xl bg-highlight px-5 active:opacity-80 ${
+              items.length === 0 ? 'opacity-50' : ''
+            }`}>
+            <Text size="p1" className="font-bold text-highlight-foreground">
+              {createInvoice.isPending ? 'Creating...' : 'Generate Bill'}
+            </Text>
+          </Pressable>
+        </View>
+      </ScreenFooter>
+    </ScreenContainer>
+  );
+};
