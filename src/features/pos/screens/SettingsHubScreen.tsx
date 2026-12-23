@@ -1,0 +1,130 @@
+import React from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Text } from '@/components/ui/atoms/Text';
+import { Header } from '@/components/ui/organisms/Header';
+import { AppContainer } from '@/components/ui/templates/AppContainer';
+import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { BRAND_CONFIG } from '@/core/config/brand';
+import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
+import { useShopStore } from '@/core/store/shop.store';
+import { useTheme } from '@/core/hooks/useTheme';
+
+interface SettingsHubScreenProps {
+  onNavigate: (
+    route: 'shop_profile' | 'team' | 'invoice_designer' | 'printer' | 'subscription' | 'alerts'
+  ) => void;
+  onLogout: () => void;
+}
+
+const MENU_ITEMS: Array<{
+  key: 'shop_profile' | 'team' | 'invoice_designer' | 'printer' | 'subscription' | 'alerts';
+  title: string;
+  subtitle: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}> = [
+  { key: 'shop_profile', title: 'Shop Profile & UPI', subtitle: 'Name, GSTIN, UPI ID & vertical', icon: 'storefront-outline' },
+  { key: 'team', title: 'Team & Roles', subtitle: 'Add cashiers & manage permissions', icon: 'people-outline' },
+  { key: 'invoice_designer', title: 'Invoice Designer', subtitle: '58mm / 80mm / A4 / Minimal', icon: 'color-palette-outline' },
+  { key: 'printer', title: 'Bluetooth Thermal Printer', subtitle: 'Pair & test ESC/POS printer', icon: 'print-outline' },
+  { key: 'subscription', title: 'Subscription & Plan', subtitle: 'Upgrade & manage monthly limits', icon: 'card-outline' },
+  { key: 'alerts', title: 'Stock Alerts', subtitle: 'Expiring soon & low stock rules', icon: 'notifications-outline' },
+];
+
+export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
+  onNavigate,
+  onLogout,
+}) => {
+  const { colors } = useTheme();
+  const { tabScrollStyle } = useSafeAreaPadding();
+  const activeShop = useShopStore((s) => s.activeShop);
+  const role = useShopStore((s) => s.activeShopRole);
+  const locale = useShopStore((s) => s.locale);
+  const setLocale = useShopStore((s) => s.setLocale);
+
+  return (
+    <ScreenContainer>
+      <Header title="Settings" />
+
+      <ScrollView contentContainerStyle={tabScrollStyle}>
+        <AppContainer className="gap-4 pt-2">
+          {/* Active Shop Card */}
+          <View className="rounded-2xl border border-border bg-card p-4">
+            <Text size="s2" className="font-bold text-foreground">
+              {activeShop?.name ?? BRAND_CONFIG.name}
+            </Text>
+            <Text size="c1" variant="muted" className="mt-0.5 capitalize">
+              {activeShop?.business_type ?? 'general'} • Role: {role ?? 'owner'} • v{BRAND_CONFIG.version}
+            </Text>
+          </View>
+
+          {/* Menu List */}
+          <View className="overflow-hidden rounded-2xl border border-border bg-card">
+            {MENU_ITEMS.map((item, idx) => (
+              <Pressable
+                key={item.key}
+                onPress={() => onNavigate(item.key)}
+                className={`min-h-14 flex-row items-center gap-3 px-4 py-3 active:opacity-70 ${idx > 0 ? 'border-t border-border/50' : ''}`}>
+                <Ionicons name={item.icon} size={20} color={colors.primary} />
+                <View className="flex-1">
+                  <Text size="p2" className="font-semibold text-foreground">
+                    {item.title}
+                  </Text>
+                  <Text size="c1" variant="muted">
+                    {item.subtitle}
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.mutedForeground} />
+              </Pressable>
+            ))}
+
+            {/* Language Toggle */}
+            <Pressable
+              onPress={() => setLocale(locale === 'en' ? 'hi' : 'en')}
+              className="min-h-14 flex-row items-center gap-3 border-t border-border/50 px-4 py-3 active:opacity-70">
+              <Ionicons name="language-outline" size={20} color={colors.primary} />
+              <View className="flex-1">
+                <Text size="p2" className="font-semibold text-foreground">
+                  App Language
+                </Text>
+                <Text size="c1" variant="muted">
+                  {locale === 'en' ? 'English (tap for Hinglish)' : 'Hinglish (tap for English)'}
+                </Text>
+              </View>
+              <Text size="l1" variant="primary" className="font-bold uppercase">
+                {locale}
+              </Text>
+            </Pressable>
+          </View>
+
+          {/* Future Integration Teaser */}
+          <View className="rounded-2xl border border-primary/30 bg-primary/10 p-4">
+            <View className="flex-row items-center justify-between">
+              <Text size="p2" className="font-bold text-foreground">
+                Link with {BRAND_CONFIG.futureIntegrationName}
+              </Text>
+              <View className="rounded-full bg-card px-2.5 py-0.5">
+                <Text size="c1" variant="primary" className="font-bold">
+                  Coming Soon
+                </Text>
+              </View>
+            </View>
+            <Text size="c1" variant="muted" className="mt-1">
+              Auto-sync shop bills and stock losses into your personal ledger.
+            </Text>
+          </View>
+
+          {/* Logout */}
+          <Pressable
+            onPress={onLogout}
+            className="min-h-12 flex-row items-center justify-center gap-2 rounded-2xl border border-error/30 bg-error-soft px-4 active:opacity-70">
+            <Ionicons name="log-out-outline" size={18} color={colors.error} />
+            <Text size="p2" variant="error" className="font-bold">
+              Sign Out
+            </Text>
+          </Pressable>
+        </AppContainer>
+      </ScrollView>
+    </ScreenContainer>
+  );
+};
