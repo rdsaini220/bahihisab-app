@@ -2,7 +2,7 @@ import { AndroidImportance, AndroidVisibility } from '@notifee/react-native';
 
 export const NOTIFEE_CHANNELS = {
   DEFAULT: {
-    id: 'bahipen_default',
+    id: 'bahihisab_default',
     name: 'Default Notifications',
     description: 'Notifications for transactions, groups, and settlements.',
     importance: AndroidImportance.HIGH,

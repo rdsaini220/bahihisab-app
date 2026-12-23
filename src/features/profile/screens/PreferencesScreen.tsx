@@ -4,7 +4,6 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Ionicons } from '@expo/vector-icons';
 import * as z from 'zod';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScrollContainer } from '@/components/ui/templates/ScrollContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
@@ -15,13 +14,18 @@ import { useAuthStore } from '@/core/store/auth.store';
 import { useAppMutation } from '@/core/hooks/useAppQuery';
 import { User } from '@/features/auth/types';
 import { useTheme } from '@/core/hooks/useTheme';
-import { SelectionBottomSheet } from '@/features/add-transaction/components/SelectionBottomSheet';
-import { PAYMENT_METHODS } from '@/features/add-transaction/constants';
 import { storageService } from '@/core/lib/storage';
 import { APP_CONSTANTS } from '@/core/constants/app.constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { httpClient } from '@/core/lib/axios';
 import { logger } from '@/core/lib/logger';
+
+const POS_PAYMENT_METHODS = [
+  { value: 'upi', label: 'UPI', icon: 'qr-code-outline' as const },
+  { value: 'cash', label: 'Cash', icon: 'cash-outline' as const },
+  { value: 'card', label: 'Card', icon: 'card-outline' as const },
+  { value: 'credit', label: 'Udhar', icon: 'time-outline' as const },
+];
 
 const preferencesSchema = z.object({
   theme: z.enum(['light', 'dark']),
@@ -38,7 +42,6 @@ export const PreferencesScreen: React.FC = () => {
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
 
-  const methodSheetRef = useRef<BottomSheetModal>(null);
   const isInitialMount = useRef(true);
   const syncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -212,43 +215,34 @@ export const PreferencesScreen: React.FC = () => {
           <Controller
             control={control}
             name="payment_method"
-            render={({ field: { value, onChange } }) => {
-              const selectedMethod = PAYMENT_METHODS.find((m) => m.value === value) || PAYMENT_METHODS[1];
-
-              return (
-                <>
-                  <TouchableOpacity
-                    activeOpacity={0.8}
-                    onPress={() => methodSheetRef.current?.present()}
-                    className="flex-row items-center justify-between bg-card border border-border rounded-md px-4 h-16"
-                  >
-                    <View className="flex-row items-center">
+            render={({ field: { value, onChange } }) => (
+              <View className="flex-row flex-wrap gap-2">
+                {POS_PAYMENT_METHODS.map((method) => {
+                  const selected = value?.toLowerCase() === method.value;
+                  return (
+                    <TouchableOpacity
+                      key={method.value}
+                      activeOpacity={0.8}
+                      onPress={() => onChange(method.value)}
+                      className={`min-h-12 flex-row items-center rounded-xl border px-4 ${
+                        selected ? 'bg-emerald-soft border-primary' : 'bg-card border-border'
+                      }`}>
                       <Ionicons
-                        name={selectedMethod.icon as React.ComponentProps<typeof Ionicons>['name']}
-                        size={20}
-                        color={isDark ? themeColors.gray[400] : themeColors.gray[600]}
+                        name={method.icon}
+                        size={18}
+                        color={selected ? themeColors.primary : themeColors.mutedForeground}
                       />
-                      <Text className="text-base text-foreground font-semibold ml-3">
-                        {selectedMethod.label}
+                      <Text
+                        variant={selected ? 'primary' : 'default'}
+                        size="p2"
+                        className="ml-2 font-semibold">
+                        {method.label}
                       </Text>
-                    </View>
-                    <Ionicons
-                      name="chevron-down"
-                      size={18}
-                      color={isDark ? themeColors.gray[400] : themeColors.gray[600]}
-                    />
-                  </TouchableOpacity>
-
-                  <SelectionBottomSheet
-                    sheetRef={methodSheetRef}
-                    title="Default Payment Method"
-                    options={PAYMENT_METHODS}
-                    selectedValue={value}
-                    onSelect={onChange}
-                  />
-                </>
-              );
-            }}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
           />
         </View>
 

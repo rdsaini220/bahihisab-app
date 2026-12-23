@@ -1,3 +1,1 @@
-import { ReportsScreen } from '@/features/reports';
-
-export default ReportsScreen;
+export { ReportsScreen as default } from '@/features/reports/screens/ReportsScreen';

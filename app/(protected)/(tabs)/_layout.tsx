@@ -8,8 +8,7 @@ export default function TabsLayout() {
       tabBar={(props) => <MainTabs {...props} />}
       screenOptions={{
         headerShown: false,
-      }}
-    >
+      }}>
       <Tabs.Screen
         name="home"
         options={{
@@ -17,9 +16,9 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="group-friend"
+        name="stock"
         options={{
-          title: 'Groups',
+          title: 'Stock',
         }}
       />
       <Tabs.Screen
@@ -29,37 +28,9 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="ai"
+        name="settings"
         options={{
-          title: 'BahiAI',
-        }}
-      />
-      <Tabs.Screen
-        name="activity"
-        options={{
-          href: null,
-          title: 'Activity',
-        }}
-      />
-      <Tabs.Screen
-        name="friends"
-        options={{
-          href: null,
-          title: 'Friends',
-        }}
-      />
-      <Tabs.Screen
-        name="groups"
-        options={{
-          href: null,
-          title: 'Groups',
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          href: null,
-          title: 'Profile',
+          title: 'Settings',
         }}
       />
       <Tabs.Screen

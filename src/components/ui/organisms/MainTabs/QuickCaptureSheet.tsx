@@ -14,8 +14,7 @@ interface QuickCaptureSheetProps {
 }
 
 /**
- * Quick-access launcher shown when long-pressing the center `+` FAB.
- * Strictly routes to direct standalone actions without forcing a duplicate group picker.
+ * Quick-access POS launcher shown when long-pressing the center Scan FAB.
  */
 const QuickCaptureSheetComponent: React.FC<QuickCaptureSheetProps> = ({ visible, onClose }) => {
   const router = useRouter();
@@ -31,37 +30,34 @@ const QuickCaptureSheetComponent: React.FC<QuickCaptureSheetProps> = ({ visible,
   const shortcutItems = useMemo<MenuRowProps[]>(
     () => [
       {
-        label: 'Scan Bill or UPI',
-        subLabel: 'Auto-fill amount from receipt photo',
-        icon: 'scan-outline',
+        label: 'Quick Add Loose Item',
+        subLabel: 'Add sugar, dal or unbarcoded item fast',
+        icon: 'flash-outline',
+        tone: 'primary',
+        onPress: () => navigateAndClose(() => router.push(routes.billing.quickAdd)),
+      },
+      {
+        label: 'Scan Purchase Bill (OCR)',
+        subLabel: 'Capture supplier invoice photo to stock-in',
+        icon: 'document-text-outline',
         tone: 'investment',
         badgeLabel: 'OCR',
         badgeTone: 'investment',
-        onPress: () => navigateAndClose(() => router.push(routes.ocr())),
+        onPress: () => navigateAndClose(() => router.push(routes.purchases.ocr())),
       },
       {
-        label: 'New Group',
-        subLabel: 'Create trip, flat, or shared expense space',
-        icon: 'people-outline',
+        label: 'Add New Product',
+        subLabel: 'Barcode lookup or manual SKU entry',
+        icon: 'cube-outline',
         tone: 'loan',
-        onPress: () => navigateAndClose(() => router.push(routes.group.create)),
+        onPress: () => navigateAndClose(() => router.push(routes.products.form())),
       },
       {
-        label: 'Add Friend',
-        subLabel: 'Select contact for 1-to-1 split & ledger',
-        icon: 'person-add-outline',
+        label: 'Scan Supplier Invoice QR',
+        subLabel: 'Import Smart JSON QR invoice into stock',
+        icon: 'qr-code-outline',
         tone: 'settlement',
-        onPress: () =>
-          navigateAndClose(() => router.push(routes.contacts.list({ mode: 'addFriend' }))),
-      },
-      {
-        label: 'Ask BahiAI',
-        subLabel: 'Get insights, balances & log via chat',
-        imageIcon: require('@/assets/images/tab-icons/bot.png'),
-        tone: 'primary',
-        badgeLabel: 'AI',
-        badgeTone: 'primary',
-        onPress: () => navigateAndClose(() => router.push(routes.tabs.ai)),
+        onPress: () => navigateAndClose(() => router.push(routes.qr.scan)),
       },
     ],
     [navigateAndClose, router]
@@ -71,27 +67,27 @@ const QuickCaptureSheetComponent: React.FC<QuickCaptureSheetProps> = ({ visible,
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Quick Shortcuts"
+      title="Quick POS Actions"
       position="bottom"
       className="rounded-2xl">
-      <Text variant="muted" size="p2" className="mb-3 text-xs">
-        Hold + anytime to jump straight to these actions
+      <Text variant="muted" size="p2" className="mb-3">
+        Hold Scan anytime to jump straight to these actions
       </Text>
 
-      <View className="border-border/40 bg-background/60 overflow-hidden rounded-2xl border p-1">
+      <View className="border-border bg-card overflow-hidden rounded-2xl border p-1">
         {shortcutItems.map((item, index) => (
           <React.Fragment key={item.label}>
             <MenuRow {...item} />
-            {index < shortcutItems.length - 1 && <View className="bg-border/30 mx-3 h-px" />}
+            {index < shortcutItems.length - 1 && <View className="bg-border mx-3 h-px" />}
           </React.Fragment>
         ))}
       </View>
 
       <View className="mt-4">
         <Button
-          label="Add Regular Expense"
+          label="Scan & Create Bill"
           variant="primary"
-          onPress={() => navigateAndClose(() => router.push(routes.transaction.add()))}
+          onPress={() => navigateAndClose(() => router.push(routes.billing.scan))}
           className="w-full"
         />
       </View>

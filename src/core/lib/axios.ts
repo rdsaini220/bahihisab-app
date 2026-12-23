@@ -18,7 +18,7 @@ declare module 'axios' {
     _retry?: boolean;
   }
 }
-const BASE_URL = ENV.API_URL || 'https://api.bahipen.com/api/v1';
+const BASE_URL = ENV.API_URL || 'https://api.bahihisab.com/api/v1';
 
 export const httpClient = axios.create({
   baseURL: BASE_URL,

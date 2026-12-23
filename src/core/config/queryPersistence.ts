@@ -2,19 +2,16 @@ import { dehydrate, hydrate, Query, QueryClient } from '@tanstack/react-query';
 import { storageService } from '@/core/lib/storage';
 import { logger } from '@/core/lib/logger';
 
-const QUERY_CACHE_STORAGE_KEY = 'bahipen:rq_cache:v1';
+const QUERY_CACHE_STORAGE_KEY = 'bahihisab:rq_cache:v1';
 const CACHE_MAX_AGE_MS = 1000 * 60 * 60 * 24; // 24 hours
 const PERSIST_DEBOUNCE_MS = 1500;
 export const MAX_PERSISTED_CACHE_BYTES = 64 * 1024; // Hard 64KB cap to keep synchronous MMKV reads fast
 
 // Persist only high-reuse reference/navigation queries so MMKV stays tiny (<64KB) and instant.
 const PERSISTABLE_ROOT_KEYS = new Set<string>([
-  'categories',
-  'myGroups',
-  'myFriends',
+  'pos',
   'user_profile',
   'preferences',
-  'dashboard',
 ]);
 
 interface PersistedCacheEnvelope {

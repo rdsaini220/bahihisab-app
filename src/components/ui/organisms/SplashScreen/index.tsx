@@ -224,10 +224,10 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish, duration =
             ],
           }}>
           <Text size="p1" className="mt-3 text-center font-medium">
-            Ab pen nahi, BahiPen chalao.
+            Scan, Bill & Grow with BahiHisab.
           </Text>
           <Text variant="muted" size="p2" className="mt-1 text-center">
-            Hisab bhi apna, control bhi apna.
+            Fast POS, Smart Stock & Instant UPI QR.
           </Text>
         </Animated.View>
 

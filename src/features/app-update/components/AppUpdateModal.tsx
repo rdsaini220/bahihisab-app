@@ -42,7 +42,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
         {/* Texts */}
         <View className="flex-1 justify-center">
           <Text size="s1" className="font-bold text-foreground mb-1">
-            Bahipen is now faster & better! 🚀
+            BahiHisab is now faster & better!
           </Text>
           <Text size="p2" className="text-muted-foreground leading-5 mt-1">
             We&apos;ve polished things under the hood to bring you an even smoother experience. Takes just a moment.

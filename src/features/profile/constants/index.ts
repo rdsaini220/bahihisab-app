@@ -4,10 +4,10 @@
  * are served dynamically via the `/public/legal/grievance-officer` API.
  */
 export const LEGAL_CONSTANTS = {
-  PRIVACY_POLICY_URL: 'https://bahipen.com/privacy-policy',
-  TERMS_URL: 'https://bahipen.com/terms-and-conditions',
-  CONTACT_US_URL: 'https://bahipen.com/contact-us',
-  ABOUT_URL: 'https://bahipen.com/about',
+  PRIVACY_POLICY_URL: 'https://bahihisab.com/privacy',
+  TERMS_URL: 'https://bahihisab.com/terms',
+  CONTACT_US_URL: 'https://bahihisab.com/contact',
+  ABOUT_URL: 'https://bahihisab.com/about',
 } as const;
 
 export const DPDP_CONSTANTS = LEGAL_CONSTANTS;

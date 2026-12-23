@@ -2,7 +2,9 @@ import { NativeModules, Platform, Share } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import { notifeeService } from '@/features/notifications/services/notifeeService';
 
-interface BahipenDownloadsNativeModule {
+import { BRAND_CONFIG } from '@/core/config/brand';
+
+interface BahiHisabDownloadsNativeModule {
   saveToDownloads: (
     content: string,
     fileName: string,
@@ -12,7 +14,9 @@ interface BahipenDownloadsNativeModule {
   openDownloadedFile?: (uriString: string, mimeType: string) => Promise<boolean>;
 }
 
-const nativeDownloads = NativeModules.BahipenDownloads as BahipenDownloadsNativeModule | undefined;
+const nativeDownloads = NativeModules.BahiHisabDownloads as
+  | BahiHisabDownloadsNativeModule
+  | undefined;
 
 export interface SaveAndShareFileOptions {
   /** Plain text or base64 content depending on encoding */
@@ -33,8 +37,8 @@ export interface SaveAndShareFileResult {
 
 /**
  * Exports a real file with zero runtime storage permissions:
- * - Android 10+ (API 29+): writes directly to public `Downloads/BahiPen/` via
- *   `MediaStore.Downloads` (`BahipenDownloads` native module) — no permission popup or picker.
+ * - Android 10+ (API 29+): writes directly to public `Downloads/BahiHisab/` via
+ *   `MediaStore.Downloads` (`BahiHisabDownloads` native module) — no permission popup or picker.
  * - Android < 10 or older dev-client fallback: uses `StorageAccessFramework`.
  * - iOS: saves in app Documents (visible in Files app via UIFileSharingEnabled) & opens Share sheet.
  */
@@ -69,7 +73,8 @@ export async function saveAndShareFile({
     if (nativeDownloads?.saveToDownloads) {
       try {
         const res = await nativeDownloads.saveToDownloads(content, safeName, mimeType, isBase64);
-        const relativePath = res.relativePath || `Downloads/BahiPen/${safeName}`;
+        const relativePath =
+          res.relativePath || `Downloads/${BRAND_CONFIG.downloadsFolder}/${safeName}`;
         let notificationShown = Boolean(res.notificationShown);
         if (!notificationShown) {
           notificationShown = await showDownloadFallbackNotification(safeName, relativePath);
@@ -118,7 +123,7 @@ export async function saveAndShareFile({
   if (shareResult.action === Share.dismissedAction) {
     return { saved: false, cancelled: true };
   }
-  const relativePath = `On My iPhone/BahiPen/${safeName}`;
+  const relativePath = `On My iPhone/${BRAND_CONFIG.downloadsFolder}/${safeName}`;
   const notificationShown = await showDownloadFallbackNotification(safeName, relativePath);
   return { saved: true, fileUri: localUri, relativePath, notificationShown };
 }

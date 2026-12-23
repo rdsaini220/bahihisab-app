@@ -18,7 +18,7 @@ export const getDeviceInfo = async () => {
     const fcmToken = await notificationService.getFCMToken();
 
     return {
-        user_agent: `Bahipen/${appVersion} (${osName} ${osVersion}; ${modelName})`,
+        user_agent: `BahiHisab/${appVersion} (${osName} ${osVersion}; ${modelName})`,
         device_id: Platform.OS === 'android' ? Application.getAndroidId() : null,
         device_name: deviceName,
         os: osName,

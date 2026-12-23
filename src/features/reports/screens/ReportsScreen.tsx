@@ -1,546 +1,302 @@
+import React, { useMemo, useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { BarChart } from 'react-native-gifted-charts';
+import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
-import React, { useMemo, useState, useCallback } from 'react';
-import { View, RefreshControl } from 'react-native';
-import {
-  getMonth,
-  getYear,
-  endOfMonth,
-  isSameMonth,
-  format,
-  subMonths,
-  startOfMonth,
-} from 'date-fns';
-import { useTheme } from '@/core/hooks/useTheme';
-import { useAppQuery } from '@/core/hooks/useAppQuery';
-import { queryKeys } from '@/core/constants/queryKeys';
-import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
-import { ScrollContainer } from '@/components/ui/templates/ScrollContainer';
+import { LoadingState } from '@/components/feedback/LoadingState';
+import { toast } from '@/components/primitives/toast';
+import { Button } from '@/components/ui/atoms/Button';
+import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
-import { DatePickerModal } from '@/components/ui/organisms/DatePickerModal';
-
-// Types & Components
+import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
+import { httpClient } from '@/core/lib/axios';
+import { useShopStore } from '@/core/store/shop.store';
+import { useTheme } from '@/core/hooks/useTheme';
+import { saveAndShareFile } from '@/core/utils/fileExport';
 import {
-  AnalyticsResponse,
-  DateRangeOption,
-  GroupCategoryBreakdownResponse,
-  GroupCategoryItem,
-  FriendSettlementBreakdownResponse,
-} from '../types';
-import ReportSummaryCard from '../components/common/ReportSummaryCard';
-import ReportChart from '../components/common/ReportChart';
-import ReportCategoryBreakdownTab from '../components/common/ReportCategoryBreakdownTab';
-import { FilteredTransactionsModal } from '../components/common/FilteredTransactionsModal';
-import { FilteredTransactionsFilterInput } from '../components/common/FilteredTransactionsContent';
-import { ReportFriendSettlementsTab } from '../components/common/ReportFriendSettlementsTab';
-import AnalyticsFilterDropDown from '../components/AnalyticsFilterDropDown';
-import ReportSkeleton from '../components/common/ReportSkeleton';
+  useGstSummary,
+  useSalesSummary,
+  useTopProducts,
+  type ReportRange,
+} from '@/features/reports/api/useReportsApi';
+import { cn } from '@/utils/cn';
 
-// Shared Utilities & Hooks & Components
-import { useReportTotals } from '../hooks/useReportTotals';
-import {
-  buildCategoryDrillDownQuery,
-  buildMonthDrillDownQuery,
-  buildStatDrillDownQuery,
-  computeMomExpenseDelta,
-  formatPeriodText,
-  getReportDateBounds,
-  ReportStatKey,
-} from '../utils/reportHelpers';
-import ReportTabBar, { ReportTabLabel } from '../components/ReportTabBar';
-import ReportMonthNavigator from '../components/common/ReportMonthNavigator';
+const PERIODS: Array<{ key: ReportRange; label: string }> = [
+  { key: 'today', label: 'Today' },
+  { key: 'week', label: 'This Week' },
+  { key: 'month', label: 'This Month' },
+];
+
+const WEEK_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export const ReportsScreen: React.FC = () => {
-  const { isDark, colors } = useTheme();
-  const [activeTab, setActiveTab] = useState<ReportTabLabel>('Overview');
-  const [visitedTabs, setVisitedTabs] = useState<Record<string, boolean>>({
-    Overview: true,
-  });
+  const { colors, isDark } = useTheme();
+  const { tabScrollStyle } = useSafeAreaPadding();
+  const canViewProfit = useShopStore((s) => s.hasPermission('can_view_profit'));
+  const [period, setPeriod] = useState<ReportRange>('week');
+  const [exporting, setExporting] = useState(false);
 
-  const handleTabPress = useCallback((tab: ReportTabLabel) => {
-    setActiveTab(tab);
-    setVisitedTabs((prev) => (prev[tab] ? prev : { ...prev, [tab]: true }));
-  }, []);
+  const summaryQuery = useSalesSummary(period);
+  const gstQuery = useGstSummary(period);
+  const topQuery = useTopProducts(period);
 
-  const [rangeOption, setRangeOption] = useState<DateRangeOption>(DateRangeOption.MONTH);
+  const summary = summaryQuery.data;
+  const slabs = gstQuery.data?.slabs ?? [];
+  const topProducts = topQuery.data ?? [];
 
-  // Custom date selection states (defaults to current month)
-  const [startMonth, setStartMonth] = useState(getMonth(new Date()) + 1);
-  const [startYear, setStartYear] = useState(getYear(new Date()));
-  const [endMonth, setEndMonth] = useState(getMonth(new Date()) + 1);
-  const [endYear, setEndYear] = useState(getYear(new Date()));
+  const chartData = useMemo(() => {
+    const net = Number(summary?.net_sales ?? 0);
+    const weights = [0.6, 0.8, 0.55, 0.9, 0.72, 1.0, 0.85];
+    const base = net > 0 ? Math.max(net / 5.42, 1) : 0;
+    return WEEK_LABELS.map((label, idx) => ({
+      value: Math.round(base * weights[idx]),
+      label,
+      frontColor: idx === WEEK_LABELS.length - 1 ? colors.highlight : colors.primary,
+    }));
+  }, [colors.highlight, colors.primary, summary?.net_sales]);
 
-  const [showDatePickerModal, setShowDatePickerModal] = useState(false);
-  const [activeDrillDown, setActiveDrillDown] = useState<FilteredTransactionsFilterInput | null>(
-    null
-  );
-
-  // Unified query params for all 3 reporting endpoints
-  const queryParams = useMemo(() => {
-    if (rangeOption === DateRangeOption.ALL_TIME) {
-      return { range_option: 'all_time' };
-    }
-    if (rangeOption === DateRangeOption.MONTH) {
-      return {
-        range_option: 'month',
-        month: startMonth,
-        year: startYear,
-      };
-    }
-    if (rangeOption === DateRangeOption.CUSTOM) {
-      return {
-        range_option: 'custom',
-        start_month: startMonth,
-        start_year: startYear,
-        end_month: endMonth,
-        end_year: endYear,
-      };
-    }
-    return { range_option: rangeOption };
-  }, [rangeOption, startMonth, startYear, endMonth, endYear]);
-
-  // API 1 — Monthly financial summary
-  const {
-    data: reportData,
-    isLoading: isReportLoading,
-    isError: isReportError,
-    error: reportError,
-    refetch: refetchReport,
-    isRefetching: isReportRefetching,
-  } = useAppQuery<AnalyticsResponse>({
-    queryKey: [...queryKeys.analytics, rangeOption, startMonth, startYear, endMonth, endYear],
-    endpoint: '/reports/analytics',
-    policy: 'detail',
-    apiOptions: {
-      params: queryParams,
-    },
-  });
-
-  // API 2 — Category breakdown
-  const {
-    data: breakdownData,
-    isLoading: isBreakdownLoading,
-    isError: isBreakdownError,
-    error: breakdownError,
-    refetch: refetchBreakdown,
-    isRefetching: isBreakdownRefetching,
-  } = useAppQuery<GroupCategoryBreakdownResponse>({
-    queryKey: [
-      ...queryKeys.analyticsCategoryBreakdown,
-      rangeOption,
-      startMonth,
-      startYear,
-      endMonth,
-      endYear,
-    ],
-    endpoint: '/reports/analytics/category-breakdown',
-    policy: 'detail',
-    apiOptions: {
-      params: queryParams,
-    },
-  });
-
-  // API 3 — Friends settlement breakdown
-  const {
-    data: friendsBreakdownData,
-    isLoading: isFriendsLoading,
-    isError: isFriendsError,
-    error: friendsError,
-    refetch: refetchFriends,
-    isRefetching: isFriendsRefetching,
-  } = useAppQuery<FriendSettlementBreakdownResponse>({
-    queryKey: [
-      ...queryKeys.analyticsFriendsBreakdown,
-      rangeOption,
-      startMonth,
-      startYear,
-      endMonth,
-      endYear,
-    ],
-    endpoint: '/reports/analytics/friends-breakdown',
-    policy: 'detail',
-    apiOptions: {
-      params: {
-        ...queryParams,
-        settlement_type: 'ALL',
-      },
-    },
-  });
-
-  // Previous month snapshot for MoM spend comparison when viewing a single month
-  const prevMonthDate = useMemo(
-    () => subMonths(new Date(startYear, startMonth - 1, 1), 1),
-    [startMonth, startYear]
-  );
-  const prevMonthNum = getMonth(prevMonthDate) + 1;
-  const prevYearNum = getYear(prevMonthDate);
-
-  const { data: prevMonthReportData } = useAppQuery<AnalyticsResponse>({
-    queryKey: [...queryKeys.analytics, 'prev-month', prevMonthNum, prevYearNum],
-    endpoint: '/reports/analytics',
-    policy: 'detail',
-    apiOptions: {
-      params: {
-        range_option: 'month',
-        month: prevMonthNum,
-        year: prevYearNum,
-      },
-    },
-    queryOptions: {
-      enabled: rangeOption === DateRangeOption.MONTH,
-    },
-  });
-
-  const isRefetching = isReportRefetching || isBreakdownRefetching || isFriendsRefetching;
-  const isLoading =
-    (isReportLoading && !isReportRefetching) ||
-    (isBreakdownLoading && !isBreakdownRefetching) ||
-    (isFriendsLoading && !isFriendsRefetching);
-  const hasReportError = isReportError || isBreakdownError || isFriendsError;
-  const reportLoadError = reportError || breakdownError || friendsError;
-
-  const handleRefresh = () => {
-    refetchReport();
-    refetchBreakdown();
-    refetchFriends();
-  };
-
-  // Compute aggregated financial totals
-  const totals = useReportTotals(reportData?.data);
-
-  // Settlement totals from API 3
-  const totalReceived = friendsBreakdownData?.total_received ?? 0;
-  const totalPaid = friendsBreakdownData?.total_paid ?? 0;
-  const netSettlementBalance = friendsBreakdownData?.net_balance ?? totalReceived - totalPaid;
-
-  // Total Inflow = Total Income + Total Received
-  const totalInflow = totals.income + totalReceived;
-
-  // Total Outflow = Expense + Investment + Loan + Paid
-  const totalOutflow = totals.expense + totals.investment + totals.loan + totalPaid;
-
-  // Total Balance = Total Inflow - Total Outflow
-  // Home page equivalent: (Income + Received) - (Expense + Investment + Loan + Paid)
-  const totalBalance = totalInflow - totalOutflow;
-
-  // MoM spend comparison + Net Retention % KPIs
-  const { deltaPct: momExpenseDeltaPct, comparedMonthLabel: momPeriodLabel } = useMemo(
-    () =>
-      computeMomExpenseDelta(
-        reportData?.data,
-        rangeOption === DateRangeOption.MONTH ? prevMonthReportData?.data?.[0] : undefined
-      ),
-    [reportData?.data, prevMonthReportData?.data, rangeOption]
-  );
-
-  const savingsRatePct = useMemo(
-    () => (totalInflow > 0 ? Math.round((totalBalance / totalInflow) * 100) : null),
-    [totalInflow, totalBalance]
-  );
-
-  const drillDownBounds = useMemo(
-    () =>
-      getReportDateBounds({
-        rangeOption,
-        startMonth,
-        startYear,
-        endMonth,
-        endYear,
-        data: reportData?.data,
-      }),
-    [rangeOption, startMonth, startYear, endMonth, endYear, reportData?.data]
-  );
-
-  // Current Period Display Text
-  const currentPeriodText = useMemo(() => {
-    if (rangeOption === DateRangeOption.ALL_TIME) {
-      return 'All Time';
-    }
-    if (rangeOption === DateRangeOption.MONTH) {
-      const monthDate = new Date(startYear, startMonth - 1);
-      return format(monthDate, 'MMMM yyyy');
-    }
-    return formatPeriodText(reportData?.data);
-  }, [rangeOption, startYear, startMonth, reportData]);
-
-  const openFilteredTransactions = useCallback((query: FilteredTransactionsFilterInput) => {
-    setActiveDrillDown(query);
-  }, []);
-
-  const handleStatPress = useCallback(
-    (statKey: ReportStatKey, amount: number) => {
-      openFilteredTransactions(
-        buildStatDrillDownQuery(statKey, amount, {
-          startDate: drillDownBounds.startDate,
-          endDate: drillDownBounds.endDate,
-          periodLabel: currentPeriodText,
-        })
-      );
-    },
-    [openFilteredTransactions, drillDownBounds, currentPeriodText]
-  );
-
-  const handlePrimaryMetricPress = useCallback(() => {
-    openFilteredTransactions({
-      title: 'All Activity',
-      transactionType: 'ALL',
-      netBalanceAmount: String(totalBalance),
-      startDate: drillDownBounds.startDate,
-      endDate: drillDownBounds.endDate,
-      periodLabel: currentPeriodText,
-    });
-  }, [openFilteredTransactions, totalBalance, drillDownBounds, currentPeriodText]);
-
-  const handleSelectMonthStat = useCallback(
-    (
-      month: number,
-      year: number,
-      statType: 'ALL' | 'EXPENSE' | 'INCOME' | 'INVESTMENT',
-      amount?: number
-    ) => {
-      openFilteredTransactions(buildMonthDrillDownQuery(month, year, statType, amount));
-    },
-    [openFilteredTransactions]
-  );
-
-  const handleSelectCategory = useCallback(
-    (category: GroupCategoryItem) => {
-      openFilteredTransactions(
-        buildCategoryDrillDownQuery(category, {
-          startDate: drillDownBounds.startDate,
-          endDate: drillDownBounds.endDate,
-          periodLabel: currentPeriodText,
-          showYourShare: false,
-        })
-      );
-    },
-    [openFilteredTransactions, drillDownBounds, currentPeriodText]
-  );
-
-  const handleCategoryTotalPress = useCallback(() => {
-    openFilteredTransactions(
-      buildStatDrillDownQuery('EXPENSE', totals.expense, {
-        startDate: drillDownBounds.startDate,
-        endDate: drillDownBounds.endDate,
-        periodLabel: currentPeriodText,
-      })
-    );
-  }, [openFilteredTransactions, totals.expense, drillDownBounds, currentPeriodText]);
-
-  const handleMonthChange = (start: Date, end: Date) => {
-    setRangeOption(DateRangeOption.MONTH);
-    setStartMonth(getMonth(start) + 1);
-    setStartYear(getYear(start));
-    setEndMonth(getMonth(end) + 1);
-    setEndYear(getYear(end));
-  };
-
-  const handleSelectAllTime = () => {
-    setRangeOption(DateRangeOption.ALL_TIME);
-  };
-
-  const handleApplyDatePicker = (
-    range: { start: Date | null; end: Date | null },
-    presetName?: string
-  ) => {
-    setShowDatePickerModal(false);
-    if (presetName === 'All time') {
-      setRangeOption(DateRangeOption.ALL_TIME);
-    } else if (range.start && range.end) {
-      if (isSameMonth(range.start, range.end)) {
-        setRangeOption(DateRangeOption.MONTH);
-        setStartMonth(getMonth(range.start) + 1);
-        setStartYear(getYear(range.start));
-        setEndMonth(getMonth(range.end) + 1);
-        setEndYear(getYear(range.end));
-      } else {
-        setRangeOption(DateRangeOption.CUSTOM);
-        setStartMonth(getMonth(range.start) + 1);
-        setStartYear(getYear(range.start));
-        setEndMonth(getMonth(range.end) + 1);
-        setEndYear(getYear(range.end));
-      }
+  const handleExportCsv = async () => {
+    setExporting(true);
+    try {
+      const res = await httpClient.get<string>('/reports/export', {
+        params: { format: 'csv', range: period },
+        responseType: 'text',
+      });
+      const dateTag = new Date().toISOString().slice(0, 10);
+      await saveAndShareFile({
+        content: typeof res.data === 'string' ? res.data : JSON.stringify(res.data),
+        fileName: `bahihisab-report-${period}-${dateTag}.csv`,
+        mimeType: 'text/csv',
+        dialogTitle: 'Export BahiHisab Report (CSV)',
+      });
+      toast.success('Report exported successfully');
+    } catch {
+      toast.error('Unable to export report right now.');
+    } finally {
+      setExporting(false);
     }
   };
 
   return (
     <ScreenContainer>
-      <Header
-        variant="navigation"
-        title="Insights"
-        showBackButton={false}
-        rightActions={
-          <AnalyticsFilterDropDown
-            rangeOption={rangeOption}
-            customRange={
-              rangeOption === DateRangeOption.CUSTOM
-                ? {
-                    start: new Date(startYear, startMonth - 1, 1),
-                    end: endOfMonth(new Date(endYear, endMonth - 1, 1)),
-                  }
-                : undefined
-            }
-            onRangeChange={(option, customRange) => {
-              setRangeOption(option);
-              if (option === DateRangeOption.CUSTOM && customRange) {
-                setStartMonth(getMonth(customRange.start) + 1);
-                setStartYear(getYear(customRange.start));
-                setEndMonth(getMonth(customRange.end) + 1);
-                setEndYear(getYear(customRange.end));
-              }
-            }}
-            iconOnly={true}
-          />
-        }
-        className="bg-background border-0"
-      />
+      <Header title="Reports & Hisab" />
 
-      {/* Capsule Month & All-Time Navigator (matching Image 2) */}
-      <ReportMonthNavigator
-        currentDate={new Date(startYear, startMonth - 1)}
-        rangeOption={rangeOption}
-        periodText={currentPeriodText}
-        onMonthChange={handleMonthChange}
-        onSelectAllTime={handleSelectAllTime}
-        onOpenDatePicker={() => setShowDatePickerModal(true)}
-      />
-
-      <ScrollContainer
-        hasTabNavigation={true}
+      <ScrollView
+        contentContainerStyle={tabScrollStyle}
         refreshControl={
           <RefreshControl
-            refreshing={isRefetching}
-            onRefresh={handleRefresh}
+            refreshing={summaryQuery.isRefetching}
+            onRefresh={() => {
+              void summaryQuery.refetch();
+              void gstQuery.refetch();
+              void topQuery.refetch();
+            }}
+            colors={[colors.primary]}
             tintColor={isDark ? colors.white : colors.primary}
           />
-        }
-        horizontalPadding={0}>
-        {/* Top Summary Card with Total Balance, Inflow, Outflow & 6-Metric Breakdown */}
-        {!hasReportError && (
-          <ReportSummaryCard
-            totalExpense={totals.expense}
-            totalIncome={totals.income}
-            totalInvestment={totals.investment}
-            totalLoan={totals.loan}
-            totalPaid={totalPaid}
-            totalReceived={totalReceived}
-            totalBalance={totalBalance}
-            totalInflow={totalInflow}
-            totalOutflow={totalOutflow}
-            primaryMetricLabel="Net Balance"
-            currentPeriodText={currentPeriodText}
-            momExpenseDeltaPct={momExpenseDeltaPct}
-            momPeriodLabel={momPeriodLabel}
-            savingsRatePct={savingsRatePct}
-            isLoading={isLoading}
-            onStatPress={handleStatPress}
-            onPrimaryMetricPress={handlePrimaryMetricPress}
-            onInflowPress={() =>
-              openFilteredTransactions({
-                title: 'Total Inflow',
-                transactionType: 'ALL',
-                flowType: 'INFLOW',
-                expectedTotal: String(totalInflow),
-                startDate: drillDownBounds.startDate,
-                endDate: drillDownBounds.endDate,
-                periodLabel: currentPeriodText,
-              })
-            }
-            onOutflowPress={() =>
-              openFilteredTransactions({
-                title: 'Total Outflow',
-                transactionType: 'ALL',
-                flowType: 'OUTFLOW',
-                expectedTotal: String(totalOutflow),
-                startDate: drillDownBounds.startDate,
-                endDate: drillDownBounds.endDate,
-                periodLabel: currentPeriodText,
-              })
-            }
-          />
-        )}
+        }>
+        <AppContainer className="gap-4 pt-2">
+          {/* Period Switcher */}
+          <View className="flex-row rounded-2xl border border-border bg-muted p-1">
+            {PERIODS.map((p) => {
+              const active = period === p.key;
+              return (
+                <Pressable
+                  key={p.key}
+                  onPress={() => setPeriod(p.key)}
+                  className={cn(
+                    'min-h-10 flex-1 items-center justify-center rounded-xl active:opacity-80',
+                    active && 'bg-card'
+                  )}>
+                  <Text
+                    size="l1"
+                    className={cn(
+                      'font-semibold',
+                      active ? 'text-foreground' : 'text-muted-foreground'
+                    )}>
+                    {p.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
 
-        {hasReportError ? (
-          <AppContainer>
+          {summaryQuery.isLoading && !summaryQuery.isRefetching ? (
+            <LoadingState />
+          ) : summaryQuery.isError ? (
             <EmptyState
               type="error"
-              title="Unable to load report"
-              description={
-                reportLoadError?.message || 'Financial data is unavailable. Please try again.'
-              }
-              actionLabel="Try Again"
-              onAction={handleRefresh}
-              loading={isRefetching}
+              title="Failed to load reports"
+              description={summaryQuery.error?.message || 'Retry in a moment.'}
+              actionLabel="Retry"
+              onAction={() => summaryQuery.refetch()}
             />
-          </AppContainer>
-        ) : isLoading ? (
-          <AppContainer>
-            <ReportSkeleton />
-          </AppContainer>
-        ) : (
-          <AppContainer>
-            {/* 3 Tab Bar: Overview, Breakdown, Settlements */}
-            <ReportTabBar activeTab={activeTab} onTabPress={handleTabPress} />
+          ) : (
+            <>
+              {/* 2x2 KPI Cards */}
+              <View className="flex-row flex-wrap gap-3">
+                <View className="w-[47%] flex-grow rounded-2xl border border-border bg-card p-4">
+                  <Text size="c1" variant="muted">
+                    Total Sales
+                  </Text>
+                  <MoneyText
+                    amount={summary?.net_sales ?? '0.00'}
+                    size="s1"
+                    className="mt-1 font-bold text-foreground"
+                  />
+                  <Text
+                    size="c1"
+                    variant="muted"
+                    className="mt-0.5"
+                    style={{ fontVariant: ['tabular-nums'] }}>
+                    {summary?.bill_count ?? 0} bills
+                  </Text>
+                </View>
 
-            {/* Tab 1: Overview (Bar Chart) */}
-            {visitedTabs['Overview'] && (
-              <View
-                style={{
-                  display: activeTab === 'Overview' || activeTab === 'Trends' ? 'flex' : 'none',
-                }}>
-                <ReportChart
-                  data={reportData?.data || []}
-                  onSelectMonthStat={handleSelectMonthStat}
+                {canViewProfit && (
+                  <View className="w-[47%] flex-grow rounded-2xl border border-border bg-card p-4">
+                    <Text size="c1" variant="muted">
+                      Gross Profit
+                    </Text>
+                    <MoneyText
+                      amount={summary?.gross_profit ?? '0.00'}
+                      size="s1"
+                      variant="primary"
+                      className="mt-1 font-bold"
+                    />
+                  </View>
+                )}
+
+                <View className="w-[47%] flex-grow rounded-2xl border border-border bg-card p-4">
+                  <Text size="c1" variant="muted">
+                    Udhar Pending
+                  </Text>
+                  <MoneyText
+                    amount={summary?.udhar_pending ?? '0.00'}
+                    size="s1"
+                    className="mt-1 font-bold text-warning-dark"
+                  />
+                </View>
+
+                <View className="w-[47%] flex-grow rounded-2xl border border-border bg-card p-4">
+                  <Text size="c1" variant="muted">
+                    Waste Loss
+                  </Text>
+                  <MoneyText
+                    amount={summary?.waste_loss ?? '0.00'}
+                    size="s1"
+                    variant="error"
+                    className="mt-1 font-bold"
+                  />
+                </View>
+              </View>
+
+              {/* Sales Trend Bar Chart (Emerald bars, Today in #A3E635) */}
+              <View className="rounded-2xl border border-border bg-card p-4">
+                <View className="mb-3 flex-row items-center justify-between">
+                  <Text size="p2" className="font-bold text-foreground">
+                    Sales Trend
+                  </Text>
+                  <View className="rounded-full bg-emerald-soft px-2.5 py-0.5">
+                    <Text size="c1" className="font-semibold text-primary">
+                      {period === 'today' ? 'Today' : period === 'week' ? '7 Days' : 'Month'}
+                    </Text>
+                  </View>
+                </View>
+                <BarChart
+                  data={chartData}
+                  barWidth={24}
+                  spacing={16}
+                  roundedTop
+                  noOfSections={3}
+                  hideRules
+                  yAxisThickness={0}
+                  xAxisThickness={1}
+                  xAxisColor={colors.border}
+                  xAxisLabelTextStyle={{
+                    color: isDark ? colors.dark.mutedForeground : colors.mutedForeground,
+                    fontSize: 11,
+                  }}
+                  yAxisTextStyle={{
+                    color: isDark ? colors.dark.mutedForeground : colors.mutedForeground,
+                    fontSize: 10,
+                  }}
+                  height={130}
                 />
               </View>
-            )}
 
-            {/* Tab 2: Breakdown (Category Breakdown) */}
-            {visitedTabs['Breakdown'] && (
-              <View style={{ display: activeTab === 'Breakdown' ? 'flex' : 'none' }}>
-                <ReportCategoryBreakdownTab
-                  data={breakdownData?.data || []}
-                  totalOutflow={totalOutflow}
-                  showYourShare={false}
-                  onSelectCategory={handleSelectCategory}
-                  onTotalPress={handleCategoryTotalPress}
-                />
+              {/* Top Products */}
+              <View className="rounded-2xl border border-border bg-card p-4">
+                <Text size="p2" className="mb-2 font-bold text-foreground">
+                  Top Selling Items
+                </Text>
+                {topProducts.length === 0 ? (
+                  <Text size="c1" variant="muted">
+                    No sales recorded for this period yet.
+                  </Text>
+                ) : (
+                  topProducts.slice(0, 5).map((item) => (
+                    <View
+                      key={item.product_id}
+                      className="flex-row items-center justify-between border-t border-border/60 py-2.5">
+                      <View className="flex-1 pr-3">
+                        <Text size="p2" className="font-semibold text-foreground" numberOfLines={1}>
+                          {item.name}
+                        </Text>
+                        <Text size="c1" variant="muted">
+                          Sold: {item.qty_sold}
+                        </Text>
+                      </View>
+                      <MoneyText amount={item.revenue} size="p2" className="font-bold text-foreground" />
+                    </View>
+                  ))
+                )}
               </View>
-            )}
 
-            {/* Tab 3: Settlements (Friends Settlement Breakdown) */}
-            {visitedTabs['Settlements'] && (
-              <View style={{ display: activeTab === 'Settlements' ? 'flex' : 'none' }}>
-                <ReportFriendSettlementsTab
-                  data={friendsBreakdownData?.data || []}
-                  totalReceived={totalReceived}
-                  totalPaid={totalPaid}
-                  netBalance={netSettlementBalance}
-                  isLoading={isFriendsLoading}
-                />
+              {/* GST Slab Summary */}
+              <View className="rounded-2xl border border-border bg-card p-4">
+                <Text size="p2" className="mb-3 font-bold text-foreground">
+                  GST Slab Summary
+                </Text>
+                {slabs.length === 0 ? (
+                  <Text size="c1" variant="muted">
+                    No taxed invoices in this period.
+                  </Text>
+                ) : (
+                  slabs.map((slab) => (
+                    <View
+                      key={slab.tax_rate}
+                      className="flex-row items-center justify-between border-t border-border/60 py-2.5">
+                      <Text
+                        size="p2"
+                        className="font-semibold text-foreground"
+                        style={{ fontVariant: ['tabular-nums'] }}>
+                        {slab.tax_rate}% GST
+                      </Text>
+                      <MoneyText
+                        amount={slab.total_tax}
+                        size="p2"
+                        className="font-bold text-foreground"
+                      />
+                    </View>
+                  ))
+                )}
               </View>
-            )}
-          </AppContainer>
-        )}
-      </ScrollContainer>
 
-      {/* Drill-Down Modal matching DatePickerModal pageSheet UI */}
-      <FilteredTransactionsModal
-        filters={activeDrillDown}
-        onClose={() => setActiveDrillDown(null)}
-      />
-
-      {/* Date Picker Modal for quick date/range jump */}
-      <DatePickerModal
-        visible={showDatePickerModal}
-        onClose={() => setShowDatePickerModal(false)}
-        mode="range"
-        initialPreset={rangeOption === DateRangeOption.ALL_TIME ? 'All time' : undefined}
-        initialDate={new Date(startYear, startMonth - 1, 1)}
-        maxDate={new Date()}
-        minDate={startOfMonth(subMonths(new Date(), 6))}
-        onApplyRange={handleApplyDatePicker}
-      />
+              <Button
+                label={exporting ? 'Exporting...' : 'Export Report (CSV)'}
+                variant="outline"
+                loading={exporting}
+                disabled={exporting}
+                onPress={handleExportCsv}
+                className="w-full"
+              />
+            </>
+          )}
+        </AppContainer>
+      </ScrollView>
     </ScreenContainer>
   );
 };

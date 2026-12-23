@@ -28,7 +28,7 @@ try {
     // FCM notification payloads are displayed by Android/iOS. Only render data-only
     // messages here, so background delivery does not create duplicate notifications.
     if (!remoteMessage.notification && data) {
-      const title = typeof data.title === 'string' ? data.title : 'BahiPen';
+      const title = typeof data.title === 'string' ? data.title : 'BahiHisab';
       const body =
         typeof data.body === 'string'
           ? data.body
@@ -132,7 +132,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
           void notifeeService.displayLocalNotification({
             id: message.messageId,
             title:
-              notification?.title || (typeof data?.title === 'string' ? data.title : 'BahiPen'),
+              notification?.title || (typeof data?.title === 'string' ? data.title : 'BahiHisab'),
             body:
               notification?.body ||
               (typeof data?.body === 'string'

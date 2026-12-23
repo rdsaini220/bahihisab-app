@@ -83,7 +83,7 @@ export const Header: React.FC<HeaderProps> = React.memo(
       if (onProfilePress) {
         onProfilePress();
       } else {
-        router.push(routes.tabs.profile);
+        router.push(routes.tabs.settings);
       }
     };
 
@@ -99,7 +99,7 @@ export const Header: React.FC<HeaderProps> = React.memo(
       if (onNotificationPress) {
         onNotificationPress();
       } else {
-        router.push(routes.tabs.activity);
+        router.push(routes.products.alerts());
       }
     };
 

@@ -9,8 +9,6 @@ import {
   Keyboard,
   LayoutChangeEvent,
   Text,
-  Image,
-  ImageSourcePropType,
   Platform,
   useWindowDimensions,
 } from 'react-native';
@@ -29,82 +27,59 @@ import * as Haptics from 'expo-haptics';
 import { routes } from '@/core/navigation/routes';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useUIStore } from '@/core/store/ui.store';
-import { useSelectionStore } from '@/core/store/selection.store';
-import { useAiStore } from '@/features/ai/store/useAiStore';
+import { posQueryKeys } from '@/core/constants/posQueryKeys';
 import { SAFE_AREA_CONFIG } from '@/core/constants/layout';
 import { colors as themeColors } from '@/core/theme/colors';
-import { DebtReminder } from '@/features/debt-reminders/types/debtReminder.types';
 import { QuickCaptureSheet } from './QuickCaptureSheet';
 
-// --- Types ---
 interface TabConfig {
   name: string;
   label: string;
-  iconActive?: keyof typeof Ionicons.glyphMap;
-  iconInactive?: keyof typeof Ionicons.glyphMap;
-  imageIcon?: ImageSourcePropType;
+  iconActive: keyof typeof Ionicons.glyphMap;
+  iconInactive: keyof typeof Ionicons.glyphMap;
 }
 
 interface MainTabsProps extends BottomTabBarProps {
   onFabPress?: () => void;
 }
 
-// --- Tab Configuration (Home, Groups, [FAB], Insights, BahiAI) ---
+// --- BahiHisab 5-Slot POS Navigation: Home, Stock, [Scan FAB], Reports, Settings ---
 const LEFT_TABS: TabConfig[] = [
   { name: 'home', label: 'Home', iconActive: 'home', iconInactive: 'home-outline' },
-  { name: 'group-friend', label: 'Groups', iconActive: 'people', iconInactive: 'people-outline' },
+  { name: 'stock', label: 'Stock', iconActive: 'cube', iconInactive: 'cube-outline' },
 ];
 
 const RIGHT_TABS: TabConfig[] = [
   {
     name: 'reports',
-    label: 'Insights',
+    label: 'Reports',
     iconActive: 'stats-chart',
     iconInactive: 'stats-chart-outline',
   },
   {
-    name: 'ai',
-    label: 'BahiAI',
-    imageIcon: require('@/assets/images/tab-icons/bot.png'),
+    name: 'settings',
+    label: 'Settings',
+    iconActive: 'settings',
+    iconInactive: 'settings-outline',
   },
 ];
 
-// --- Cache Reader Helper (Zero-polling dot badge) ---
-type CachedReminderPage = DebtReminder[] | { data?: DebtReminder[] };
-
-function checkCachedGroupsAttention(queryClient: ReturnType<typeof useQueryClient>): boolean {
-  const reminderEntries = queryClient.getQueriesData<unknown>({
-    queryKey: ['debt-reminders'],
-  });
-  for (const [, data] of reminderEntries) {
-    let items: DebtReminder[] = [];
-    if (Array.isArray(data)) {
-      items = data as DebtReminder[];
-    } else if (data && typeof data === 'object' && 'pages' in data) {
-      const pages = (data as { pages?: CachedReminderPage[] }).pages ?? [];
-      items = pages.flatMap((page) =>
-        Array.isArray(page) ? page : Array.isArray(page?.data) ? page.data : []
-      );
-    }
-    if (items.some((r) => r?.status === 'PENDING' || r?.status === 'OVERDUE')) {
-      return true;
-    }
-  }
-
-  const importEntries = queryClient.getQueriesData<{ status?: string }>({
-    queryKey: ['import-status'],
-  });
-  for (const [, data] of importEntries) {
-    const status = data?.status?.toUpperCase();
-    if (status === 'PENDING' || status === 'PROCESSING') {
-      return true;
-    }
-  }
-
-  return false;
+interface CachedAlertsPayload {
+  expiring_soon?: unknown[];
+  out_of_stock?: unknown[];
+  low_stock?: unknown[];
 }
 
-// --- Sub-Components ---
+function checkCachedInventoryAlerts(queryClient: ReturnType<typeof useQueryClient>): boolean {
+  const data = queryClient.getQueryData<CachedAlertsPayload>(posQueryKeys.inventory.alerts);
+  if (!data) return false;
+  const total =
+    (data.expiring_soon?.length ?? 0) +
+    (data.out_of_stock?.length ?? 0) +
+    (data.low_stock?.length ?? 0);
+  return total > 0;
+}
+
 interface TabItemProps {
   tab: TabConfig;
   isFocused: boolean;
@@ -135,39 +110,23 @@ const TabItem = React.memo(
         accessibilityRole="button"
         accessibilityLabel={`${tab.label} tab`}
         accessibilityState={{ selected: isFocused }}>
-        {/* Icon inside soft pill container when active */}
         <View
           style={[
             styles.iconContainer,
             {
               backgroundColor: isFocused ? tabActiveBg : 'transparent',
-              borderRadius: 16,
-              overflow: 'hidden',
             },
           ]}>
-          {tab.imageIcon ? (
-            <Image
-              source={tab.imageIcon}
-              style={{
-                width: 22,
-                height: 22,
-                tintColor: isFocused ? activeColor : inactiveColor,
-              }}
-              resizeMode="contain"
-            />
-          ) : (
-            <Ionicons
-              name={isFocused ? tab.iconActive! : tab.iconInactive!}
-              size={22}
-              color={isFocused ? activeColor : inactiveColor}
-            />
-          )}
+          <Ionicons
+            name={isFocused ? tab.iconActive : tab.iconInactive}
+            size={22}
+            color={isFocused ? activeColor : inactiveColor}
+          />
           {showBadgeDot && badgeColor && (
             <View style={[styles.badgeDot, { backgroundColor: badgeColor }]} />
           )}
         </View>
 
-        {/* Tab Label */}
         <Text
           numberOfLines={1}
           ellipsizeMode="tail"
@@ -186,7 +145,8 @@ const TabItem = React.memo(
   }
 );
 
-// --- SVG Curved Cradle Path Generator ---
+TabItem.displayName = 'TabItem';
+
 const getCurvedBarPath = (width: number, height: number, cradleDepth: number = 36) => {
   const cx = width / 2;
   const cradleWidth = 46;
@@ -222,7 +182,6 @@ const getTopStrokePath = (width: number, cradleDepth: number = 36) => {
   `;
 };
 
-// --- Main Component ---
 const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps) => {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
@@ -232,8 +191,8 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
 
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const [isQuickCaptureOpen, setIsQuickCaptureOpen] = useState(false);
-  const [hasGroupsAttention, setHasGroupsAttention] = useState(() =>
-    checkCachedGroupsAttention(queryClient)
+  const [hasStockAlerts, setHasStockAlerts] = useState(() =>
+    checkCachedInventoryAlerts(queryClient)
   );
 
   const { width: windowWidth } = useWindowDimensions();
@@ -258,7 +217,6 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
     [windowWidth]
   );
 
-  // Sync hide/show animation with UI store AND synchronous OS keyboard visibility
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
@@ -279,31 +237,21 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
     });
   }, [shouldHideBar, translateY]);
 
-  // Lightweight cache observer for Groups attention dot (0 extra polling requests)
   useEffect(() => {
     let isActive = true;
-    let isScheduled = false;
-
-    const scheduleAttentionSync = () => {
-      if (isScheduled) return;
-      isScheduled = true;
-      queueMicrotask(() => {
-        isScheduled = false;
-        if (!isActive) return;
-        const next = checkCachedGroupsAttention(queryClient);
-        setHasGroupsAttention((prev) => (prev === next ? prev : next));
-      });
-    };
-
     const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
       if (event.type !== 'added' && event.type !== 'updated' && event.type !== 'removed') {
         return;
       }
-      const keyRoot = event.query?.queryKey?.[0];
-      if (keyRoot !== 'debt-reminders' && keyRoot !== 'import-status') return;
-      scheduleAttentionSync();
+      const key = event.query?.queryKey;
+      if (Array.isArray(key) && key[0] === 'pos' && key[1] === 'inventory') {
+        queueMicrotask(() => {
+          if (!isActive) return;
+          const next = checkCachedInventoryAlerts(queryClient);
+          setHasStockAlerts((prev) => (prev === next ? prev : next));
+        });
+      }
     });
-
     return () => {
       isActive = false;
       unsubscribe();
@@ -329,12 +277,6 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
       const route = state.routes.find((r) => r.name === routeName);
       const isFocused = currentRouteName === routeName;
 
-      if (routeName === 'ai' && currentRouteName === 'home') {
-        useSelectionStore.getState().setSelectedItems([]);
-        useAiStore.getState().setActiveGroupId(null);
-        useAiStore.getState().setActiveFriendId(null);
-      }
-
       if (route) {
         const event = navigation.emit({
           type: 'tabPress',
@@ -357,7 +299,7 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
     if (onFabPress) {
       onFabPress();
     } else {
-      router.push(routes.transaction.add());
+      router.push(routes.billing.scan);
     }
   }, [onFabPress, router]);
 
@@ -370,7 +312,6 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
     setIsQuickCaptureOpen(false);
   }, []);
 
-  // Type-safe check for screen-level tabBarStyle: { display: 'none' }
   const flattenedStyle = StyleSheet.flatten(options.tabBarStyle) as ViewStyle;
   if (flattenedStyle?.display === 'none') {
     return null;
@@ -398,7 +339,6 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
             height: totalHeight,
           },
         ]}>
-        {/* Curved Tab Bar Background with Scoop */}
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
           <Svg
             width={layoutWidth}
@@ -410,7 +350,7 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
           </Svg>
         </View>
 
-        {/* Floating Center Action Button (+) nestled in the scooped cradle */}
+        {/* Center Highlight Scan FAB (#A3E635 background + #07382D icon) */}
         <TouchableOpacity
           activeOpacity={0.88}
           onPress={handleFabPress}
@@ -420,64 +360,47 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
             styles.fabButton,
             {
               left: layoutWidth / 2 - 28,
-              backgroundColor: colors.primary,
-              shadowColor: colors.primary,
+              backgroundColor: colors.highlight,
+              shadowColor: colors.secondary,
             },
           ]}
           accessibilityRole="button"
-          accessibilityLabel="Add transaction"
-          accessibilityHint="Double tap to add expense, or press and hold for quick shortcuts">
-          <Ionicons name="add" size={28} color={colors.primaryForeground} />
+          accessibilityLabel="Scan and create bill"
+          accessibilityHint="Double tap to scan barcode, or press and hold for quick POS actions">
+          <Ionicons name="scan-outline" size={26} color={colors.highlightForeground} />
         </TouchableOpacity>
 
-        {/* Tabs Content: Left group, Center gap, Right group */}
         <View style={[styles.tabsRow, { paddingBottom: bottomPadding }]}>
-          {/* Left Tabs: Home & Groups */}
           <View style={styles.tabGroup}>
-            {LEFT_TABS.map((tab) => {
-              const isFocused =
-                tab.name === 'group-friend'
-                  ? currentRouteName === 'group-friend' ||
-                    currentRouteName === 'groups' ||
-                    currentRouteName === 'friends'
-                  : currentRouteName === tab.name;
-
-              return (
-                <TabItem
-                  key={tab.name}
-                  tab={tab}
-                  isFocused={isFocused}
-                  onPress={() => handleTabPress(tab.name)}
-                  activeColor={activeColor}
-                  inactiveColor={inactiveColor}
-                  tabActiveBg={tabActiveBg}
-                  showBadgeDot={tab.name === 'group-friend' && hasGroupsAttention}
-                  badgeColor={colors.finance.loan}
-                />
-              );
-            })}
+            {LEFT_TABS.map((tab) => (
+              <TabItem
+                key={tab.name}
+                tab={tab}
+                isFocused={currentRouteName === tab.name}
+                onPress={() => handleTabPress(tab.name)}
+                activeColor={activeColor}
+                inactiveColor={inactiveColor}
+                tabActiveBg={tabActiveBg}
+                showBadgeDot={tab.name === 'stock' && hasStockAlerts}
+                badgeColor={colors.error}
+              />
+            ))}
           </View>
 
-          {/* Center Gap for the FAB cradle */}
           <View style={styles.centerGap} pointerEvents="none" />
 
-          {/* Right Tabs: Insights & BahiAI */}
           <View style={styles.tabGroup}>
-            {RIGHT_TABS.map((tab) => {
-              const isFocused = currentRouteName === tab.name;
-
-              return (
-                <TabItem
-                  key={tab.name}
-                  tab={tab}
-                  isFocused={isFocused}
-                  onPress={() => handleTabPress(tab.name)}
-                  activeColor={activeColor}
-                  inactiveColor={inactiveColor}
-                  tabActiveBg={tabActiveBg}
-                />
-              );
-            })}
+            {RIGHT_TABS.map((tab) => (
+              <TabItem
+                key={tab.name}
+                tab={tab}
+                isFocused={currentRouteName === tab.name}
+                onPress={() => handleTabPress(tab.name)}
+                activeColor={activeColor}
+                inactiveColor={inactiveColor}
+                tabActiveBg={tabActiveBg}
+              />
+            ))}
           </View>
         </View>
       </Animated.View>
@@ -559,7 +482,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 10,
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.28,
     shadowRadius: 8,
     elevation: 8,
   },

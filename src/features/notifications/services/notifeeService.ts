@@ -53,7 +53,7 @@ class NotifeeService {
   }) {
     await this.init();
 
-    const { id, title = 'BahiPen', body = '' } = payload;
+    const { id, title = 'BahiHisab', body = '' } = payload;
     const data = normalizeNotificationData(payload.data);
     const target = getNotificationTarget(data);
     const type = String(data.notification_type || data.type || '');

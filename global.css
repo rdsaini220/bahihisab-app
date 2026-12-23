@@ -31,6 +31,11 @@
 
   --color-highlight: var(--color-highlight);
   --color-highlight-foreground: var(--color-highlight-foreground);
+  --color-emerald-soft: var(--color-emerald-soft);
+  --color-success-dark: var(--color-success-dark);
+  --color-warning-dark: var(--color-warning-dark);
+  --color-error-dark: var(--color-error-dark);
+  --color-info-dark: var(--color-info-dark);
 
   --color-border: var(--color-border);
   --color-input: var(--color-input);
@@ -121,6 +126,11 @@
 
   --color-highlight: #a3e635;
   --color-highlight-foreground: #07382d;
+  --color-emerald-soft: #e6f7ef;
+  --color-success-dark: #0b8057;
+  --color-warning-dark: #866d0b;
+  --color-error-dark: #c44343;
+  --color-info-dark: #1474ba;
 
   --color-border: #e4e4e7;
   --color-input: #e4e4e7;
@@ -182,6 +192,11 @@
 
   --color-highlight: #a3e635;
   --color-highlight-foreground: #07382d;
+  --color-emerald-soft: rgba(0, 175, 102, 0.18);
+  --color-success-dark: #12d18e;
+  --color-warning-dark: #facc15;
+  --color-error-dark: #f75555;
+  --color-info-dark: #1a96f0;
 
   --color-border: #3a3a3f;
   --color-input: #27272a;

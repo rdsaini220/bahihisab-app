@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NotificationData } from './notificationTarget';
 
-const KEY = 'bahipen:pending-notification-open';
+const KEY = 'bahihisab:pending-notification-open';
 
 export async function savePendingNotification(data: NotificationData) {
   await AsyncStorage.setItem(KEY, JSON.stringify(data));

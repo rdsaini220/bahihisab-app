@@ -31,9 +31,9 @@ export const useExportUserData = () => {
 
         const result = await saveAndShareFile({
           content: csvContent,
-          fileName: `bahipen_ledger_export_${dateTag}.csv`,
+          fileName: `bahihisab_export_${dateTag}.csv`,
           mimeType: 'text/csv',
-          dialogTitle: 'BahiPen Transaction Ledger (CSV)',
+          dialogTitle: 'BahiHisab Shop Data (CSV)',
         });
 
         if (result.cancelled) {
@@ -56,9 +56,9 @@ export const useExportUserData = () => {
       const jsonString = JSON.stringify(response.data.data, null, 2);
       const result = await saveAndShareFile({
         content: jsonString,
-        fileName: `bahipen_data_export_${dateTag}.json`,
+        fileName: `bahihisab_data_export_${dateTag}.json`,
         mimeType: 'application/json',
-        dialogTitle: 'BahiPen Personal Data Export (DPDP)',
+        dialogTitle: 'BahiHisab Personal Data Export (DPDP)',
       });
 
       if (result.cancelled) {

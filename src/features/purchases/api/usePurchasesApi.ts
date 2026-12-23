@@ -1,0 +1,65 @@
+import { posQueryKeys } from '@/core/constants/posQueryKeys';
+import { useAppMutation, useAppQuery } from '@/core/hooks/useAppQuery';
+import type { Purchase } from '@/types/pos';
+
+export interface CreatePurchasePayload {
+  supplier_name?: string | null;
+  invoice_number?: string | null;
+  invoice_date?: string | null;
+  total_amount?: string;
+  items: Array<{
+    product_id?: string | null;
+    name: string;
+    barcode?: string | null;
+    qty: string;
+    buy_price: string;
+    mrp?: string | null;
+    tax_rate?: string;
+    batch_number?: string | null;
+    expiry_date?: string | null;
+  }>;
+}
+
+export function usePurchases() {
+  return useAppQuery<{ items: Purchase[]; total: number }>({
+    queryKey: posQueryKeys.purchases.list(),
+    endpoint: '/purchases',
+    policy: 'list',
+  });
+}
+
+export function usePurchase(purchaseId?: string) {
+  return useAppQuery<Purchase>({
+    queryKey: posQueryKeys.purchases.detail(purchaseId ?? ''),
+    endpoint: `/purchases/${purchaseId}`,
+    policy: 'detail',
+    queryOptions: { enabled: Boolean(purchaseId) },
+  });
+}
+
+export function useCreatePurchase() {
+  return useAppMutation<Purchase, CreatePurchasePayload>({
+    endpoint: '/purchases',
+    method: 'POST',
+    invalidateKeys: [posQueryKeys.purchases.all],
+    showSuccessToast: true,
+    showErrorToast: true,
+    successMessage: 'Purchase draft saved',
+  });
+}
+
+export function useConfirmPurchase() {
+  return useAppMutation<Purchase, { purchaseId: string }>({
+    endpoint: (vars) => `/purchases/${vars.purchaseId}/confirm`,
+    method: 'POST',
+    invalidateKeys: [
+      posQueryKeys.purchases.all,
+      posQueryKeys.products.all,
+      posQueryKeys.inventory.alerts,
+      ['pos', 'reports'],
+    ],
+    showSuccessToast: true,
+    showErrorToast: true,
+    successMessage: 'Purchase confirmed & stock updated',
+  });
+}

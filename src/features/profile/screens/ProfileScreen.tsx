@@ -32,7 +32,7 @@ export const ProfileScreen: React.FC = () => {
     if (isPending) return;
     confirm({
       title: 'Log Out',
-      description: 'Are you sure you want to log out of BahiPen?',
+      description: 'Are you sure you want to log out of BahiHisab?',
       confirmLabel: 'Log Out',
       cancelLabel: 'Cancel',
       destructive: true,
@@ -81,22 +81,22 @@ export const ProfileScreen: React.FC = () => {
       onPress: () => router.push(routes.profile.preferences),
     },
     {
-      label: 'Create a group',
-      subLabel: 'Start sharing expenses',
-      icon: 'receipt-outline' as const,
-      onPress: () => router.push(routes.group.create),
+      label: 'Scan & Create Bill',
+      subLabel: 'Open fast barcode POS billing',
+      icon: 'scan-outline' as const,
+      onPress: () => router.push(routes.billing.scan),
     },
     {
-      label: 'Add a friend',
-      subLabel: 'Invite contacts to Bahipen',
-      icon: 'add-outline' as const,
-      onPress: () => router.push(routes.contacts.list({ mode: 'addFriend' })),
+      label: 'Add Product',
+      subLabel: 'Add a new SKU to inventory',
+      icon: 'cube-outline' as const,
+      onPress: () => router.push(routes.products.form()),
     },
     {
-      label: 'All Transactions',
-      subLabel: 'View your complete history',
+      label: 'All Bills',
+      subLabel: 'View your complete invoice history',
       icon: 'list-outline' as const,
-      onPress: () => router.push(routes.transaction.all),
+      onPress: () => router.push(routes.billing.invoices),
     },
   ];
 
@@ -108,7 +108,7 @@ export const ProfileScreen: React.FC = () => {
       onPress: () => WebBrowser.openBrowserAsync(LEGAL_CONSTANTS.CONTACT_US_URL),
     },
     {
-      label: 'About BahiPen',
+      label: 'About BahiHisab',
       subLabel: 'Learn more about us',
       icon: 'information-circle-outline' as const,
       onPress: () => WebBrowser.openBrowserAsync(LEGAL_CONSTANTS.ABOUT_URL),

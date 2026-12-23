@@ -138,17 +138,17 @@ const stubModules = {
 };
 
 // Expose stubs globally so ESM virtual wrappers can return them
-globalThis.__BAHIPEN_TEST_STUBS__ = stubModules;
+globalThis.__BAHIHISAB_TEST_STUBS__ = stubModules;
 
 // Intercept both CJS require() and ESM import()
 if (typeof Module.registerHooks === 'function') {
   Module.registerHooks({
     resolve(specifier, context, nextResolve) {
       if (Object.prototype.hasOwnProperty.call(stubModules, specifier)) {
-        return { url: `bahipen-stub://${encodeURIComponent(specifier)}`, shortCircuit: true };
+        return { url: `bahihisab-stub://${encodeURIComponent(specifier)}`, shortCircuit: true };
       }
       if (specifier.startsWith('react-native/')) {
-        return { url: `bahipen-stub://${encodeURIComponent('react-native')}`, shortCircuit: true };
+        return { url: `bahihisab-stub://${encodeURIComponent('react-native')}`, shortCircuit: true };
       }
       if (specifier.startsWith('@/')) {
         const mapped = path.join(compiledSrcRoot, specifier.slice(2));
@@ -157,11 +157,11 @@ if (typeof Module.registerHooks === 'function') {
       return nextResolve(specifier, context);
     },
     load(url, context, nextLoad) {
-      if (url.startsWith('bahipen-stub://')) {
-        const key = decodeURIComponent(url.slice('bahipen-stub://'.length));
+      if (url.startsWith('bahihisab-stub://')) {
+        const key = decodeURIComponent(url.slice('bahihisab-stub://'.length));
         return {
           format: 'commonjs',
-          source: `module.exports = globalThis.__BAHIPEN_TEST_STUBS__[${JSON.stringify(key)}];`,
+          source: `module.exports = globalThis.__BAHIHISAB_TEST_STUBS__[${JSON.stringify(key)}];`,
           shortCircuit: true,
         };
       }

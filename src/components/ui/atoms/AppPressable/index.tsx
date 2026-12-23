@@ -43,7 +43,7 @@ const triggerHaptic = (haptic: AppPressableHaptic | boolean | undefined) => {
 };
 
 /**
- * Standardized React 19 `Pressable` wrapper for BahiPen.
+ * Standardized React 19 `Pressable` wrapper for BahiHisab.
  * Enforces consistent active press feedback, optional haptics,
  * and Android rounded-corner overflow protection.
  */

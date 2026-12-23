@@ -1,7 +1,7 @@
 import { registerStoreReset } from './resetRegistry';
-import { useSelectionStore } from '@/core/store/selection.store';
-import { useAiStore } from '@/features/ai/store/useAiStore';
-import { useOcrStore } from '@/features/ocr/store/useOcrStore';
+import { useShopStore } from '@/core/store/shop.store';
+import { useCartStore } from '@/core/store/cart.store';
+import { useOfflineQueueStore } from '@/core/store/offlineQueue.store';
 import { useErrorStore } from '@/core/store/error.store';
 import { useImageViewerStore } from '@/core/store/imageViewer.store';
 import { useCelebrationStore } from '@/core/store/celebration.store';
@@ -13,16 +13,15 @@ export function registerFeatureStoreResets(): void {
   registered = true;
 
   registerStoreReset(() => {
-    useSelectionStore.getState().clearTempSelectedContacts();
-    useSelectionStore.getState().setSelectedItems([]);
+    useShopStore.getState().reset();
   });
 
   registerStoreReset(() => {
-    useAiStore.getState().resetChat();
+    useCartStore.getState().clearCart();
   });
 
   registerStoreReset(() => {
-    useOcrStore.getState().clearScannedData();
+    useOfflineQueueStore.getState().reset();
   });
 
   registerStoreReset(() => {

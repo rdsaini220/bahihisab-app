@@ -11,7 +11,7 @@ export interface SanitizeOptions {
 
 /**
  * Checks whether a field should disallow all spaces (start, middle, end).
- * In BahiPen, this applies strictly to:
+ * In BahiHisab, this applies strictly to:
  * - Numeric / Phone / Decimal / Email keyboards
  * - Form fields: 'amount', 'phone', 'mobile', 'email', 'identifier'
  */
@@ -33,7 +33,7 @@ export function shouldDisallowAllSpaces(options: SanitizeOptions): boolean {
     return true;
   }
 
-  // Field names matching specific identifiers in BahiPen that never allow spaces
+  // Field names matching specific identifiers in BahiHisab that never allow spaces
   if (fieldName) {
     const lower = fieldName.toLowerCase().trim();
     if (
@@ -51,7 +51,7 @@ export function shouldDisallowAllSpaces(options: SanitizeOptions): boolean {
 }
 
 /**
- * Global input sanitization rule for BahiPen:
+ * Global input sanitization rule for BahiHisab:
  * 1. NO input field ever allows leading spaces.
  * 2. Amount, Phone, Email, and Identifier fields do not allow ANY spaces.
  * 3. Text fields like Name, Title, and Description allow spaces between words.

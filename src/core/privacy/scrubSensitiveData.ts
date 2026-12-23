@@ -2,7 +2,7 @@ const REDACTED = '[Redacted]';
 const MAX_DEPTH = 8;
 
 /**
- * Sensitive keys specifically relevant to BahiPen:
+ * Sensitive keys specifically relevant to BahiHisab:
  * Authentication tokens, credentials, OTPs, API secrets, and user contact PII.
  */
 const SENSITIVE_KEYS = new Set([
@@ -71,7 +71,7 @@ function scrubError(error: Error): Error {
 
 /**
  * Redact tokens, auth headers, OTP, passwords/PIN, and email/mobile
- * from crash reports and logger payloads in BahiPen.
+ * from crash reports and logger payloads in BahiHisab.
  */
 export function scrubSensitiveData<T>(input: T, depth = 0, seen?: WeakSet<object>): T {
   if (input == null || depth > MAX_DEPTH) return input;

@@ -1,16 +1,24 @@
 /**
- * Enterprise Production Navigation & Route Types
+ * Enterprise Production Navigation & Route Types (BahiHisab POS)
  */
 
 // 🏷️ Domain Type Aliases
-export type GroupId = string;
-export type TransactionId = string;
+export type ShopId = string;
+export type ProductId = string;
+export type InvoiceId = string;
+export type PurchaseId = string;
+export type WasteLogId = string;
 export type UserId = string;
-export type CategoryId = string;
 
 // 🔀 Strict Search Param Union Types
-export type GroupTypeUnion = 'SHARED' | 'FRIEND';
-export type ContactModeUnion = 'addFriend' | 'selectMembers' | 'aiContext' | string;
+export type BusinessTypeUnion =
+  | 'kirana'
+  | 'medical'
+  | 'hardware'
+  | 'garments'
+  | 'general';
+export type ShopRoleUnion = 'owner' | 'manager' | 'cashier' | 'stock_keeper' | 'accountant';
+export type InvoiceTemplateUnion = '58mm' | '80mm' | 'a4' | 'minimal';
 
 export interface RouteMetadata {
   requiresAuth: boolean;
@@ -20,8 +28,8 @@ export interface RouteMetadata {
 
 export type RootStackParamList = {
   Login: undefined;
-  Register: undefined;
-  Dashboard: undefined;
-  TransactionDetails: { transactionId: TransactionId };
-  Profile: undefined;
+  ShopSetup: undefined;
+  Home: undefined;
+  Checkout: { invoiceId?: InvoiceId };
+  Settings: undefined;
 };

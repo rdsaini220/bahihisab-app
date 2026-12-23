@@ -1,5 +1,4 @@
 import { routes } from '@/core/navigation/routes';
-import { useAuthStore } from '@/core/store/auth.store';
 
 export type NotificationData = Record<string, unknown>;
 
@@ -27,62 +26,53 @@ export function normalizeNotificationData(data?: NotificationData): Notification
   return { ...record(source.metadata), ...source };
 }
 
-export function getNotificationTarget(data?: NotificationData, currentUserId?: string) {
+export function getNotificationTarget(data?: NotificationData) {
   const meta = normalizeNotificationData(data);
   const type = String(meta.notification_type || meta.type || '').toUpperCase();
-  const isGroup = type.startsWith('GROUP_') || type.startsWith('MEMBER_');
-  const isTransaction = type.startsWith('TRANSACTION_');
-  const isSettlement = type.startsWith('SETTLEMENT');
-  const isReminder = type.includes('REMINDER');
-  const groupId = id(meta.group_id) || (isGroup ? id(meta.entity_id) : undefined);
-  const transactionId = id(meta.transaction_id) || (isTransaction ? id(meta.entity_id) : undefined);
-  const removedMemberId = id(meta.member_id);
-  const activeUserId = currentUserId || useAuthStore.getState().user?.id;
+  const invoiceId = id(meta.invoice_id);
+  const productId = id(meta.product_id);
 
-  if (isReminder) {
-    return groupId
-      ? {
-          route: routes.group.reminders(groupId),
-          label: 'View Reminders',
-          action: 'view_reminders',
-        }
-      : { route: routes.reminders.all, label: 'View Reminders', action: 'view_reminders' };
-  }
-
-  // Removed self or deleted entities must never open a group/detail screen that throws 403/404.
-  if (
-    type === 'GROUP_DELETED' ||
-    type === 'GROUP_DELETE' ||
-    (type === 'MEMBER_REMOVED' &&
-      removedMemberId &&
-      activeUserId &&
-      removedMemberId === activeUserId)
-  ) {
+  if (type.includes('EXPIR') || type.includes('LOW_STOCK') || type.includes('INVENTORY')) {
     return {
-      route: routes.tabs.groupFriend({ tab: 'groups' }),
-      label: 'View Groups',
-      action: 'view_groups',
+      route: routes.products.alerts({ tab: type.includes('EXPIR') ? 'expiring' : 'low' }),
+      label: 'View Stock Alerts',
+      action: 'view_alerts',
     };
   }
-  if (isGroup && groupId) {
-    return { route: routes.group.detail(groupId), label: 'View Group', action: 'view_group' };
-  }
-  if (transactionId && type !== 'TRANSACTION_DELETED' && type !== 'TRANSACTION_DELETE') {
+  if (invoiceId) {
     return {
-      route: routes.transaction.detail(transactionId, groupId ? { groupId } : undefined),
-      label: isSettlement ? 'View Settlement' : 'View Transaction',
-      action: 'view_transaction',
+      route: routes.billing.checkout({ invoiceId }),
+      label: 'View Invoice',
+      action: 'view_invoice',
     };
   }
-  if (groupId) {
-    return { route: routes.group.detail(groupId), label: 'View Group', action: 'view_group' };
-  }
-  if (isTransaction || isSettlement) {
+  if (type.includes('INVOICE')) {
     return {
-      route: routes.transaction.all,
-      label: 'View Transactions',
-      action: 'view_transactions',
+      route: routes.billing.invoices,
+      label: 'View Bills',
+      action: 'view_invoices',
     };
   }
-  return { route: routes.tabs.activity, label: 'View Activity', action: 'view_activity' };
+  if (type.includes('PURCHASE') || type.includes('OCR')) {
+    return {
+      route: routes.purchases.ocr(),
+      label: 'Review Purchase',
+      action: 'view_purchases',
+    };
+  }
+  if (productId) {
+    return {
+      route: routes.products.form({ productId }),
+      label: 'View Product',
+      action: 'view_product',
+    };
+  }
+  if (type.includes('SUBSCRIPTION')) {
+    return {
+      route: routes.settings.subscription,
+      label: 'View Subscription',
+      action: 'view_subscription',
+    };
+  }
+  return { route: routes.tabs.home, label: 'Go to Home', action: 'view_home' };
 }

@@ -173,7 +173,7 @@ export const SignupForm: React.FC = () => {
                         <Text variant="default" size="l1" className="text-foreground font-bold">
                           18 years of age or older
                         </Text>{' '}
-                        and agree to BahiPen&apos;s{' '}
+                        and agree to BahiHisab&apos;s{' '}
                         <Text
                           variant="primary"
                           size="l1"
