@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
-import { Button } from '@/components/ui/atoms/Button';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -63,7 +62,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({ onClose }) => {
                   onPress={() => setName(chip)}
                   className={cn(
                     'rounded-full border px-3.5 py-2 active:opacity-70',
-                    active ? 'border-primary bg-primary/10' : 'border-border bg-card'
+                    active ? 'border-primary bg-emerald-soft' : 'border-border bg-card'
                   )}>
                   <Text
                     size="p2"
@@ -79,15 +78,21 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({ onClose }) => {
             <Text size="l1" className="font-semibold text-foreground">
               Price per unit (₹) *
             </Text>
-            <TextInput
-              value={price}
-              onChangeText={setPrice}
-              keyboardType="decimal-pad"
-              placeholder="0.00"
-              placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-              className="min-h-16 rounded-2xl border border-border bg-muted px-4 text-2xl font-bold text-foreground"
-              style={{ fontVariant: ['tabular-nums'] }}
-            />
+            <View className="min-h-16 flex-row items-center rounded-2xl border border-border bg-muted px-4">
+              <Text size="h3" className="mr-2 font-bold text-primary">
+                ₹
+              </Text>
+              <TextInput
+                value={price}
+                onChangeText={setPrice}
+                keyboardType="decimal-pad"
+                placeholder="0.00"
+                placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
+                autoFocus
+                className="flex-1 text-2xl font-bold text-foreground"
+                style={{ fontVariant: ['tabular-nums'] }}
+              />
+            </View>
           </View>
 
           <View className="gap-1.5">
@@ -119,7 +124,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({ onClose }) => {
                     }}
                     className={cn(
                       'min-h-11 items-center justify-center rounded-xl border px-4 active:opacity-70',
-                      active ? 'border-primary bg-primary/10' : 'border-border bg-card'
+                      active ? 'border-primary bg-emerald-soft' : 'border-border bg-card'
                     )}>
                     <Text
                       size="p2"
@@ -135,7 +140,16 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({ onClose }) => {
       </ScrollView>
 
       <ScreenFooter variant="card">
-        <Button label="Add to Bill" onPress={handleAdd} disabled={!canSubmit} />
+        <Pressable
+          onPress={handleAdd}
+          disabled={!canSubmit}
+          className={`min-h-14 items-center justify-center rounded-2xl bg-highlight px-6 active:opacity-80 ${
+            !canSubmit ? 'opacity-50' : ''
+          }`}>
+          <Text size="p1" className="font-bold text-highlight-foreground">
+            Add to Bill
+          </Text>
+        </Pressable>
       </ScreenFooter>
     </ScreenContainer>
   );

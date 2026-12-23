@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useState } from 'react';
 import { Pressable, RefreshControl, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { FlashList, type FlashListProps } from '@shopify/flash-list';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -48,10 +49,10 @@ const InvoiceListRow = memo<{ invoice: Invoice; onPress: (id: string) => void }>
             className={cn(
               'font-semibold capitalize',
               invoice.payment_status === 'paid'
-                ? 'text-success'
+                ? 'text-success-dark'
                 : invoice.payment_status === 'void'
-                  ? 'text-error'
-                  : 'text-warning'
+                  ? 'text-error-dark'
+                  : 'text-warning-dark'
             )}>
             {invoice.payment_status}
           </Text>
@@ -60,6 +61,8 @@ const InvoiceListRow = memo<{ invoice: Invoice; onPress: (id: string) => void }>
     </Pressable>
   )
 );
+
+InvoiceListRow.displayName = 'InvoiceListRow';
 
 interface AllInvoicesScreenProps {
   onSelectInvoice: (invoiceId: string) => void;
@@ -86,13 +89,16 @@ export const AllInvoicesScreen: React.FC<AllInvoicesScreenProps> = ({ onSelectIn
       <Header title="All Bills" showBackButton />
 
       <AppContainer className="pb-3 pt-2">
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Search invoice # or customer..."
-          placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-          className="min-h-12 rounded-2xl border border-border bg-muted px-4 text-sm text-foreground"
-        />
+        <View className="flex-row items-center rounded-2xl border border-border bg-muted px-3.5 py-2">
+          <Ionicons name="search-outline" size={18} color={colors.mutedForeground} />
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search invoice # or customer..."
+            placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
+            className="ml-2 min-h-8 flex-1 text-sm text-foreground"
+          />
+        </View>
       </AppContainer>
 
       {query.isLoading && !query.isRefetching ? (

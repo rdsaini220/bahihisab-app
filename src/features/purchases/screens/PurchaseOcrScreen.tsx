@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { MoneyText } from '@/components/pos/MoneyText';
@@ -88,7 +88,14 @@ export const PurchaseOcrScreen: React.FC<PurchaseOcrScreenProps> = ({ onConfirme
       <ScrollView contentContainerStyle={normalScrollStyle}>
         <AppContainer className="gap-4 pt-3">
           <View className="items-center rounded-3xl border border-dashed border-border bg-card p-6">
-            <Ionicons name="document-text-outline" size={40} color={colors.primary} />
+            <View className="mb-3 self-center rounded-full bg-info-soft px-3 py-1">
+              <Text size="c1" className="font-bold text-info-dark">
+                AI OCR • Auto Extract
+              </Text>
+            </View>
+            <View className="h-14 w-14 items-center justify-center rounded-2xl bg-emerald-soft">
+              <Ionicons name="document-text-outline" size={28} color={colors.primary} />
+            </View>
             <Text size="p2" className="mt-2 text-center font-bold text-foreground">
               Auto-fill stock from supplier bill photo
             </Text>
@@ -119,7 +126,7 @@ export const PurchaseOcrScreen: React.FC<PurchaseOcrScreenProps> = ({ onConfirme
                   {purchase.supplier_name || 'Supplier Bill'}
                 </Text>
                 <View className="rounded-full bg-info-soft px-2.5 py-0.5">
-                  <Text size="c1" className="font-bold uppercase text-info">
+                  <Text size="c1" className="font-bold uppercase text-info-dark">
                     {purchase.ocr_status}
                   </Text>
                 </View>
@@ -157,11 +164,16 @@ export const PurchaseOcrScreen: React.FC<PurchaseOcrScreenProps> = ({ onConfirme
 
       {purchase && (
         <ScreenFooter variant="card">
-          <Button
-            label="Save Purchase & Update Stock"
+          <Pressable
             onPress={() => void handleConfirm()}
-            loading={confirmPurchase.isPending}
-          />
+            disabled={confirmPurchase.isPending}
+            className={`min-h-14 items-center justify-center rounded-2xl bg-highlight px-6 active:opacity-80 ${
+              confirmPurchase.isPending ? 'opacity-60' : ''
+            }`}>
+            <Text size="p1" className="font-bold text-highlight-foreground">
+              {confirmPurchase.isPending ? 'Updating Stock...' : 'Save Purchase & Update Stock'}
+            </Text>
+          </Pressable>
         </ScreenFooter>
       )}
     </ScreenContainer>

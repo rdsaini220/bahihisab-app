@@ -101,7 +101,7 @@ export const ScanSupplierQrScreen: React.FC<ScanSupplierQrScreenProps> = ({ onIm
         }
       />
 
-      <View className="h-64 w-full bg-secondary">
+      <View className="relative h-64 w-full bg-secondary">
         {permission?.granted ? (
           <CameraView
             style={{ flex: 1 }}
@@ -117,6 +117,14 @@ export const ScanSupplierQrScreen: React.FC<ScanSupplierQrScreenProps> = ({ onIm
             <Button label="Allow Camera" onPress={() => void requestPermission()} />
           </View>
         )}
+        <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
+          <View className="h-40 w-40">
+            <View className="absolute left-0 top-0 h-7 w-7 rounded-tl-lg border-l-4 border-t-4 border-highlight" />
+            <View className="absolute right-0 top-0 h-7 w-7 rounded-tr-lg border-r-4 border-t-4 border-highlight" />
+            <View className="absolute bottom-0 left-0 h-7 w-7 rounded-bl-lg border-b-4 border-l-4 border-highlight" />
+            <View className="absolute bottom-0 right-0 h-7 w-7 rounded-br-lg border-b-4 border-r-4 border-highlight" />
+          </View>
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={normalScrollStyle}>
@@ -135,7 +143,7 @@ export const ScanSupplierQrScreen: React.FC<ScanSupplierQrScreenProps> = ({ onIm
                   {decoded.shop_name}
                 </Text>
                 <View className="rounded-full bg-success-soft px-2.5 py-0.5">
-                  <Text size="c1" variant="success" className="font-bold">
+                  <Text size="c1" className="font-bold text-success-dark">
                     Verified
                   </Text>
                 </View>
@@ -166,11 +174,16 @@ export const ScanSupplierQrScreen: React.FC<ScanSupplierQrScreenProps> = ({ onIm
 
       {decoded && (
         <ScreenFooter variant="card">
-          <Button
-            label="Import All Items to Purchases"
-            loading={importing}
+          <Pressable
             onPress={() => void handleImport()}
-          />
+            disabled={importing}
+            className={`min-h-14 items-center justify-center rounded-2xl bg-highlight px-6 active:opacity-80 ${
+              importing ? 'opacity-60' : ''
+            }`}>
+            <Text size="p1" className="font-bold text-highlight-foreground">
+              {importing ? 'Importing...' : 'Import All Items to Purchases'}
+            </Text>
+          </Pressable>
         </ScreenFooter>
       )}
     </ScreenContainer>

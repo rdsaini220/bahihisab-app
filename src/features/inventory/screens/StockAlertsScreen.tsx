@@ -60,7 +60,7 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
           )}>
           <Text
             size="c1"
-            className={cn('font-bold', tone === 'error' ? 'text-error' : 'text-warning')}
+            className={cn('font-bold', tone === 'error' ? 'text-error-dark' : 'text-warning-dark')}
             style={{ fontVariant: ['tabular-nums'] }}>
             {formatQty(p.stock_qty)} {p.unit}
           </Text>
@@ -102,7 +102,7 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
                 onPress={() => setTab(t.key)}
                 className={cn(
                   'min-h-10 flex-1 flex-row items-center justify-center gap-1 rounded-xl active:opacity-80',
-                  active && 'bg-card'
+                  active && 'bg-emerald-soft'
                 )}>
                 <Text
                   size="l1"

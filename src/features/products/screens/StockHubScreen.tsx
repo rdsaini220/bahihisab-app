@@ -57,7 +57,7 @@ const ProductRow = memo<{ product: Product; onPress: (id: string) => void }>(
               size="c1"
               className={cn(
                 'font-semibold',
-                isOut ? 'text-error' : isLow ? 'text-warning' : 'text-success'
+                isOut ? 'text-error-dark' : isLow ? 'text-warning-dark' : 'text-success-dark'
               )}
               style={{ fontVariant: ['tabular-nums'] }}>
               {formatQty(product.stock_qty)} {product.unit}
@@ -68,6 +68,8 @@ const ProductRow = memo<{ product: Product; onPress: (id: string) => void }>(
     );
   }
 );
+
+ProductRow.displayName = 'ProductRow';
 
 interface StockHubScreenProps {
   onAddProduct: () => void;
@@ -100,7 +102,7 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
   return (
     <ScreenContainer>
       <Header
-        title="Inventory & Stock"
+        title={`Inventory (${query.data?.total ?? query.data?.items?.length ?? 0})`}
         rightActions={
           <Pressable
             onPress={onAddProduct}
@@ -137,7 +139,7 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
                 onPress={() => setFilter(f.key)}
                 className={cn(
                   'rounded-full border px-3 py-1.5 active:opacity-70',
-                  active ? 'border-primary bg-primary/10' : 'border-border bg-card'
+                  active ? 'border-primary bg-emerald-soft' : 'border-border bg-card'
                 )}>
                 <Text
                   size="c1"
