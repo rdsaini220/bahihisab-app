@@ -1,6 +1,6 @@
 {
-  "name": "bahipen",
-  "version": "2.2.4",
+  "name": "bahihisab-app",
+  "version": "1.0.0",
   "scripts": {
     "start": "expo start",
     "dev": "dotenv -e .env.development -- expo start",

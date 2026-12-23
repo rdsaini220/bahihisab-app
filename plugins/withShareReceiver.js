@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 /**
- * Trampoline Activity code to forward incoming share intents into Bahipen's main task
+ * Trampoline Activity code to forward incoming share intents into BahiHisab's main task
  * with FLAG_ACTIVITY_NEW_TASK and FLAG_ACTIVITY_SINGLE_TOP.
  */
 function getShareReceiverActivitySource(packageName) {
@@ -177,7 +177,7 @@ function withShareReceiverSourceFile(config) {
         const mainActivityDir = path.dirname(mainActivityPath);
         const mainContent = fs.readFileSync(mainActivityPath, 'utf8');
         const match = mainContent.match(/package\s+([^\s;]+)/);
-        const packageName = match ? match[1] : 'com.bahipen';
+        const packageName = match ? match[1] : 'com.bahihisab.app';
 
         const shareReceiverPath = path.join(mainActivityDir, 'ShareReceiverActivity.kt');
         const shareReceiverSource = getShareReceiverActivitySource(packageName);

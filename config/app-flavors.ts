@@ -15,14 +15,14 @@ export interface AppFlavorConfig {
   enableCrashlytics: boolean;
 }
 
-const BASE_BUNDLE_ID = 'com.bahipen';
-const SCHEME_NAME = 'bahipen';
+const BASE_BUNDLE_ID = 'com.bahihisab.app';
+const SCHEME_NAME = 'bahihisab';
 
 export const APP_FLAVORS: Record<AppVariant, AppFlavorConfig> = {
   development: {
-    name: 'BahipenDev',
-    bundleIdentifier: `${BASE_BUNDLE_ID}.dev`, // com.bahipen.dev
-    defaultApiUrl: 'https://api.bahipen.com/api/v1',
+    name: 'BahiHisab Dev',
+    bundleIdentifier: `${BASE_BUNDLE_ID}.dev`, // com.bahihisab.app.dev
+    defaultApiUrl: 'http://localhost:8000/api/v1',
     channel: 'development',
     sentryEnv: 'development',
     appIcon: './src/assets/app-icons/dev/icon.png',
@@ -32,9 +32,9 @@ export const APP_FLAVORS: Record<AppVariant, AppFlavorConfig> = {
     enableCrashlytics: false,
   },
   staging: {
-    name: 'BahipenStg',
-    bundleIdentifier: `${BASE_BUNDLE_ID}.staging`, // com.bahipen.staging
-    defaultApiUrl: 'https://api.bahipen.com/api/v1',
+    name: 'BahiHisab Stg',
+    bundleIdentifier: `${BASE_BUNDLE_ID}.staging`, // com.bahihisab.app.staging
+    defaultApiUrl: 'https://api-staging.bahihisab.com/api/v1',
     channel: 'staging',
     sentryEnv: 'staging',
     appIcon: './src/assets/app-icons/staging/icon.png',
@@ -44,9 +44,9 @@ export const APP_FLAVORS: Record<AppVariant, AppFlavorConfig> = {
     enableCrashlytics: true,
   },
   production: {
-    name: 'Bahipen',
-    bundleIdentifier: BASE_BUNDLE_ID, // com.bahipen
-    defaultApiUrl: 'https://api.bahipen.com/api/v1',
+    name: 'BahiHisab',
+    bundleIdentifier: BASE_BUNDLE_ID, // com.bahihisab.app
+    defaultApiUrl: 'https://api.bahihisab.com/api/v1',
     channel: 'production',
     sentryEnv: 'production',
     appIcon: './src/assets/app-icons/base/icon.png',

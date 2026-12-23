@@ -39,6 +39,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   }
 
   const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? flavor.defaultApiUrl;
+  const easProjectId = (process.env.EAS_PROJECT_ID || '').trim();
 
   const { googleServicesFile: _androidGs, ...androidRest } = config.android ?? {};
   const { googleServicesFile: _iosGs, ...iosRest } = config.ios ?? {};
@@ -46,8 +47,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   return {
     ...config,
     name: flavor.name,
-    slug: 'bahipen',
-    version: '2.2.4',
+    slug: 'bahihisab',
+    version: '1.0.0',
     orientation: 'portrait',
     icon: flavor.appIcon,
     scheme: flavor.scheme,
@@ -55,12 +56,20 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     runtimeVersion: {
       policy: 'appVersion'
     },
-    updates: {
-      url: 'https://u.expo.dev/3a4e2bae-bcbc-40f4-8424-2c7e488c9bd4',
-      enabled: true,
-      checkAutomatically: 'ON_LOAD',
-      fallbackToCacheTimeout: 0
-    },
+    ...(easProjectId
+      ? {
+          updates: {
+            url: `https://u.expo.dev/${easProjectId}`,
+            enabled: true,
+            checkAutomatically: 'ON_LOAD' as const,
+            fallbackToCacheTimeout: 0,
+          },
+        }
+      : {
+          updates: {
+            enabled: false,
+          },
+        }),
     experiments: {
       tsconfigPaths: true
     },
@@ -69,9 +78,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       supportsTablet: true,
       buildNumber: String(safeBuildNumber), // <--- Play Store / App Store required
       infoPlist: {
-        NSContactsUsageDescription: 'Bahipen needs access to your contacts to let you invite friends and split group expenses.',
-        NSPhotoLibraryUsageDescription: 'Bahipen needs access to your photo library to let you select a profile picture and attach receipt images to transactions.',
-        NSCameraUsageDescription: 'Bahipen needs access to your camera to scan bills, capture receipts, and take a profile photo.'
+        NSContactsUsageDescription: 'BahiHisab needs access to your contacts only when you choose to invite shop staff by phone number.',
+        NSPhotoLibraryUsageDescription: 'BahiHisab needs access to your photo library to attach supplier bills, waste proof photos, product images, and your shop logo.',
+        NSCameraUsageDescription: 'BahiHisab needs access to your camera to scan product barcodes, Smart Invoice QRs, and supplier purchase bills.'
       },
       bundleIdentifier: flavor.bundleIdentifier,
       ...(iosGoogleServicesFile ? { googleServicesFile: iosGoogleServicesFile } : {}),
@@ -88,7 +97,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       permissions: [
         'INTERNET',
         'ACCESS_NETWORK_STATE',
-        'READ_CONTACTS',
         'CAMERA'
       ],
       blockedPermissions: [
@@ -135,8 +143,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       [
         'expo-image-picker',
         {
-          photosPermission: 'Bahipen needs access to your photo library to let you select a profile picture and attach receipt images to transactions.',
-          cameraPermission: 'Bahipen needs access to your camera to scan bills, capture receipts, and take a profile photo.',
+          photosPermission: 'BahiHisab needs access to your photo library to attach supplier bills, waste proof photos, product images, and your shop logo.',
+          cameraPermission: 'BahiHisab needs access to your camera to scan product barcodes, Smart Invoice QRs, and supplier purchase bills.',
           microphonePermission: false,
           videosPermission: false
         }
@@ -151,7 +159,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             enableMinifyInReleaseBuilds: true,
             enableShrinkResourcesInReleaseBuilds: true,
             extraProguardRules: `
-          # Proguard & R8 Rules for Bahipen Release Builds
+          # Proguard & R8 Rules for BahiHisab Release Builds
 
           # React Native & Hermes
           -keep class com.facebook.react.** { *; }
@@ -199,8 +207,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           # Keyboard Controller
           -keep class com.reactnativekeyboardcontroller.** { *; }
 
-          # Local Native Modules (BahipenDownloads)
-          -keep class com.bahipen.**.BahipenDownloads* { *; }
+          # Local Native Modules (BahiHisabDownloads)
+          -keep class com.bahihisab.app.**.BahiHisabDownloads* { *; }
           -keepclassmembers class * extends com.facebook.react.bridge.ReactContextBaseJavaModule {
               @com.facebook.react.bridge.ReactMethod <methods>;
           }
@@ -215,8 +223,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       [
         '@sentry/react-native/expo',
         {
-          organization: 'bahipen',
-          project: 'bahipen-app',
+          organization: 'bahihisab',
+          project: 'bahihisab-app',
           disableAutoUpload: appVariant === 'development',
           environment: flavor.sentryEnv
         }
@@ -248,9 +256,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       updateChannel: flavor.channel,
       enableAnalytics: flavor.enableAnalytics,
       enableCrashlytics: flavor.enableCrashlytics,
-      eas: {
-        projectId: '3a4e2bae-bcbc-40f4-8424-2c7e488c9bd4'
-      }
+      ...(easProjectId ? { eas: { projectId: easProjectId } } : {}),
     }
   };
 };

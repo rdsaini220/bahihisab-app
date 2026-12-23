@@ -74,6 +74,8 @@ export const colors = {
   primaryForeground: '#FFFFFF',
   secondary: '#07382d',
   accent: '#00AF66',
+  highlight: '#A3E635',
+  highlightForeground: '#07382D',
 
   success: '#12D18E',
   successSoft: 'rgba(18, 209, 142, 0.1)',
@@ -126,6 +128,8 @@ export const colors = {
     mutedForegroundSoft: 'rgba(156, 163, 175, 0.2)',
     accent: '#00AF66',
     accentForeground: '#FFFFFF',
+    highlight: '#A3E635',
+    highlightForeground: '#07382D',
     border: '#3A3A3F',
     input: '#27272A',
     ring: '#00AF66',

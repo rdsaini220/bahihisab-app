@@ -29,15 +29,15 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 
-class BahipenDownloadsModule(reactContext: ReactApplicationContext) :
+class BahiHisabDownloadsModule(reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext) {
 
   companion object {
-    private const val DOWNLOAD_CHANNEL_ID = "bahipen_downloads"
+    private const val DOWNLOAD_CHANNEL_ID = "bahihisab_downloads"
     private const val DOWNLOAD_CHANNEL_NAME = "File Downloads"
   }
 
-  override fun getName(): String = "BahipenDownloads"
+  override fun getName(): String = "BahiHisabDownloads"
 
   private fun buildViewIntent(uri: Uri, mimeType: String, fileName: String): Intent {
     return Intent(Intent.ACTION_VIEW).apply {
@@ -131,7 +131,7 @@ class BahipenDownloadsModule(reactContext: ReactApplicationContext) :
       val values = ContentValues().apply {
         put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
         put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
-        put(MediaStore.MediaColumns.RELATIVE_PATH, "\${Environment.DIRECTORY_DOWNLOADS}/BahiPen")
+        put(MediaStore.MediaColumns.RELATIVE_PATH, "\${Environment.DIRECTORY_DOWNLOADS}/BahiHisab")
         put(MediaStore.MediaColumns.IS_PENDING, 1)
       }
 
@@ -157,7 +157,7 @@ class BahipenDownloadsModule(reactContext: ReactApplicationContext) :
 
       val result = Arguments.createMap().apply {
         putString("uri", uri.toString())
-        putString("relativePath", "Downloads/BahiPen/\$safeName")
+        putString("relativePath", "Downloads/BahiHisab/\$safeName")
         putBoolean("notificationShown", notifShown)
       }
       promise.resolve(result)
@@ -195,9 +195,9 @@ import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.uimanager.ViewManager
 
-class BahipenDownloadsPackage : ReactPackage {
+class BahiHisabDownloadsPackage : ReactPackage {
   override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> =
-    listOf(BahipenDownloadsModule(reactContext))
+    listOf(BahiHisabDownloadsModule(reactContext))
 
   override fun createViewManagers(
     reactContext: ReactApplicationContext
@@ -235,15 +235,15 @@ function withDownloadsKotlinFiles(config) {
       const packageDir = path.dirname(mainActivityPath);
       const mainContent = fs.readFileSync(mainActivityPath, 'utf8');
       const match = mainContent.match(/package\s+([^\s;]+)/);
-      const packageName = match ? match[1] : 'com.bahipen';
+      const packageName = match ? match[1] : 'com.bahihisab.app';
 
       fs.writeFileSync(
-        path.join(packageDir, 'BahipenDownloadsModule.kt'),
+        path.join(packageDir, 'BahiHisabDownloadsModule.kt'),
         getDownloadsModuleSource(packageName),
         'utf8'
       );
       fs.writeFileSync(
-        path.join(packageDir, 'BahipenDownloadsPackage.kt'),
+        path.join(packageDir, 'BahiHisabDownloadsPackage.kt'),
         getDownloadsPackageSource(packageName),
         'utf8'
       );
@@ -256,7 +256,7 @@ function withDownloadsKotlinFiles(config) {
 function withDownloadsMainApplication(config) {
   return withMainApplication(config, (config) => {
     let contents = config.modResults.contents;
-    if (contents.includes('BahipenDownloadsPackage()')) {
+    if (contents.includes('BahiHisabDownloadsPackage()')) {
       return config;
     }
 
@@ -264,7 +264,7 @@ function withDownloadsMainApplication(config) {
     if (packageApplyRegex.test(contents)) {
       contents = contents.replace(
         packageApplyRegex,
-        '$1\n              add(BahipenDownloadsPackage())'
+        '$1\n              add(BahiHisabDownloadsPackage())'
       );
       config.modResults.contents = contents;
     }

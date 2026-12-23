@@ -9,62 +9,62 @@ const path = require('path');
 
 const SHORTCUTS = [
   {
-    id: 'add_transaction',
-    action: 'add-transaction',
-    shortLabel: 'Transaction',
-    longLabel: 'Add New Transaction',
-    iosSubtitle: 'Log expense, income or split',
-    iosSymbol: 'plus.circle.fill',
-    drawableName: 'ic_shortcut_add_transaction',
+    id: 'new_bill',
+    action: 'new-bill',
+    shortLabel: 'New Bill',
+    longLabel: 'Scan & Create New Bill',
+    iosSubtitle: 'Fast barcode POS checkout',
+    iosSymbol: 'barcode.viewfinder',
+    drawableName: 'ic_shortcut_new_bill',
     bgColor: '#E8F7F0',
     fgColor: '#00AF66',
-    iconPaths: [
-      'M24,15 L24,33 M15,24 L33,24',
-    ],
-    strokeWidth: '2.8',
-  },
-  {
-    id: 'scan_receipt',
-    action: 'scan-receipt',
-    shortLabel: 'Scan Receipt',
-    longLabel: 'Scan Bill or UPI Receipt',
-    iosSubtitle: 'Auto-fill from bill or UPI',
-    iosSymbol: 'qrcode.viewfinder',
-    drawableName: 'ic_shortcut_scan_receipt',
-    bgColor: '#EAF4FE',
-    fgColor: '#1A96F0',
     iconPaths: [
       'M15,20 L15,15 L20,15 M28,15 L33,15 L33,20 M33,28 L33,33 L28,33 M20,33 L15,33 L15,28 M17,24 L31,24',
     ],
     strokeWidth: '2.5',
   },
   {
-    id: 'create_group',
-    action: 'create-group',
-    shortLabel: 'Create Group',
-    longLabel: 'Create Group & Add Expense',
-    iosSubtitle: 'Start a group then log transaction',
-    iosSymbol: 'person.2.fill',
-    drawableName: 'ic_shortcut_create_group',
+    id: 'quick_bill',
+    action: 'quick-bill',
+    shortLabel: 'Quick Add',
+    longLabel: 'Quick Add Loose Item Bill',
+    iosSubtitle: 'Bill loose items without barcode',
+    iosSymbol: 'plus.circle.fill',
+    drawableName: 'ic_shortcut_quick_bill',
+    bgColor: '#E8F7F0',
+    fgColor: '#07382D',
+    iconPaths: [
+      'M24,15 L24,33 M15,24 L33,24',
+    ],
+    strokeWidth: '2.8',
+  },
+  {
+    id: 'purchase_ocr',
+    action: 'purchase-ocr',
+    shortLabel: 'Scan Purchase',
+    longLabel: 'Scan Supplier Purchase Bill',
+    iosSubtitle: 'AI OCR stock-in from bill photo',
+    iosSymbol: 'doc.viewfinder',
+    drawableName: 'ic_shortcut_purchase_ocr',
+    bgColor: '#EAF4FE',
+    fgColor: '#1A96F0',
+    iconPaths: [
+      'M16,14 L32,14 L32,34 L16,34 Z M20,20 L28,20 M20,25 L28,25 M20,30 L25,30',
+    ],
+    strokeWidth: '2.2',
+  },
+  {
+    id: 'add_product',
+    action: 'add-product',
+    shortLabel: 'Add Product',
+    longLabel: 'Add Product to Inventory',
+    iosSubtitle: 'Barcode lookup or manual entry',
+    iosSymbol: 'shippingbox.fill',
+    drawableName: 'ic_shortcut_add_product',
     bgColor: '#FFF4E5',
     fgColor: '#FF981F',
     iconPaths: [
-      'M20,21 C22.2,21 24,19.2 24,17 C24,14.8 22.2,13 20,13 C17.8,13 16,14.8 16,17 C16,19.2 17.8,21 20,21 Z M13,32 C13,27.8 16.1,25 20,25 C23.9,25 27,27.8 27,32 M28.5,14.5 C30.1,14.9 31.3,16.3 31.3,18 C31.3,19.7 30.1,21.1 28.5,21.5 M30,25.5 C32.6,26.3 34.5,28.5 34.5,32',
-    ],
-    strokeWidth: '2.3',
-  },
-  {
-    id: 'ask_bahiai',
-    action: 'ask-bahiai',
-    shortLabel: 'Ask BahiAI',
-    longLabel: 'Ask BahiAI Assistant',
-    iosSubtitle: 'Insights, balances & chat',
-    iosSymbol: 'sparkles',
-    drawableName: 'ic_shortcut_ask_bahiai',
-    bgColor: '#E8F7F0',
-    fgColor: '#00AF66',
-    iconPaths: [
-      'M24,13 L26.5,20.5 L34,23 L26.5,25.5 L24,33 L21.5,25.5 L14,23 L21.5,20.5 Z M32,14 L32,17 M30.5,15.5 L33.5,15.5',
+      'M24,13 L33,18 L33,30 L24,35 L15,30 L15,18 Z M15,18 L24,23 L33,18 M24,23 L24,35',
     ],
     strokeWidth: '2.2',
   },
@@ -208,7 +208,7 @@ function writeShortcutReceiverActivity(projectRoot, scheme, androidPackage) {
 
   const mainActivityPath = findMainActivityFile(mainJavaDir);
   let targetDir = null;
-  let resolvedPackage = androidPackage || 'com.bahipen';
+  let resolvedPackage = androidPackage || 'com.bahihisab.app';
 
   if (mainActivityPath) {
     targetDir = path.dirname(mainActivityPath);
@@ -232,8 +232,8 @@ function writeShortcutReceiverActivity(projectRoot, scheme, androidPackage) {
 
 function resolveScheme(config) {
   const raw = config.scheme;
-  if (Array.isArray(raw)) return raw[0] || 'bahipen';
-  return raw || 'bahipen';
+  if (Array.isArray(raw)) return raw[0] || 'bahihisab';
+  return raw || 'bahihisab';
 }
 
 function writeAndroidShortcutResources(projectRoot, scheme, androidPackage) {
@@ -339,12 +339,12 @@ function replaceGeneratedBlock(contents, beginMarker, endMarker, replacement) {
 }
 
 function applyIosAppDelegateShortcuts(contents, scheme) {
-  const stateBegin = '// @generated begin bahipen-app-shortcuts-state';
-  const stateEnd = '// @generated end bahipen-app-shortcuts-state';
-  const coldStartBegin = '// @generated begin bahipen-app-shortcuts-launch';
-  const coldStartEnd = '// @generated end bahipen-app-shortcuts-launch';
-  const actionBegin = '// @generated begin bahipen-app-shortcuts-action';
-  const actionEnd = '// @generated end bahipen-app-shortcuts-action';
+  const stateBegin = '// @generated begin bahihisab-app-shortcuts-state';
+  const stateEnd = '// @generated end bahihisab-app-shortcuts-state';
+  const coldStartBegin = '// @generated begin bahihisab-app-shortcuts-launch';
+  const coldStartEnd = '// @generated end bahihisab-app-shortcuts-launch';
+  const actionBegin = '// @generated begin bahihisab-app-shortcuts-action';
+  const actionEnd = '// @generated end bahihisab-app-shortcuts-action';
   let updated = contents;
 
   const stateBlock = `  ${stateBegin}
