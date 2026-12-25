@@ -10,6 +10,7 @@ import { ENV } from '../config/env';
 import { logger } from '@/core/lib/logger';
 import { useAuthStore } from '../store/auth.store';
 import { useErrorStore } from '../store/error.store';
+import { useShopStore } from '../store/shop.store';
 import { getDeviceInfo } from '@/features/auth/utils/getDeviceInfo';
 
 declare module 'axios' {
@@ -48,6 +49,12 @@ httpClient.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     } else {
       delete config.headers.Authorization;
+    }
+    const activeShopId = useShopStore.getState().activeShop?.id;
+    if (activeShopId) {
+      config.headers['X-Shop-Id'] = activeShopId;
+    } else {
+      delete config.headers['X-Shop-Id'];
     }
     return config;
   },
@@ -95,13 +102,18 @@ export const refreshAuthToken = async (): Promise<string | null> => {
       }
 
       assertCurrentSession(capturedSession);
+      const activeShopId = useShopStore.getState().activeShop?.id;
       const response = await axios.post(
         `${BASE_URL}/auth/refresh`,
         {
           refreshToken: refreshToken,
           ...(deviceInfo ? { device_info: deviceInfo } : {}),
         },
-        { timeout: 30000, signal: controller.signal }
+        {
+          timeout: 30000,
+          signal: controller.signal,
+          headers: activeShopId ? { 'X-Shop-Id': activeShopId } : undefined,
+        }
       );
 
       // Discard response if logout or new login occurred during network call

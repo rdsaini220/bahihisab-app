@@ -14,63 +14,73 @@ import { Text } from '@/components/ui/atoms/Text';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useCreateExpense } from '../api/useExpensesApi';
+import {
+  EXPENSE_CATEGORIES,
+  PAYMENT_MODES,
+  QUICK_EXPENSE_AMOUNTS,
+  parseExpenseAmount,
+} from '../constants';
 import type { ExpenseCategory, ExpensePaymentMode } from '../types';
 
-export const EXPENSE_CATEGORIES: Array<{
-  key: ExpenseCategory;
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-}> = [
-  { key: 'electricity', label: 'Electricity', icon: 'flash-outline' },
-  { key: 'rent', label: 'Rent', icon: 'home-outline' },
-  { key: 'salary', label: 'Salary', icon: 'people-outline' },
-  { key: 'transport', label: 'Transport', icon: 'car-outline' },
-  { key: 'tea_misc', label: 'Tea & Misc', icon: 'cafe-outline' },
-  { key: 'maintenance', label: 'Repair', icon: 'build-outline' },
-  { key: 'other', label: 'Other', icon: 'receipt-outline' },
-];
+export { EXPENSE_CATEGORIES } from '../constants';
 
 interface AddExpenseModalProps {
   visible: boolean;
   onClose: () => void;
+  initialCategory?: ExpenseCategory;
+  initialTitle?: string;
 }
 
-export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClose }) => {
+export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
+  visible,
+  onClose,
+  initialCategory = 'tea_misc',
+  initialTitle = '',
+}) => {
   const { colors, isDark } = useTheme();
   const { footerBottomPadding } = useSafeAreaPadding();
   const createExpense = useCreateExpense();
 
-  const [category, setCategory] = useState<ExpenseCategory>('tea_misc');
-  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState<ExpenseCategory>(initialCategory);
+  const [title, setTitle] = useState(initialTitle);
+  const [titleTouched, setTitleTouched] = useState(Boolean(initialTitle));
   const [amount, setAmount] = useState('');
   const [mode, setMode] = useState<ExpensePaymentMode>('cash');
   const [note, setNote] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (visible) {
-      setFormError(null);
+    if (!visible) return;
+    const catMeta = EXPENSE_CATEGORIES.find((c) => c.key === initialCategory);
+    setCategory(initialCategory);
+    setTitle(initialTitle || catMeta?.label || '');
+    setTitleTouched(Boolean(initialTitle));
+    setAmount('');
+    setMode('cash');
+    setNote('');
+    setFormError(null);
+  }, [visible, initialCategory, initialTitle]);
+
+  const handleSelectCategory = (catKey: ExpenseCategory) => {
+    setCategory(catKey);
+    if (!titleTouched) {
+      const meta = EXPENSE_CATEGORIES.find((c) => c.key === catKey);
+      if (meta) setTitle(meta.label);
     }
-  }, [visible]);
+    if (formError) setFormError(null);
+  };
 
   const handleClose = () => {
-    setTitle('');
-    setAmount('');
-    setNote('');
     setFormError(null);
     onClose();
   };
 
   const handleSave = async () => {
-    const cleanTitle = title.trim();
-    const cleanedAmount = amount.replace(/[^0-9.]/g, '');
-    const num = cleanedAmount ? Number(cleanedAmount) : NaN;
-    if (!cleanTitle) {
-      setFormError('Please enter expense title.');
-      return;
-    }
+    const selectedMeta = EXPENSE_CATEGORIES.find((c) => c.key === category);
+    const cleanTitle = title.trim() || selectedMeta?.label || 'Shop Kharch';
+    const num = parseExpenseAmount(amount);
     if (!Number.isFinite(num) || num <= 0) {
-      setFormError('Please enter a valid amount greater than 0.');
+      setFormError('Kitna kharch hua? Sahi amount likhein.');
       return;
     }
     setFormError(null);
@@ -84,10 +94,11 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
       });
       handleClose();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to save expense.';
-      setFormError(msg);
+      setFormError(err instanceof Error ? err.message : 'Kharch save nahi ho paya. Dobara try karein.');
     }
   };
+
+  const activeCategoryMeta = EXPENSE_CATEGORIES.find((c) => c.key === category);
 
   return (
     <Modal
@@ -103,15 +114,20 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
         <Pressable className="flex-1" onPress={handleClose} />
         <View
           style={{
-            maxHeight: '88%',
+            maxHeight: '90%',
             paddingBottom: Math.max(footerBottomPadding, 20),
           }}
-          className="rounded-t-3xl border-t border-border bg-card px-5 pt-4">
+          className="rounded-t-3xl border-t border-border bg-card px-5 pt-3.5">
           <View className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
-          <View className="mb-4 flex-row items-center justify-between">
-            <Text size="s2" className="font-bold text-foreground">
-              Add Shop Expense
-            </Text>
+          <View className="mb-3 flex-row items-center justify-between">
+            <View>
+              <Text size="s2" className="font-bold text-foreground">
+                Kharch Likho
+              </Text>
+              <Text size="c1" variant="muted">
+                Bas amount aur category chuno, done!
+              </Text>
+            </View>
             <Pressable
               onPress={handleClose}
               className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-70">
@@ -129,8 +145,54 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
               </View>
             ) : null}
 
-            <Text size="c1" variant="muted" className="mb-2 font-semibold">
-              Category
+            {/* 1. Amount FIRST — biggest, easiest tap */}
+            <Text size="c1" className="mb-1.5 font-bold text-foreground">
+              1. Kitna kharch hua? *
+            </Text>
+            <Input
+              value={amount}
+              onChangeText={(txt) => {
+                setAmount(txt);
+                if (formError) setFormError(null);
+              }}
+              placeholder="0"
+              keyboardType="decimal-pad"
+              autoFocus
+              leftSlot={
+                <Text size="h3" className="font-bold text-primary">
+                  ₹
+                </Text>
+              }
+              inputStyle={{ fontSize: 22, fontWeight: '700', fontVariant: ['tabular-nums'] }}
+              className="min-h-14 border-primary/50"
+            />
+            <View className="mt-2 mb-4 flex-row flex-wrap gap-2">
+              {QUICK_EXPENSE_AMOUNTS.map((val) => {
+                const selected = amount === String(val);
+                return (
+                  <Pressable
+                    key={val}
+                    onPress={() => {
+                      setAmount(String(val));
+                      if (formError) setFormError(null);
+                    }}
+                    className={`rounded-full border px-3.5 py-1.5 active:opacity-75 ${
+                      selected ? 'border-primary bg-emerald-soft' : 'border-border bg-background'
+                    }`}>
+                    <Text
+                      size="c1"
+                      className={`font-bold ${selected ? 'text-primary' : 'text-foreground'}`}
+                      style={{ fontVariant: ['tabular-nums'] }}>
+                      ₹{val}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {/* 2. Category — 1-tap friendly icons */}
+            <Text size="c1" className="mb-2 font-bold text-foreground">
+              2. Kis cheez ka kharch?
             </Text>
             <View className="mb-4 flex-row flex-wrap gap-2">
               {EXPENSE_CATEGORIES.map((cat) => {
@@ -138,13 +200,13 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
                 return (
                   <Pressable
                     key={cat.key}
-                    onPress={() => setCategory(cat.key)}
-                    className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1.5 ${
+                    onPress={() => handleSelectCategory(cat.key)}
+                    className={`flex-row items-center gap-1.5 rounded-full border px-3 py-2 active:opacity-80 ${
                       active ? 'border-secondary bg-secondary' : 'border-border bg-background'
                     }`}>
                     <Ionicons
                       name={cat.icon}
-                      size={14}
+                      size={15}
                       color={active ? colors.highlight : colors.primary}
                     />
                     <Text
@@ -157,85 +219,76 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
               })}
             </View>
 
+            {/* 3. Payment Mode — clear Cash Galla hint */}
+            <Text size="c1" className="mb-1.5 font-bold text-foreground">
+              3. Paise kaise diye?
+            </Text>
+            <View className="flex-row gap-2">
+              {PAYMENT_MODES.map((m) => {
+                const active = mode === m.key;
+                return (
+                  <Pressable
+                    key={m.key}
+                    onPress={() => setMode(m.key)}
+                    className={`min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border active:opacity-80 ${
+                      active ? 'border-primary bg-emerald-soft' : 'border-border bg-background'
+                    }`}>
+                    <Ionicons
+                      name={m.icon}
+                      size={16}
+                      color={active ? colors.primary : colors.mutedForeground}
+                    />
+                    <Text
+                      size="c1"
+                      className={`font-bold ${active ? 'text-primary' : 'text-foreground'}`}>
+                      {m.shortLabel}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text size="c1" variant="muted" className="mt-1.5 mb-4">
+              {mode === 'cash'
+                ? 'Cash chunne par aaj ke galla se apne aap minus hoga.'
+                : 'Online / Bank kharch galla cash ko change nahi karega.'}
+            </Text>
+
+            {/* Optional Details */}
             <View className="gap-3">
               <View>
-                <Text size="c1" variant="muted" className="mb-1.5 font-semibold">
-                  Title *
+                <Text size="c1" variant="muted" className="mb-1 font-semibold">
+                  Naam / Detail (Optional)
                 </Text>
                 <Input
                   value={title}
                   onChangeText={(txt) => {
+                    setTitleTouched(true);
                     setTitle(txt);
-                    if (formError) setFormError(null);
                   }}
-                  placeholder="e.g. Staff Tea, Auto Freight, Electricity"
+                  placeholder={activeCategoryMeta?.hint ?? 'Kharch ka naam'}
                   leftIcon="receipt-outline"
                 />
               </View>
 
               <View>
-                <Text size="c1" variant="muted" className="mb-1.5 font-semibold">
-                  Amount (₹) *
-                </Text>
-                <Input
-                  value={amount}
-                  onChangeText={(txt) => {
-                    setAmount(txt);
-                    if (formError) setFormError(null);
-                  }}
-                  placeholder="0.00"
-                  keyboardType="decimal-pad"
-                  leftSlot={
-                    <Text size="p1" className="font-bold text-primary">
-                      ₹
-                    </Text>
-                  }
-                  inputStyle={{ fontVariant: ['tabular-nums'], fontWeight: '700' }}
-                />
-              </View>
-
-              <View>
-                <Text size="c1" variant="muted" className="mb-1.5 font-semibold">
-                  Paid Via
-                </Text>
-                <View className="flex-row gap-2">
-                  {(['cash', 'upi', 'bank'] as ExpensePaymentMode[]).map((m) => {
-                    const active = mode === m;
-                    return (
-                      <Pressable
-                        key={m}
-                        onPress={() => setMode(m)}
-                        className={`min-h-10 flex-1 items-center justify-center rounded-xl border ${
-                          active ? 'border-primary bg-emerald-soft' : 'border-border bg-background'
-                        }`}>
-                        <Text
-                          size="c1"
-                          className={`font-bold uppercase ${
-                            active ? 'text-primary' : 'text-foreground'
-                          }`}>
-                          {m}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-
-              <View>
-                <Text size="c1" variant="muted" className="mb-1.5 font-semibold">
+                <Text size="c1" variant="muted" className="mb-1 font-semibold">
                   Note (Optional)
                 </Text>
                 <Input
                   value={note}
                   onChangeText={setNote}
-                  placeholder="Bill number or remark"
+                  placeholder="Bill number ya yaad rakhne ki baat"
                   leftIcon="create-outline"
                 />
               </View>
 
               <Button
-                label={createExpense.isPending ? 'Saving...' : 'Save Expense'}
+                label={createExpense.isPending ? 'Save ho raha hai...' : 'Save Kharch'}
+                variant="secondary"
                 loading={createExpense.isPending}
+                leftIcon={
+                  <Ionicons name="checkmark-circle-outline" size={18} color={colors.highlight} />
+                }
                 onPress={() => void handleSave()}
                 disabled={createExpense.isPending}
                 className="mt-2"
