@@ -1,18 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@/components/ui/atoms/Text';
 import { Input } from '@/components/ui/atoms/Input';
+import { KeyboardSheet } from '@/components/ui/modals/KeyboardSheet';
 import { toast } from '@/components/primitives/toast';
 import { BRAND_CONFIG } from '@/core/config/brand';
-import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
 import { buildPaymentReceiptText, openWhatsAppMessage } from '@/utils/whatsapp';
@@ -31,9 +24,9 @@ interface RecordPaymentModalProps {
 }
 
 const MODES: Array<{ key: LedgerPaymentMode; label: string; icon: keyof typeof Ionicons.glyphMap }> = [
+  { key: 'upi', label: 'UPI / Bank', icon: 'qr-code-outline' },
   { key: 'cash', label: 'Cash', icon: 'cash-outline' },
-  { key: 'upi', label: 'UPI', icon: 'qr-code-outline' },
-  { key: 'bank', label: 'Bank', icon: 'business-outline' },
+  { key: 'bank', label: 'Card', icon: 'card-outline' },
 ];
 
 export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
@@ -46,8 +39,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   purchaseId,
   onClose,
 }) => {
-  const { colors, isDark } = useTheme();
-  const { footerBottomPadding } = useSafeAreaPadding();
+  const { colors } = useTheme();
   const activeShop = useShopStore((s) => s.activeShop);
   const recordPayment = useRecordPartyPayment(partyId);
 
@@ -110,36 +102,28 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={{ backgroundColor: isDark ? 'rgba(0,0,0,0.78)' : 'rgba(0,0,0,0.55)' }}
-      className="flex-1 justify-end">
-      <Pressable className="flex-1" onPress={onClose} />
-      <View
-        style={{ paddingBottom: Math.max(footerBottomPadding, 20) }}
-        className="max-h-[88%] rounded-t-3xl border-t border-border bg-card px-5 pt-3">
-        <View className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
-
-        <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          {/* Header */}
-          <View className="mb-4 flex-row items-center justify-between">
-            <View className="flex-1 pr-3">
-              <Text size="h3" className="font-bold text-foreground">
-                Record Payment
-              </Text>
-              <Text size="c1" variant="muted" className="mt-0.5 tabular-nums">
-                {direction === 'in' ? 'From' : 'To'} {partyName} • Total Due: ₹
-                {currentDue.toLocaleString('en-IN')}
-              </Text>
-            </View>
-            <Pressable
-              onPress={onClose}
-              className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-70">
-              <Ionicons name="close" size={20} color={colors.foreground} />
-            </Pressable>
+    <KeyboardSheet
+      asOverlay
+      onClose={onClose}
+      header={
+        <View className="mb-4 flex-row items-center justify-between">
+          <View className="flex-1 pr-3">
+            <Text size="h3" className="font-bold text-foreground">
+              Record Payment
+            </Text>
+            <Text size="c1" variant="muted" className="mt-0.5 tabular-nums">
+              {direction === 'in' ? 'From' : 'To'} {partyName} • Total Due: ₹
+              {currentDue.toLocaleString('en-IN')}
+            </Text>
           </View>
-
-          {/* Amount Input Card */}
+          <Pressable
+            onPress={onClose}
+            className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-70">
+            <Ionicons name="close" size={20} color={colors.foreground} />
+          </Pressable>
+        </View>
+      }>
+      {/* Amount Input Card */}
           <View className="mb-4 items-center rounded-2xl border-2 border-primary bg-background px-4 py-4">
             <Text size="c1" variant="muted" className="font-semibold">
               {direction === 'in' ? 'Amount Received' : 'Amount Paid'}
@@ -267,8 +251,6 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
               Save Without WhatsApp
             </Text>
           </Pressable>
-        </ScrollView>
-      </View>
-    </KeyboardAvoidingView>
+    </KeyboardSheet>
   );
 };

@@ -1,17 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  View,
-} from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/atoms/Button';
 import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
-import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
+import { KeyboardSheet } from '@/components/ui/modals/KeyboardSheet';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useCreateExpense } from '../api/useExpensesApi';
 import {
@@ -37,15 +30,14 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
   initialCategory = 'tea_misc',
   initialTitle = '',
 }) => {
-  const { colors, isDark } = useTheme();
-  const { footerBottomPadding } = useSafeAreaPadding();
+  const { colors } = useTheme();
   const createExpense = useCreateExpense();
 
   const [category, setCategory] = useState<ExpenseCategory>(initialCategory);
   const [title, setTitle] = useState(initialTitle);
   const [titleTouched, setTitleTouched] = useState(Boolean(initialTitle));
   const [amount, setAmount] = useState('');
-  const [mode, setMode] = useState<ExpensePaymentMode>('cash');
+  const [mode, setMode] = useState<ExpensePaymentMode>('upi');
   const [note, setNote] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -56,7 +48,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
     setTitle(initialTitle || catMeta?.label || '');
     setTitleTouched(Boolean(initialTitle));
     setAmount('');
-    setMode('cash');
+    setMode('upi');
     setNote('');
     setFormError(null);
   }, [visible, initialCategory, initialTitle]);
@@ -101,42 +93,27 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
   const activeCategoryMeta = EXPENSE_CATEGORIES.find((c) => c.key === category);
 
   return (
-    <Modal
+    <KeyboardSheet
       visible={visible}
-      transparent
-      animationType="slide"
-      statusBarTranslucent
-      onRequestClose={handleClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ backgroundColor: isDark ? 'rgba(0,0,0,0.78)' : 'rgba(0,0,0,0.55)' }}
-        className="flex-1 justify-end">
-        <Pressable className="flex-1" onPress={handleClose} />
-        <View
-          style={{
-            maxHeight: '90%',
-            paddingBottom: Math.max(footerBottomPadding, 20),
-          }}
-          className="rounded-t-3xl border-t border-border bg-card px-5 pt-3.5">
-          <View className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
-          <View className="mb-3 flex-row items-center justify-between">
-            <View>
-              <Text size="s2" className="font-bold text-foreground">
-                Kharch Likho
-              </Text>
-              <Text size="c1" variant="muted">
-                Bas amount aur category chuno, done!
-              </Text>
-            </View>
-            <Pressable
-              onPress={handleClose}
-              className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-70">
-              <Ionicons name="close" size={20} color={colors.foreground} />
-            </Pressable>
+      onClose={handleClose}
+      header={
+        <View className="mb-3 flex-row items-center justify-between">
+          <View>
+            <Text size="s2" className="font-bold text-foreground">
+              Kharch Likho
+            </Text>
+            <Text size="c1" variant="muted">
+              Bas amount aur category chuno, done!
+            </Text>
           </View>
-
-          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            {formError ? (
+          <Pressable
+            onPress={handleClose}
+            className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-70">
+            <Ionicons name="close" size={20} color={colors.foreground} />
+          </Pressable>
+        </View>
+      }>
+      {formError ? (
               <View className="mb-3 flex-row items-center gap-2 rounded-xl border border-error/40 bg-error-soft px-3.5 py-2.5">
                 <Ionicons name="alert-circle-outline" size={18} color={colors.error} />
                 <Text size="c1" className="flex-1 font-semibold text-error-dark dark:text-error">
@@ -250,7 +227,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
             <Text size="c1" variant="muted" className="mt-1.5 mb-4">
               {mode === 'cash'
                 ? 'Cash chunne par aaj ke galla se apne aap minus hoga.'
-                : 'Online / Bank kharch galla cash ko change nahi karega.'}
+                : 'UPI / Bank / Card kharch galla cash ko change nahi karega.'}
             </Text>
 
             {/* Optional Details */}
@@ -294,9 +271,6 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                 className="mt-2"
               />
             </View>
-          </ScrollView>
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    </KeyboardSheet>
   );
 };

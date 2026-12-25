@@ -27,9 +27,9 @@ export const PAYMENT_MODES: Array<{
   shortLabel: string;
   icon: keyof typeof Ionicons.glyphMap;
 }> = [
+  { key: 'upi', label: 'UPI / Bank', shortLabel: 'UPI / Bank', icon: 'phone-portrait-outline' },
   { key: 'cash', label: 'Cash (Galla)', shortLabel: 'Cash', icon: 'cash-outline' },
-  { key: 'upi', label: 'UPI', shortLabel: 'UPI', icon: 'phone-portrait-outline' },
-  { key: 'bank', label: 'Bank', shortLabel: 'Bank', icon: 'business-outline' },
+  { key: 'bank', label: 'Card', shortLabel: 'Card', icon: 'card-outline' },
 ];
 
 export const EXPENSE_RANGE_LABELS: Array<{ key: ExpenseRange; label: string }> = [

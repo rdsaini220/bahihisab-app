@@ -104,6 +104,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         'READ_MEDIA_IMAGES'
       ],
       package: flavor.bundleIdentifier,
+      softwareKeyboardLayoutMode: 'resize',
       ...(androidGoogleServicesFile ? { googleServicesFile: androidGoogleServicesFile } : {}),
     },
     web: {

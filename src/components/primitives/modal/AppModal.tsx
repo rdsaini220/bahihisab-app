@@ -1,9 +1,10 @@
 import React from 'react';
-import { Modal, View, StyleSheet, TouchableOpacity, TouchableWithoutFeedback } from 'react-native';
+import { Modal, Platform, View, StyleSheet, TouchableOpacity, TouchableWithoutFeedback } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView, type BlurViewProps } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/core/hooks/useTheme';
+import { useKeyboardHeight } from '@/core/hooks/useKeyboardHeight';
 import { Text } from '../../ui/atoms/Text';
 import { colors } from '@/core/theme/colors';
 import { cn } from '@/utils/cn';
@@ -43,6 +44,8 @@ export const AppModal: React.FC<AppModalProps> = ({
 }) => {
   const { isDark } = useTheme();
   const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
+  const androidKbPad = Platform.OS === 'android' ? keyboardHeight : 0;
 
   let positionClass = 'justify-center';
   let paddingStyle = {};
@@ -52,7 +55,11 @@ export const AppModal: React.FC<AppModalProps> = ({
     paddingStyle = { paddingTop: Math.max(insets.top, 16) + 64 };
   } else if (position === 'bottom') {
     positionClass = 'justify-end';
-    paddingStyle = { paddingBottom: Math.max(insets.bottom, 16) + (bottomOffset ?? 0) };
+    paddingStyle = {
+      paddingBottom: androidKbPad > 0 ? androidKbPad + 12 : Math.max(insets.bottom, 16) + (bottomOffset ?? 0),
+    };
+  } else if (androidKbPad > 0) {
+    paddingStyle = { paddingBottom: androidKbPad };
   }
 
   return (

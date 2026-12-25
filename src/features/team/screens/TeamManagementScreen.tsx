@@ -7,6 +7,7 @@ import { toast } from '@/components/primitives/toast';
 import { Button } from '@/components/ui/atoms/Button';
 import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
+import { KeyboardSheet } from '@/components/ui/modals/KeyboardSheet';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
@@ -182,70 +183,68 @@ export const TeamManagementScreen: React.FC = () => {
         </AppContainer>
       </ScrollView>
 
-      {/* Invite Staff Modal */}
-      <Modal
+      {/* Invite Staff Bottom Sheet (keyboard-safe on Android & iOS) */}
+      <KeyboardSheet
         visible={inviteOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setInviteOpen(false)}>
-        <View
-          className="flex-1 items-center justify-center p-5"
-          style={{ backgroundColor: isDark ? 'rgba(0,0,0,0.78)' : 'rgba(0,0,0,0.55)' }}>
-          <View
-            className={cn(
-              'w-full gap-4 rounded-3xl bg-card p-5',
-              isDark && 'border border-border/70'
-            )}>
+        onClose={() => setInviteOpen(false)}
+        header={
+          <View className="mb-4 flex-row items-center justify-between">
             <Text size="s1" className="font-bold text-foreground">
               Add Staff Member
             </Text>
+            <Pressable
+              onPress={() => setInviteOpen(false)}
+              className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-70">
+              <Ionicons name="close" size={20} color={colors.foreground} />
+            </Pressable>
+          </View>
+        }>
+        <View className="gap-4">
+          <Input
+            value={phone}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+            placeholder="10-digit mobile number"
+            leftIcon="call-outline"
+          />
 
-            <Input
-              value={phone}
-              onChangeText={setPhone}
-              keyboardType="phone-pad"
-              placeholder="10-digit mobile number"
-              leftIcon="call-outline"
+          <View className="flex-row flex-wrap gap-2">
+            {STAFF_ROLES.map((r) => {
+              const active = role === r.key;
+              return (
+                <Pressable
+                  key={r.key}
+                  onPress={() => setRole(r.key)}
+                  className={cn(
+                    'rounded-xl border px-3 py-2 active:opacity-70',
+                    active ? 'border-primary bg-emerald-soft' : 'border-border bg-muted'
+                  )}>
+                  <Text
+                    size="c1"
+                    className={cn('font-semibold', active ? 'text-primary' : 'text-foreground')}>
+                    {r.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <View className="flex-row gap-2.5 pt-1">
+            <Button
+              variant="outline"
+              label="Cancel"
+              className="flex-1"
+              onPress={() => setInviteOpen(false)}
             />
-
-            <View className="flex-row flex-wrap gap-2">
-              {STAFF_ROLES.map((r) => {
-                const active = role === r.key;
-                return (
-                  <Pressable
-                    key={r.key}
-                    onPress={() => setRole(r.key)}
-                    className={cn(
-                      'rounded-xl border px-3 py-2 active:opacity-70',
-                      active ? 'border-primary bg-emerald-soft' : 'border-border bg-muted'
-                    )}>
-                    <Text
-                      size="c1"
-                      className={cn('font-semibold', active ? 'text-primary' : 'text-foreground')}>
-                      {r.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            <View className="flex-row gap-2.5 pt-2">
-              <Button
-                variant="outline"
-                label="Cancel"
-                className="flex-1"
-                onPress={() => setInviteOpen(false)}
-              />
-              <Button
-                label="Add"
-                className="flex-1"
-                loading={addMember.isPending}
-                onPress={() => void handleInvite()}
-              />
-            </View>
+            <Button
+              label="Add"
+              className="flex-1"
+              loading={addMember.isPending}
+              onPress={() => void handleInvite()}
+            />
           </View>
         </View>
-      </Modal>
+      </KeyboardSheet>
 
       {/* Edit Staff Permissions Modal */}
       <Modal
