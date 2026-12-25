@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
@@ -14,11 +14,14 @@ import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
+import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
 import { BRAND_CONFIG } from '@/core/config/brand';
 import { useVerticalConfig } from '@/core/config/verticalConfig';
 import { useInvoice, useUpdatePaymentStatus } from '@/features/billing/api/useBillingApi';
+import { SaleInvoiceBahiKhataView } from '@/features/billing/components/SaleInvoiceBahiKhataView';
 import { VehicleDetailsSheet } from '@/features/billing/components/VehicleDetailsSheet';
+import { shareInvoiceAsImageWithText } from '@/features/billing/utils/shareInvoiceImage';
 import type { PaymentMode, VehicleInfo } from '@/types/pos';
 import { cn } from '@/utils/cn';
 
@@ -45,8 +48,10 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
   onDoneNewBill,
 }) => {
   const { colors } = useTheme();
+  const activeShop = useShopStore((s) => s.activeShop);
   const vertical = useVerticalConfig();
   const { normalScrollStyle } = useSafeAreaPadding();
+  const captureRef = useRef<View | null>(null);
   const [qrTab, setQrTab] = useState<QrTab>('upi');
   const [selectedMode, setSelectedMode] = useState<PaymentMode>('upi');
   const [checkoutStatus, setCheckoutStatus] = useState<'paid' | 'partial' | 'pending'>('paid');
@@ -75,7 +80,20 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
 
   const requiresCustomer = selectedMode === 'udhar' || checkoutStatus !== 'paid';
 
-  const handleMarkPaidAndNewBill = async () => {
+  const buildLiveInvoice = (override?: Partial<typeof invoice>) =>
+    invoice
+      ? {
+          ...invoice,
+          ...(override ?? {}),
+          payment_status: selectedMode === 'udhar' ? 'pending' : checkoutStatus,
+          payment_mode: selectedMode,
+          customer_name: customerName.trim() || invoice.customer_name,
+          customer_phone: customerPhone.replace(/\D/g, '') || invoice.customer_phone,
+          vehicle_info: vehicleInfo ?? invoice.vehicle_info,
+        }
+      : null;
+
+  const handleMarkPaidAndNewBill = async (shareAfterSave = false) => {
     if (!invoice) {
       onDoneNewBill();
       return;
@@ -99,7 +117,7 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
     setCustomerError(null);
 
     try {
-      await updateStatus.mutateAsync({
+      const updated = await updateStatus.mutateAsync({
         invoiceId: invoice.id,
         payment_status: targetStatus,
         payment_mode: selectedMode,
@@ -107,6 +125,15 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
         customer_phone: cleanPhone || null,
         vehicle_info: vehicleInfo ?? undefined,
       });
+      const liveInvoice = buildLiveInvoice(updated);
+      if (shareAfterSave && liveInvoice) {
+        await shareInvoiceAsImageWithText({
+          viewRef: captureRef,
+          invoice: liveInvoice,
+          shop: activeShop,
+          fallbackPdfShare: async () => onShareWhatsApp(invoice.id),
+        });
+      }
       onDoneNewBill();
     } catch {
       // Error toast already shown; keep user on screen if validation failed
@@ -160,14 +187,6 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
     </ScreenContainer>
     );
   }
-
-  const ctaLabel = updateStatus.isPending
-    ? 'Saving...'
-    : selectedMode === 'udhar' || checkoutStatus === 'pending'
-      ? 'Save Udhar Bill'
-      : checkoutStatus === 'partial'
-        ? 'Save Partial Bill'
-        : 'Mark Paid & New Bill';
 
   return (
     <ScreenContainer>
@@ -412,21 +431,51 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
 
           {/* Uniform Share / Print / PDF Row */}
           <InvoiceActionButtons
-            onShareWhatsApp={() => onShareWhatsApp(invoice.id)}
+            shareLabel="Send Image"
+            onShareWhatsApp={() => {
+              const live = buildLiveInvoice();
+              if (!live) return;
+              void shareInvoiceAsImageWithText({
+                viewRef: captureRef,
+                invoice: live,
+                shop: activeShop,
+                fallbackPdfShare: async () => onShareWhatsApp(invoice.id),
+              });
+            }}
             onPrint={() => onPrintThermal(invoice.id)}
             onDownloadPdf={() => onDownloadReceipt(invoice.id)}
           />
         </AppContainer>
       </ScrollView>
 
+      {/* Offscreen crisp white paper clone for GPay-style PNG capture */}
+      <View
+        pointerEvents="none"
+        style={{ position: 'absolute', left: -2000, top: 0, width: 390, backgroundColor: '#FFFFFF', padding: 14 }}
+        ref={captureRef}
+        collapsable={false}>
+        <SaleInvoiceBahiKhataView invoice={buildLiveInvoice() ?? invoice} shop={activeShop} forceLightPaper />
+      </View>
+
       <ScreenFooter variant="card">
-        <Button
-          variant="highlight"
-          label={ctaLabel}
-          loading={updateStatus.isPending}
-          disabled={updateStatus.isPending}
-          onPress={() => void handleMarkPaidAndNewBill()}
-        />
+        <View className="flex-row gap-2.5">
+          <Button
+            variant="secondary"
+            label="Save & Send"
+            disabled={updateStatus.isPending}
+            leftIcon={<Ionicons name="logo-whatsapp" size={16} color={colors.highlight} />}
+            className="flex-1 px-3"
+            onPress={() => void handleMarkPaidAndNewBill(true)}
+          />
+          <Button
+            variant="highlight"
+            label={selectedMode === 'udhar' || checkoutStatus === 'pending' ? 'Save Udhar' : checkoutStatus === 'partial' ? 'Save Partial' : 'Mark Paid'}
+            loading={updateStatus.isPending}
+            disabled={updateStatus.isPending}
+            className="flex-1 px-3"
+            onPress={() => void handleMarkPaidAndNewBill(false)}
+          />
+        </View>
       </ScreenFooter>
       <VehicleDetailsSheet
         visible={vehicleSheetOpen}

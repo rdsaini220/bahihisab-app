@@ -9,6 +9,7 @@ interface InvoiceActionButtonsProps {
   onShareWhatsApp: () => void;
   onPrint: () => void;
   onDownloadPdf: () => void;
+  shareLabel?: string;
   className?: string;
 }
 
@@ -16,6 +17,7 @@ export const InvoiceActionButtons: React.FC<InvoiceActionButtonsProps> = ({
   onShareWhatsApp,
   onPrint,
   onDownloadPdf,
+  shareLabel = 'WhatsApp',
   className,
 }) => {
   const { colors } = useTheme();
@@ -29,7 +31,7 @@ export const InvoiceActionButtons: React.FC<InvoiceActionButtonsProps> = ({
   }> = [
     {
       key: 'whatsapp',
-      label: 'WhatsApp',
+      label: shareLabel,
       icon: 'logo-whatsapp',
       iconColor: colors.primary,
       onPress: onShareWhatsApp,

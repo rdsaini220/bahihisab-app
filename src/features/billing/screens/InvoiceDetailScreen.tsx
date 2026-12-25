@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { InvoiceActionButtons } from '@/components/pos/InvoiceActionButtons';
@@ -16,6 +16,7 @@ import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useInvoice } from '../api/useBillingApi';
 import { SaleInvoiceBahiKhataView } from '../components/SaleInvoiceBahiKhataView';
+import { shareInvoiceAsImageWithText } from '../utils/shareInvoiceImage';
 import { cn } from '@/utils/cn';
 
 interface InvoiceDetailScreenProps {
@@ -42,6 +43,7 @@ export const InvoiceDetailScreen: React.FC<InvoiceDetailScreenProps> = ({
   const activeShop = useShopStore((s) => s.activeShop);
   const query = useInvoice(invoiceId);
   const invoice = query.data;
+  const captureRef = useRef<View | null>(null);
 
   if (query.isLoading) {
     return (
@@ -177,14 +179,31 @@ export const InvoiceDetailScreen: React.FC<InvoiceDetailScreenProps> = ({
             </Pressable>
           ) : null}
 
-          {/* Uniform Share / Print / PDF Buttons */}
+          {/* Uniform Share / Print / PDF Buttons (GPay-style PNG + Text on WhatsApp!) */}
           <InvoiceActionButtons
-            onShareWhatsApp={() => onShareWhatsApp(invoice.id)}
+            shareLabel="Send Image"
+            onShareWhatsApp={() => {
+              void shareInvoiceAsImageWithText({
+                viewRef: captureRef,
+                invoice,
+                shop: activeShop,
+                fallbackPdfShare: async () => onShareWhatsApp(invoice.id),
+              });
+            }}
             onPrint={() => onPrint(invoice.id)}
             onDownloadPdf={() => onDownloadPdf(invoice.id)}
           />
         </AppContainer>
       </ScrollView>
+
+      {/* Offscreen crisp white paper clone for GPay-style PNG capture (works in Dark Mode too!) */}
+      <View
+        pointerEvents="none"
+        style={{ position: 'absolute', left: -2000, top: 0, width: 390, backgroundColor: '#FFFFFF', padding: 14 }}
+        ref={captureRef}
+        collapsable={false}>
+        <SaleInvoiceBahiKhataView invoice={invoice} shop={activeShop} forceLightPaper />
+      </View>
 
       <ScreenFooter variant="card">
         {!isPaid && !isVoid ? (

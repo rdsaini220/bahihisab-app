@@ -11,6 +11,8 @@ import type { Invoice, Shop } from '@/types/pos';
 interface SaleInvoiceBahiKhataViewProps {
   invoice: Invoice;
   shop?: Shop | null;
+  /** Forces crisp white paper surface for GPay-style PNG image capture even in Dark Mode. */
+  forceLightPaper?: boolean;
 }
 
 function fmtMoney(val?: string | number | null): string {
@@ -22,9 +24,19 @@ function fmtMoney(val?: string | number | null): string {
   })}`;
 }
 
+function isVeryDarkHex(hex: string): boolean {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 < 95;
+}
+
 export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> = ({
   invoice,
   shop,
+  forceLightPaper = false,
 }) => {
   const { colors, isDark } = useTheme();
   const [logoError, setLogoError] = useState(false);
@@ -33,20 +45,35 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
     setLogoError(false);
   }, [shop?.logo_url]);
 
-  const cfg = shop?.invoice_config_json;
-  const accentColor = cfg?.accent_color || colors.primary;
-  const isKhata = (cfg?.template ?? 'bahikhata') === 'bahikhata';
-  const showLogo = cfg?.show_logo !== false;
-  const showGstin = cfg?.show_gstin !== false && Boolean(shop?.gstin);
-  const showSmartQr = cfg?.show_smart_qr !== false;
-  const showUpiQr = cfg?.show_upi_qr !== false && Boolean(invoice.upi_uri || shop?.upi_id);
+  const useDarkPaper = isDark && !forceLightPaper;
+  const cfg = shop?.invoice_config_json ?? {};
+  const template = cfg.template ?? 'bahikhata';
+  const isKhata = template === 'bahikhata';
+  const isMinimal = template === 'minimal';
+  const isThermal = template === '58mm' || template === '80mm';
+
+  // Honor saved invoice_config_json accent_color faithfully, keeping dark mode legible.
+  const rawAccent = cfg.accent_color || (isKhata ? '#111827' : colors.primary);
+  const accentColor =
+    useDarkPaper && isVeryDarkHex(rawAccent) ? '#F9FAFB' : rawAccent;
+
+  // Exact same defaults as InvoiceDesignerScreen & backend receipt_renderer.py
+  const showAuspicious = isKhata && (cfg.show_auspicious_header ?? true);
+  const auspiciousText = cfg.auspicious_text?.trim() || '॥ श्री गणेशाय नमः ॥';
+  const showLogo = cfg.show_logo ?? true;
+  const showGstin = (cfg.show_gstin ?? true) && Boolean(shop?.gstin);
+  const showCustomerPhone = cfg.show_customer_phone ?? true;
+  const showSmartQr = cfg.show_smart_qr ?? true;
+  const showUpiQr = (cfg.show_upi_qr ?? true) && Boolean(invoice.upi_uri || shop?.upi_id);
+  const footerNote =
+    cfg.footer_note || cfg.footer_message || 'Thank you! Visit again.';
   const hasCustomLogo = Boolean(shop?.logo_url) && !logoError;
 
-  const paperBg = isDark ? colors.card : colors.white;
-  const textPrimary = isDark ? colors.foreground : '#111827';
-  const textMuted = colors.mutedForeground;
-  const ruleColor = isDark ? colors.border : '#D1D5DB';
-  const softTint = isDark ? 'rgba(255,255,255,0.04)' : '#F7F8FA';
+  const paperBg = useDarkPaper ? colors.card : '#FFFFFF';
+  const textPrimary = useDarkPaper ? '#F9FAFB' : '#1A1A1A';
+  const textMuted = useDarkPaper ? '#A1A1AA' : '#4B5563';
+  const ruleColor = useDarkPaper ? 'rgba(255,255,255,0.12)' : '#D1D5DB';
+  const softTint = useDarkPaper ? 'rgba(255,255,255,0.04)' : '#F7F8FA';
 
   const billDate = invoice.created_at ? invoice.created_at.slice(0, 10) : '—';
   const discount = Number(invoice.discount_amount ?? 0);
@@ -63,21 +90,27 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
       ? colors.primary
       : invoice.payment_status === 'void'
         ? colors.errorDark
-        : isDark
+        : useDarkPaper
           ? colors.warning
           : colors.warningDark;
   const statusBg =
     invoice.payment_status === 'paid'
-      ? colors.emeraldSoft
+      ? useDarkPaper
+        ? 'rgba(0,175,102,0.18)'
+        : '#E6F7EF'
       : invoice.payment_status === 'void'
-        ? colors.errorSoft
-        : colors.warningSoft;
+        ? useDarkPaper
+          ? 'rgba(247,85,85,0.22)'
+          : '#FEF2F2'
+        : useDarkPaper
+          ? 'rgba(250,204,21,0.2)'
+          : 'rgba(250,204,21,0.16)';
 
   const vehicleText = invoice.vehicle_info?.vehicle_number || invoice.vehicle_number;
 
   return (
-    <View>
-      {/* Top perforated punch edge */}
+    <View style={{ backgroundColor: forceLightPaper ? '#FFFFFF' : 'transparent' }}>
+      {/* Top perforated punch edge for authentic Bahi-Khata Parchi */}
       {isKhata ? (
         <View className="flex-row items-center justify-between px-3 pb-1">
           {Array.from({ length: 14 }).map((_, i) => (
@@ -93,18 +126,19 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
       <View
         style={{
           backgroundColor: paperBg,
-          borderColor: accentColor,
+          borderColor: isKhata ? accentColor : ruleColor,
           borderWidth: 1,
           borderLeftWidth: isKhata ? 5 : 1,
+          borderStyle: isThermal ? 'dashed' : 'solid',
         }}
         className="overflow-hidden rounded-xl p-4">
-        {/* Optional Auspicious Top Invocation */}
-        {isKhata && cfg?.show_auspicious_header ? (
+        {/* Optional Auspicious Top Invocation (driven by Invoice Designer config!) */}
+        {showAuspicious ? (
           <Text
             size="c1"
             className="mb-2 text-center font-bold"
             style={{ color: accentColor, letterSpacing: 0.4 }}>
-            {cfg.auspicious_text || '॥ श्री गणेशाय नमः ॥'}
+            {auspiciousText}
           </Text>
         ) : null}
 
@@ -158,7 +192,7 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
             </View>
 
             <View className="mt-1 gap-0.5">
-              {shop?.phone ? (
+              {!isMinimal && shop?.phone ? (
                 <Text
                   numberOfLines={1}
                   style={{
@@ -170,7 +204,7 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
                   Mob: {shop.phone}
                 </Text>
               ) : null}
-              {shop?.email ? (
+              {!isMinimal && shop?.email ? (
                 <Text numberOfLines={1} style={{ color: textMuted, fontSize: 10, lineHeight: 13 }}>
                   Email: {shop.email}
                 </Text>
@@ -211,7 +245,7 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
                 />
                 <Text
                   className="mt-0.5 text-center font-bold"
-                  style={{ color: colors.mutedForeground, fontSize: 7, lineHeight: 9 }}>
+                  style={{ color: '#4B5563', fontSize: 7, lineHeight: 9 }}>
                   Bill QR
                 </Text>
               </View>
@@ -232,7 +266,7 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
               {isKhata ? 'ग्राहक: ' : 'Customer: '}
             </Text>
             {invoice.customer_name || 'Walk-in'}
-            {invoice.customer_phone ? ` • ${invoice.customer_phone}` : ''}
+            {showCustomerPhone && invoice.customer_phone ? ` • ${invoice.customer_phone}` : ''}
           </Text>
           <View
             style={{ backgroundColor: statusBg, borderColor: statusColor }}
@@ -261,24 +295,9 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
           <Text size="c1" className="flex-1 font-bold uppercase" style={{ color: accentColor }}>
             {isKhata ? 'विवरण / Item' : 'Item'}
           </Text>
-          <Text
-            size="c1"
-            className="w-10 text-right font-bold uppercase"
-            style={{ color: accentColor }}>
-            Qty
-          </Text>
-          <Text
-            size="c1"
-            className="w-14 text-right font-bold uppercase"
-            style={{ color: accentColor }}>
-            Rate
-          </Text>
-          <Text
-            size="c1"
-            className="w-20 text-right font-bold uppercase"
-            style={{ color: accentColor }}>
-            Amt
-          </Text>
+          <Text size="c1" className="w-10 text-right font-bold uppercase" style={{ color: accentColor }}>Qty</Text>
+          <Text size="c1" className="w-14 text-right font-bold uppercase" style={{ color: accentColor }}>Rate</Text>
+          <Text size="c1" className="w-20 text-right font-bold uppercase" style={{ color: accentColor }}>Amt</Text>
         </View>
 
         {invoice.items.length === 0 ? (
@@ -289,36 +308,18 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
           invoice.items.map((row, idx) => (
             <View
               key={row.id || `${idx}`}
-              style={{
-                borderBottomColor: ruleColor,
-                borderBottomWidth: idx < invoice.items.length - 1 ? 1 : 0,
-                borderStyle: 'dashed',
-              }}
+              style={{ borderBottomColor: ruleColor, borderBottomWidth: idx < invoice.items.length - 1 ? 1 : 0, borderStyle: 'dashed' }}
               className="flex-row items-center py-1.5">
-              <Text
-                size="c1"
-                numberOfLines={2}
-                className="flex-1 pr-1"
-                style={{ color: textPrimary }}>
-                {isKhata ? `${idx + 1}. ` : ''}
-                {row.name_snapshot}
+              <Text size="c1" numberOfLines={2} className="flex-1 pr-1" style={{ color: textPrimary }}>
+                {isKhata ? `${idx + 1}. ` : ''}{row.name_snapshot}
               </Text>
-              <Text
-                size="c1"
-                className="w-10 text-right"
-                style={{ color: textMuted, fontVariant: ['tabular-nums'] }}>
+              <Text size="c1" className="w-10 text-right" style={{ color: textMuted, fontVariant: ['tabular-nums'] }}>
                 {Number(row.qty)}
               </Text>
-              <Text
-                size="c1"
-                className="w-14 text-right"
-                style={{ color: textMuted, fontVariant: ['tabular-nums'] }}>
+              <Text size="c1" className="w-14 text-right" style={{ color: textMuted, fontVariant: ['tabular-nums'] }}>
                 {Number(row.unit_price).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
               </Text>
-              <Text
-                size="c1"
-                className="w-20 text-right font-bold"
-                style={{ color: textPrimary, fontVariant: ['tabular-nums'] }}>
+              <Text size="c1" className="w-20 text-right font-bold" style={{ color: textPrimary, fontVariant: ['tabular-nums'] }}>
                 {fmtMoney(row.line_total)}
               </Text>
             </View>
@@ -330,14 +331,14 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
           style={{ borderTopColor: accentColor, borderBottomColor: accentColor }}
           className="mt-2 border-y py-2">
           {(discount > 0 || tax > 0) ? (
-            <View className="mb-1.5 gap-0.5 border-b border-dashed border-border/70 pb-1.5">
+            <View
+              style={{ borderBottomColor: ruleColor, borderStyle: 'dashed' }}
+              className="mb-1.5 gap-0.5 border-b pb-1.5">
               <View className="flex-row justify-between">
                 <Text size="c1" style={{ color: textMuted }}>
                   Subtotal
                 </Text>
-                <Text
-                  size="c1"
-                  style={{ color: textPrimary, fontVariant: ['tabular-nums'] }}>
+                <Text size="c1" style={{ color: textPrimary, fontVariant: ['tabular-nums'] }}>
                   {fmtMoney(invoice.subtotal)}
                 </Text>
               </View>
@@ -346,9 +347,7 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
                   <Text size="c1" style={{ color: textMuted }}>
                     Discount
                   </Text>
-                  <Text
-                    size="c1"
-                    style={{ color: colors.primary, fontVariant: ['tabular-nums'] }}>
+                  <Text size="c1" style={{ color: colors.primary, fontVariant: ['tabular-nums'] }}>
                     - {fmtMoney(discount)}
                   </Text>
                 </View>
@@ -358,9 +357,7 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
                   <Text size="c1" style={{ color: textMuted }}>
                     GST / Tax
                   </Text>
-                  <Text
-                    size="c1"
-                    style={{ color: textPrimary, fontVariant: ['tabular-nums'] }}>
+                  <Text size="c1" style={{ color: textPrimary, fontVariant: ['tabular-nums'] }}>
                     {fmtMoney(tax)}
                   </Text>
                 </View>
@@ -369,25 +366,18 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
           ) : null}
 
           <View className="flex-row items-center justify-between">
-            <Text
-              size="p2"
-              className="font-bold"
-              style={{ color: isKhata ? accentColor : textPrimary }}>
+            <Text size="p2" className="font-bold" style={{ color: isKhata ? accentColor : textPrimary }}>
               {isKhata ? 'कुल योग / Total' : 'Total'}
             </Text>
-            <Text
-              size="s1"
-              className="font-bold"
-              style={{
-                color: isKhata ? accentColor : textPrimary,
-                fontVariant: ['tabular-nums'],
-              }}>
+            <Text size="s1" className="font-bold" style={{ color: isKhata ? accentColor : textPrimary, fontVariant: ['tabular-nums'] }}>
               {fmtMoney(invoice.total_amount)}
             </Text>
           </View>
 
           {due > 0 ? (
-            <View className="mt-1.5 gap-0.5 border-t border-dashed border-border/70 pt-1.5">
+            <View
+              style={{ borderTopColor: ruleColor, borderStyle: 'dashed' }}
+              className="mt-1.5 gap-0.5 border-t pt-1.5">
               <View className="flex-row justify-between">
                 <Text size="c1" style={{ color: textMuted }}>
                   Paid ({invoice.payment_mode.toUpperCase()})
@@ -425,7 +415,7 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
               <QRCode
                 value={invoice.upi_uri || `upi://pay?pa=${shop?.upi_id}&am=${invoice.total_amount}`}
                 size={52}
-                color={colors.secondary}
+                color={forceLightPaper ? rawAccent : colors.secondary}
                 backgroundColor="#FFFFFF"
               />
             </View>
@@ -438,13 +428,7 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
               {shop?.upi_id ? (
                 <Text
                   numberOfLines={1}
-                  style={{
-                    color: textMuted,
-                    fontSize: 10,
-                    fontWeight: '600',
-                    lineHeight: 14,
-                    marginTop: 1,
-                  }}>
+                  style={{ color: textMuted, fontSize: 10, fontWeight: '600', lineHeight: 14, marginTop: 1 }}>
                   UPI ID: {shop.upi_id}
                 </Text>
               ) : null}
@@ -456,9 +440,9 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
         ) : null}
 
         <Text size="c1" className="mt-3 text-center font-semibold" style={{ color: textMuted }}>
-          {cfg?.footer_note || 'Thank you! Visit again.'}
+          {footerNote}
         </Text>
-        {shop?.address ? (
+        {!isMinimal && shop?.address ? (
           <Text size="c1" className="mt-0.5 text-center" style={{ color: textMuted }}>
             {shop.address}
           </Text>
@@ -487,7 +471,7 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
           </Text>
           <LogoSVG width={15} height={15} />
           <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: -0.2 }}>
-            <Text style={{ color: isDark ? '#FFFFFF' : '#07382D', fontSize: 12, fontWeight: '800' }}>
+            <Text style={{ color: useDarkPaper ? '#FFFFFF' : '#07382D', fontSize: 12, fontWeight: '800' }}>
               Bahi
             </Text>
             <Text style={{ color: '#00AF66', fontSize: 12, fontWeight: '800' }}>Hisab</Text>
