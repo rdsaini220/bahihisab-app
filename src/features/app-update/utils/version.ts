@@ -111,7 +111,7 @@ export function resolveStoreUrl(
   }
 
   if (platform === 'android') {
-    return `https://play.google.com/store/apps/details?id=${Application.applicationId || 'com.bahihisab.app'}`;
+    return `https://play.google.com/store/apps/details?id=${Application.applicationId || 'com.bahihisab'}`;
   }
 
   return null;

@@ -235,7 +235,7 @@ function withDownloadsKotlinFiles(config) {
       const packageDir = path.dirname(mainActivityPath);
       const mainContent = fs.readFileSync(mainActivityPath, 'utf8');
       const match = mainContent.match(/package\s+([^\s;]+)/);
-      const packageName = match ? match[1] : 'com.bahihisab.app';
+      const packageName = match ? match[1] : 'com.bahihisab';
 
       fs.writeFileSync(
         path.join(packageDir, 'BahiHisabDownloadsModule.kt'),

@@ -177,7 +177,7 @@ function withShareReceiverSourceFile(config) {
         const mainActivityDir = path.dirname(mainActivityPath);
         const mainContent = fs.readFileSync(mainActivityPath, 'utf8');
         const match = mainContent.match(/package\s+([^\s;]+)/);
-        const packageName = match ? match[1] : 'com.bahihisab.app';
+        const packageName = match ? match[1] : 'com.bahihisab';
 
         const shareReceiverPath = path.join(mainActivityDir, 'ShareReceiverActivity.kt');
         const shareReceiverSource = getShareReceiverActivitySource(packageName);

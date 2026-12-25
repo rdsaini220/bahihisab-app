@@ -12,7 +12,7 @@ export const BRAND_CONFIG = {
   shortDescription: 'Simple Scan & Bill POS, Inventory & Smart Invoice QR for Indian SMBs',
   slug: 'bahihisab',
   scheme: 'bahihisab',
-  baseBundleId: 'com.bahihisab.app',
+  baseBundleId: 'com.bahihisab',
   version: '1.0.0',
   domain: 'bahihisab.com',
   websiteUrl: 'https://bahihisab.com',

@@ -90,7 +90,7 @@ test('BRAND_CONFIG is locked to BahiHisab v1.0.0', () => {
   assert.equal(BRAND_CONFIG.name, 'BahiHisab');
   assert.equal(BRAND_CONFIG.slug, 'bahihisab');
   assert.equal(BRAND_CONFIG.scheme, 'bahihisab');
-  assert.equal(BRAND_CONFIG.baseBundleId, 'com.bahihisab.app');
+  assert.equal(BRAND_CONFIG.baseBundleId, 'com.bahihisab');
   assert.equal(BRAND_CONFIG.version, '1.0.0');
   assert.equal(BRAND_CONFIG.domain, 'bahihisab.com');
 });

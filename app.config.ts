@@ -208,7 +208,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           -keep class com.reactnativekeyboardcontroller.** { *; }
 
           # Local Native Modules (BahiHisabDownloads)
-          -keep class com.bahihisab.app.**.BahiHisabDownloads* { *; }
+          -keep class com.bahihisab.**.BahiHisabDownloads* { *; }
           -keepclassmembers class * extends com.facebook.react.bridge.ReactContextBaseJavaModule {
               @com.facebook.react.bridge.ReactMethod <methods>;
           }

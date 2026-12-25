@@ -208,7 +208,7 @@ function writeShortcutReceiverActivity(projectRoot, scheme, androidPackage) {
 
   const mainActivityPath = findMainActivityFile(mainJavaDir);
   let targetDir = null;
-  let resolvedPackage = androidPackage || 'com.bahihisab.app';
+  let resolvedPackage = androidPackage || 'com.bahihisab';
 
   if (mainActivityPath) {
     targetDir = path.dirname(mainActivityPath);

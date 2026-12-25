@@ -15,13 +15,13 @@ export interface AppFlavorConfig {
   enableCrashlytics: boolean;
 }
 
-const BASE_BUNDLE_ID = 'com.bahihisab.app';
+const BASE_BUNDLE_ID = 'com.bahihisab';
 const SCHEME_NAME = 'bahihisab';
 
 export const APP_FLAVORS: Record<AppVariant, AppFlavorConfig> = {
   development: {
     name: 'BahiHisab Dev',
-    bundleIdentifier: `${BASE_BUNDLE_ID}.dev`, // com.bahihisab.app.dev
+    bundleIdentifier: `${BASE_BUNDLE_ID}.dev`, // com.bahihisab.dev
     defaultApiUrl: 'http://localhost:8000/api/v1',
     channel: 'development',
     sentryEnv: 'development',
@@ -33,7 +33,7 @@ export const APP_FLAVORS: Record<AppVariant, AppFlavorConfig> = {
   },
   staging: {
     name: 'BahiHisab Stg',
-    bundleIdentifier: `${BASE_BUNDLE_ID}.staging`, // com.bahihisab.app.staging
+    bundleIdentifier: `${BASE_BUNDLE_ID}.staging`, // com.bahihisab.staging
     defaultApiUrl: 'https://api-staging.bahihisab.com/api/v1',
     channel: 'staging',
     sentryEnv: 'staging',
@@ -45,7 +45,7 @@ export const APP_FLAVORS: Record<AppVariant, AppFlavorConfig> = {
   },
   production: {
     name: 'BahiHisab',
-    bundleIdentifier: BASE_BUNDLE_ID, // com.bahihisab.app
+    bundleIdentifier: BASE_BUNDLE_ID, // com.bahihisab
     defaultApiUrl: 'https://api.bahihisab.com/api/v1',
     channel: 'production',
     sentryEnv: 'production',
