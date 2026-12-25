@@ -53,7 +53,9 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
   const [barcode, setBarcode] = useState(initialBarcode);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [lookupTrigger, setLookupTrigger] = useState(normalizeBarcode(initialBarcode) ?? '');
-  const [unit, setUnit] = useState<string>(vertical.defaultUnits[0] ?? 'pcs');
+  const [unit, setUnit] = useState<string>(
+    vertical.key === 'mechanic' ? 'pcs' : vertical.defaultUnits[0] ?? 'pcs'
+  );
   const [isLoose, setIsLoose] = useState(false);
   const [purchasePrice, setPurchasePrice] = useState('');
   const [sellingPrice, setSellingPrice] = useState('');
@@ -272,11 +274,13 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
               placeholder={
                 isService
                   ? 'e.g. Engine Oil Change / Full Service'
-                  : vertical.key === 'autoparts'
-                    ? 'e.g. Brake Shoe Set (Hero)'
-                    : vertical.key === 'garments'
-                      ? 'e.g. Cotton Slim Shirt'
-                      : 'e.g. Aashirvaad Atta 5kg'
+                  : vertical.key === 'mechanic'
+                    ? 'e.g. Castrol Engine Oil 1L'
+                    : vertical.key === 'autoparts'
+                      ? 'e.g. Brake Shoe Set (Hero)'
+                      : vertical.key === 'garments'
+                        ? 'e.g. Cotton Slim Shirt'
+                        : 'e.g. Aashirvaad Atta 5kg'
               }
             />
           </View>

@@ -60,7 +60,7 @@ export const ExportDataScreen: React.FC = () => {
           <Text size="s2" className="text-foreground mb-1 text-center font-bold">
             Data Portability Archive
           </Text>
-          <Text size="p2" variant="muted" className="max-w-[300px] text-center leading-relaxed">
+          <Text size="p2" variant="muted" className="max-w-xs text-center leading-relaxed">
             Download a portable, machine-readable JSON copy of your personal data processed under
             the DPDP Act 2023.
           </Text>

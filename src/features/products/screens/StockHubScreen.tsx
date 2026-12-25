@@ -218,9 +218,19 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
         <AppContainer className="pt-2">
           <EmptyState
             icon="cube-outline"
-            title="No products found"
-            description="Add your first product manually or scan a barcode."
-            actionLabel="+ Add Product"
+            title={
+              vertical.key === 'mechanic'
+                ? 'No parts or services yet'
+                : vertical.key === 'autoparts'
+                  ? 'No spare parts yet'
+                  : 'No products found'
+            }
+            description={
+              vertical.supportsServices
+                ? 'Add your first spare part or labor service to start billing.'
+                : 'Add your first product manually or scan a barcode.'
+            }
+            actionLabel={vertical.key === 'mechanic' ? '+ Add Part / Service' : '+ Add Product'}
             onAction={onAddProduct}
           />
         </AppContainer>

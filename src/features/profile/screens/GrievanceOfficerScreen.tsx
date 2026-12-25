@@ -72,7 +72,7 @@ export const GrievanceOfficerScreen: React.FC = () => {
               <Text size="s2" className="text-foreground mb-1 text-center font-bold">
                 Data Protection & Redressal
               </Text>
-              <Text size="p2" variant="muted" className="max-w-[320px] text-center leading-relaxed">
+              <Text size="p2" variant="muted" className="max-w-xs text-center leading-relaxed">
                 Appointed pursuant to Section 13 of the Digital Personal Data Protection (DPDP) Act,
                 2023 and DPDP Rules, 2025.
               </Text>

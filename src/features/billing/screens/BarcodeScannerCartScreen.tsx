@@ -235,7 +235,14 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
       } else {
         onCheckoutCreated(inv.id);
       }
-    } catch {
+    } catch (err) {
+      const httpStatus = (err as { status?: number; response?: { status?: number } })?.status
+        ?? (err as { response?: { status?: number } })?.response?.status;
+      const isClientError = typeof httpStatus === 'number' && httpStatus >= 400 && httpStatus < 500;
+      if (isClientError) {
+        // Real validation / permission error — keep cart intact and never enqueue offline
+        return;
+      }
       if (activeShop?.id && docType === 'bill') {
         enqueueInvoice(activeShop.id, syncId, payload);
         clearCart();
