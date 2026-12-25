@@ -98,37 +98,37 @@ export const colors = {
   // Light Theme Semantic Tokens (Exact 1:1 match with global.css :root)
   background: '#FFFFFF',
   foreground: '#09090B',
-  card: '#FFFFFF',
+  card: '#F7F8FA',
   cardForeground: '#09090B',
   popover: '#FFFFFF',
   popoverForeground: '#09090B',
-  muted: '#F4F4F5',
-  mutedForeground: '#71717A',
-  mutedForegroundSoft: 'rgba(113, 113, 122, 0.12)',
-  border: '#E4E4E7',
-  input: '#E4E4E7',
+  muted: '#F1F3F5',
+  mutedForeground: '#667085',
+  mutedForegroundSoft: 'rgba(102, 112, 133, 0.12)',
+  border: '#E6E8EC',
+  input: '#FFFFFF',
   ring: '#00AF66',
   tabActiveBg: 'rgba(0, 175, 102, 0.14)',
-  topBorder: 'rgba(0, 0, 0, 0.06)',
+  topBorder: 'rgba(15, 23, 42, 0.08)',
   scrim: 'rgba(0, 0, 0, 0.4)',
 
   dark: {
-    1: '#121214', // Background
-    2: '#1C1C1E', // Card / Popover / Secondary
-    3: '#1C1C1E', // Popover
-    4: '#27272A', // Muted / Input
-    5: '#3A3A3F', // Border
+    1: '#111315', // Background
+    2: '#1A1D21', // Card
+    3: '#1E2227', // Popover
+    4: '#24282E', // Muted
+    5: '#2C3138', // Border
     // Dark Theme Semantic Tokens (Exact 1:1 match with global.css .dark)
-    background: '#121214',
+    background: '#111315',
     foreground: '#FFFFFF',
-    card: '#1C1C1E',
+    card: '#1A1D21',
     cardForeground: '#FFFFFF',
-    popover: '#1C1C1E',
+    popover: '#1E2227',
     popoverForeground: '#FFFFFF',
     primaryForeground: '#FFFFFF',
     secondary: '#07382d',
     secondaryForeground: '#FFFFFF',
-    muted: '#27272A',
+    muted: '#24282E',
     mutedForeground: '#9CA3AF',
     mutedForegroundSoft: 'rgba(156, 163, 175, 0.2)',
     accent: '#00AF66',
@@ -136,8 +136,8 @@ export const colors = {
     emeraldSoft: 'rgba(0, 175, 102, 0.18)',
     highlight: '#A3E635',
     highlightForeground: '#07382D',
-    border: '#3A3A3F',
-    input: '#27272A',
+    border: '#2C3138',
+    input: '#111315',
     ring: '#00AF66',
     shadow: '#000000',
     successSoft: 'rgba(18, 209, 142, 0.22)',

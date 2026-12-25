@@ -25,7 +25,7 @@ export interface ScreenFooterProps extends ViewProps {
 export const ScreenFooter: React.FC<ScreenFooterProps> = ({
   children,
   withBorder = true,
-  variant = 'background',
+  variant = 'card',
   className,
   horizontalPadding = SAFE_AREA_CONFIG.SCREEN_PADDING_HORIZONTAL,
   paddingBottomExtra = 0,
@@ -45,7 +45,7 @@ export const ScreenFooter: React.FC<ScreenFooterProps> = ({
       className={cn(
         'w-full pt-3',
         variantClass,
-        withBorder && 'border-border/40 border-t',
+        withBorder && 'border-border border-t',
         className
       )}
       style={[

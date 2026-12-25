@@ -19,8 +19,10 @@ export default function HomeTabRoute() {
           router.push(routes.billing.estimatesReturns);
           break;
         case 'expense':
+          router.push(routes.expenses.open({ tab: 'expenses', addExpense: '1' }));
+          break;
         case 'galla':
-          router.push(routes.expenses.hub);
+          router.push(routes.expenses.open({ tab: 'galla' }));
           break;
         case 'notifications':
           router.push(routes.notifications);

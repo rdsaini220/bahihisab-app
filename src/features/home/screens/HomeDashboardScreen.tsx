@@ -42,7 +42,7 @@ const RecentBillRow = memo<{ invoice: Invoice; onPress: (id: string) => void }>(
   ({ invoice, onPress }) => (
     <Pressable
       onPress={() => onPress(invoice.id)}
-      className="mb-2.5 min-h-14 flex-row items-center justify-between rounded-xl border border-border bg-muted/60 px-3.5 py-3 active:opacity-75">
+      className="mb-2.5 min-h-14 flex-row items-center justify-between rounded-xl border border-border bg-card px-3.5 py-3 active:opacity-75">
       <View className="min-w-0 flex-1 pr-3">
         <Text size="p2" numberOfLines={1} className="font-bold text-foreground">
           {invoice.customer_name || 'Walk-in'} • {invoice.invoice_number}
@@ -291,7 +291,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
                 <Pressable
                   key={item.key}
                   onPress={() => onQuickAction(item.key)}
-                  className="min-h-16 w-[48%] flex-grow flex-row items-center gap-3 rounded-xl border border-border bg-muted/60 px-3 py-3 active:opacity-75">
+                  className="min-h-16 w-[48%] flex-grow flex-row items-center gap-3 rounded-xl border border-border bg-card px-3 py-3 active:opacity-75">
                   <View
                     className={cn(
                       'h-9 w-9 shrink-0 items-center justify-center rounded-lg',

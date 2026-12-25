@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -11,7 +11,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/atoms/Button';
 import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
-import { toast } from '@/components/primitives/toast';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useCreateExpense } from '../api/useExpensesApi';
@@ -46,25 +45,35 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
   const [amount, setAmount] = useState('');
   const [mode, setMode] = useState<ExpensePaymentMode>('cash');
   const [note, setNote] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (visible) {
+      setFormError(null);
+    }
+  }, [visible]);
 
   const handleClose = () => {
     setTitle('');
     setAmount('');
     setNote('');
+    setFormError(null);
     onClose();
   };
 
   const handleSave = async () => {
     const cleanTitle = title.trim();
-    const num = Number(amount.replace(/[^0-9.]/g, ''));
+    const cleanedAmount = amount.replace(/[^0-9.]/g, '');
+    const num = cleanedAmount ? Number(cleanedAmount) : NaN;
     if (!cleanTitle) {
-      toast.error('Please enter expense title.');
+      setFormError('Please enter expense title.');
       return;
     }
     if (!Number.isFinite(num) || num <= 0) {
-      toast.error('Please enter a valid amount.');
+      setFormError('Please enter a valid amount greater than 0.');
       return;
     }
+    setFormError(null);
     try {
       await createExpense.mutateAsync({
         category,
@@ -74,21 +83,30 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
         note: note.trim() || null,
       });
       handleClose();
-    } catch {
-      // handled by mutation toast
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to save expense.';
+      setFormError(msg);
     }
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={handleClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      statusBarTranslucent
+      onRequestClose={handleClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ backgroundColor: isDark ? 'rgba(0,0,0,0.78)' : 'rgba(0,0,0,0.55)' }}
         className="flex-1 justify-end">
         <Pressable className="flex-1" onPress={handleClose} />
         <View
-          style={{ paddingBottom: Math.max(footerBottomPadding, 20) }}
-          className="max-h-[88%] rounded-t-3xl border-t border-border bg-card px-5 pt-4">
+          style={{
+            maxHeight: '88%',
+            paddingBottom: Math.max(footerBottomPadding, 20),
+          }}
+          className="rounded-t-3xl border-t border-border bg-card px-5 pt-4">
           <View className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
           <View className="mb-4 flex-row items-center justify-between">
             <Text size="s2" className="font-bold text-foreground">
@@ -102,6 +120,15 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            {formError ? (
+              <View className="mb-3 flex-row items-center gap-2 rounded-xl border border-error/40 bg-error-soft px-3.5 py-2.5">
+                <Ionicons name="alert-circle-outline" size={18} color={colors.error} />
+                <Text size="c1" className="flex-1 font-semibold text-error-dark dark:text-error">
+                  {formError}
+                </Text>
+              </View>
+            ) : null}
+
             <Text size="c1" variant="muted" className="mb-2 font-semibold">
               Category
             </Text>
@@ -137,7 +164,10 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
                 </Text>
                 <Input
                   value={title}
-                  onChangeText={setTitle}
+                  onChangeText={(txt) => {
+                    setTitle(txt);
+                    if (formError) setFormError(null);
+                  }}
                   placeholder="e.g. Staff Tea, Auto Freight, Electricity"
                   leftIcon="receipt-outline"
                 />
@@ -149,7 +179,10 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
                 </Text>
                 <Input
                   value={amount}
-                  onChangeText={setAmount}
+                  onChangeText={(txt) => {
+                    setAmount(txt);
+                    if (formError) setFormError(null);
+                  }}
                   placeholder="0.00"
                   keyboardType="decimal-pad"
                   leftSlot={
@@ -202,6 +235,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
 
               <Button
                 label={createExpense.isPending ? 'Saving...' : 'Save Expense'}
+                loading={createExpense.isPending}
                 onPress={() => void handleSave()}
                 disabled={createExpense.isPending}
                 className="mt-2"

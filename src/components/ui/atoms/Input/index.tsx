@@ -94,7 +94,7 @@ export const Input: React.FC<InputProps> = ({
         paddingVertical: multiline ? 12 : 0,
       }}
       className={cn(
-        'w-full flex-row items-center gap-2.5 overflow-hidden rounded-2xl border bg-muted',
+        'w-full flex-row items-center gap-2.5 overflow-hidden rounded-xl border bg-background',
         multiline ? 'min-h-24 items-start' : 'min-h-13',
         error ? 'border-error' : isFocused ? 'border-primary' : 'border-border',
         !editable && 'opacity-60',

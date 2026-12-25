@@ -127,12 +127,12 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
                       key={v.key}
                       onPress={() => setBusinessType(v.key)}
                       className={cn(
-                        'min-h-10 items-center justify-center rounded-xl border px-3 active:opacity-75',
-                        active ? 'border-primary bg-emerald-soft' : 'border-border bg-muted'
+                        'min-h-10 items-center justify-center rounded-full border px-3.5 active:opacity-75',
+                        active ? 'border-secondary bg-secondary' : 'border-border bg-background'
                       )}>
                       <Text
                         size="c1"
-                        className={cn('font-bold', active ? 'text-primary' : 'text-foreground')}>
+                        className={cn('font-bold', active ? 'text-white' : 'text-foreground')}>
                         {v.label}
                       </Text>
                     </Pressable>

@@ -38,8 +38,8 @@ const ProductRow = memo<{ product: Product; iconColor: string; onPress: (id: str
     return (
       <Pressable
         onPress={() => onPress(product.id)}
-        className="mx-4 mb-2.5 flex-row items-center gap-3 rounded-xl border border-border bg-muted/60 p-3 active:opacity-75">
-        <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
+        className="mx-4 mb-2.5 flex-row items-center gap-3 rounded-xl border border-border bg-card p-3 active:opacity-75">
+        <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background">
           <Ionicons
             name={product.is_loose_item ? 'scale-outline' : 'cube-outline'}
             size={20}

@@ -1,8 +1,7 @@
 import React from 'react';
-import { View, Image, StyleSheet, useColorScheme } from 'react-native';
+import { View, Image, Pressable, StyleSheet, useColorScheme } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from '@/components/ui/atoms/Text';
-import { Button } from '@/components/ui/atoms/Button';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface GlobalErrorViewProps {
@@ -63,11 +62,15 @@ export const GlobalErrorScreen: React.FC<GlobalErrorViewProps> = ({
         </Text>
 
         <View className="w-full max-w-sm mt-4">
-          <Button
-            label={buttonLabel}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={buttonLabel}
             onPress={onRetry}
-            variant="primary"
-          />
+            className="min-h-13 w-full items-center justify-center rounded-2xl bg-primary px-5 active:opacity-80">
+            <Text size="p1" className="text-center font-bold text-white">
+              {buttonLabel}
+            </Text>
+          </Pressable>
         </View>
       </View>
     </View>

@@ -83,6 +83,10 @@ export const routes = {
 
   expenses: {
     hub: PATHS.EXPENSES,
+    open: (params?: { tab?: 'galla' | 'expenses'; addExpense?: '1' }) => ({
+      pathname: PATHS.EXPENSES,
+      params: params ?? {},
+    }),
   },
 
   reports: {

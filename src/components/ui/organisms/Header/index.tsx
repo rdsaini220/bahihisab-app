@@ -120,7 +120,7 @@ export const Header: React.FC<HeaderProps> = React.memo(
             : undefined,
         ]}
         className={cn(
-          'will-change-variable border-border/40 w-full overflow-hidden border-b',
+          'will-change-variable border-border w-full overflow-hidden border-b',
           !hasCustomBg && !floating && 'bg-card',
           className
         )}>

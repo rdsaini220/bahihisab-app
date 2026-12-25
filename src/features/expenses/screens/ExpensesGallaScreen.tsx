@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Button } from '@/components/ui/atoms/Button';
 import { Text } from '@/components/ui/atoms/Text';
 import { toast } from '@/components/primitives/toast';
 import { Header } from '@/components/ui/organisms/Header';
@@ -21,6 +22,8 @@ import type { ExpenseRange, ShopExpenseItem } from '../types';
 
 interface ExpensesGallaScreenProps {
   onBack: () => void;
+  initialTab?: 'galla' | 'expenses';
+  autoOpenAdd?: boolean;
 }
 
 function fmtMoney(val?: string | number | null): string {
@@ -29,12 +32,23 @@ function fmtMoney(val?: string | number | null): string {
   return `₹${Math.abs(num).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 }
 
-export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack }) => {
+function parseAmount(raw: string): number {
+  const cleaned = raw.replace(/[^0-9.]/g, '');
+  if (!cleaned) return NaN;
+  const num = Number(cleaned);
+  return Number.isFinite(num) ? num : NaN;
+}
+
+export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({
+  onBack,
+  initialTab = 'galla',
+  autoOpenAdd = false,
+}) => {
   const { colors } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
-  const [activeTab, setActiveTab] = useState<'galla' | 'expenses'>('galla');
+  const [activeTab, setActiveTab] = useState<'galla' | 'expenses'>(initialTab);
   const [expRange, setExpRange] = useState<ExpenseRange>('month');
-  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isAddOpen, setIsAddOpen] = useState(autoOpenAdd);
 
   const gallaQuery = useGallaToday();
   const todayExpQuery = useExpenses('today');
@@ -43,46 +57,79 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
   const closeGalla = useCloseGalla();
 
   const [openingInput, setOpeningInput] = useState('');
+  const [openingDirty, setOpeningDirty] = useState(false);
   const [actualInput, setActualInput] = useState('');
+  const [actualDirty, setActualDirty] = useState(false);
 
   const galla = gallaQuery.data;
+
+  // Sync server values into controlled inputs only when user is not actively editing them
+  useEffect(() => {
+    if (!galla || openingDirty) return;
+    const val = Number(galla.opening_cash ?? 0);
+    setOpeningInput(val > 0 ? String(val) : '');
+  }, [galla, openingDirty]);
+
+  useEffect(() => {
+    if (!galla || actualDirty) return;
+    if (galla.actual_cash != null) {
+      const val = Number(galla.actual_cash);
+      setActualInput(Number.isFinite(val) ? String(val) : '');
+    } else {
+      setActualInput('');
+    }
+  }, [galla, actualDirty]);
+
   const expectedVal = Number(galla?.expected_closing_cash ?? 0);
-  const displayedOpening =
-    openingInput !== '' ? openingInput : galla ? String(Number(galla.opening_cash)) : '';
-  const displayedActual =
-    actualInput !== ''
-      ? actualInput
-      : galla?.actual_cash != null
-        ? String(Number(galla.actual_cash))
-        : '';
 
   const liveDiff = useMemo(() => {
-    if (displayedActual === '') return galla?.difference != null ? Number(galla.difference) : null;
-    const n = Number(displayedActual.replace(/[^0-9.]/g, ''));
+    if (actualInput.trim() === '') {
+      return galla?.difference != null ? Number(galla.difference) : null;
+    }
+    const n = parseAmount(actualInput);
     return Number.isFinite(n) ? n - expectedVal : null;
-  }, [displayedActual, expectedVal, galla?.difference]);
+  }, [actualInput, expectedVal, galla?.difference]);
 
   const handleSaveOpening = async () => {
-    const n = Number(displayedOpening.replace(/[^0-9.]/g, ''));
+    const n = openingInput.trim() === '' ? 0 : parseAmount(openingInput);
     if (!Number.isFinite(n) || n < 0) {
       toast.error('Enter valid opening cash.');
       return;
     }
-    await openGalla.mutateAsync({ opening_cash: n.toFixed(2) });
+    try {
+      await openGalla.mutateAsync({ opening_cash: n.toFixed(2) });
+      setOpeningDirty(false);
+    } catch {
+      // handled by mutation error toast
+    }
   };
 
   const handleCloseGalla = async () => {
-    const actual = Number(displayedActual.replace(/[^0-9.]/g, ''));
+    const actual = parseAmount(actualInput);
     if (!Number.isFinite(actual) || actual < 0) {
       toast.error('Enter actual cash counted.');
       return;
     }
     const opening =
-      openingInput !== '' ? Number(openingInput.replace(/[^0-9.]/g, '')) : undefined;
-    await closeGalla.mutateAsync({
-      actual_cash: actual.toFixed(2),
-      opening_cash: opening !== undefined && Number.isFinite(opening) ? opening.toFixed(2) : null,
-    });
+      openingDirty && openingInput.trim() !== ''
+        ? parseAmount(openingInput)
+        : openingDirty
+          ? 0
+          : undefined;
+    if (opening !== undefined && (!Number.isFinite(opening) || opening < 0)) {
+      toast.error('Enter valid opening cash.');
+      return;
+    }
+    try {
+      await closeGalla.mutateAsync({
+        actual_cash: actual.toFixed(2),
+        opening_cash: opening !== undefined ? opening.toFixed(2) : null,
+      });
+      setOpeningDirty(false);
+      setActualDirty(false);
+    } catch {
+      // handled by mutation error toast
+    }
   };
 
   const renderExpenseRow = (item: ShopExpenseItem) => {
@@ -103,7 +150,10 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
             Paid via {item.payment_mode.toUpperCase()} • {item.expense_date}
           </Text>
         </View>
-        <Text size="p2" className="font-bold text-error tabular-nums">
+        <Text
+          size="p2"
+          className="font-bold text-error"
+          style={{ fontVariant: ['tabular-nums'] }}>
           - {fmtMoney(item.amount)}
         </Text>
       </View>
@@ -137,7 +187,6 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
         }
       />
       <AppContainer className="flex-1 pt-3">
-
         {/* Segmented Tabs */}
         <View className="mb-4 flex-row rounded-full border border-border bg-muted p-1">
           {(
@@ -166,6 +215,7 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
 
         <ScrollView
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={normalScrollStyle}
           refreshControl={
             <RefreshControl
@@ -181,11 +231,23 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
           {activeTab === 'galla' ? (
             gallaQuery.isLoading ? (
               <ActivityIndicator className="mt-12" size="large" color={colors.primary} />
+            ) : gallaQuery.isError ? (
+              <View className="items-center gap-3 rounded-2xl border border-error/30 bg-error-soft p-5">
+                <Ionicons name="alert-circle-outline" size={28} color={colors.error} />
+                <Text size="p2" className="text-center font-semibold text-foreground">
+                  {gallaQuery.error?.message || 'Unable to load Galla cash drawer.'}
+                </Text>
+                <Button
+                  label="Retry"
+                  variant="secondary"
+                  onPress={() => void gallaQuery.refetch()}
+                />
+              </View>
             ) : (
               <>
                 {/* Cash Drawer Match Card */}
                 <View className="mb-5 rounded-2xl border border-border bg-card p-4">
-                  <View className="mb-3 flex-row items-center justify-between">
+                  <View className="mb-3 flex-row items-center justify-between gap-2">
                     <Text size="p1" className="font-bold text-foreground">
                       Today&apos;s Cash Drawer
                     </Text>
@@ -217,24 +279,38 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
                   </View>
 
                   <View className="gap-2.5 border-b border-border/60 pb-3">
-                    <View className="flex-row items-center justify-between">
+                    <View className="flex-row items-center justify-between gap-2">
                       <Text size="p2" variant="muted">
                         Opening Cash (Morning)
                       </Text>
                       <View className="flex-row items-center gap-2">
                         <TextInput
-                          value={displayedOpening}
-                          onChangeText={setOpeningInput}
+                          value={openingInput}
+                          onChangeText={(txt) => {
+                            setOpeningDirty(true);
+                            setOpeningInput(txt);
+                          }}
                           keyboardType="decimal-pad"
                           placeholder="0"
                           placeholderTextColor={colors.mutedForeground}
-                          className="min-w-20 rounded-lg border border-border bg-background px-2.5 py-1 text-right text-sm font-bold text-foreground tabular-nums"
+                          className="rounded-lg border border-border bg-background text-sm font-bold text-foreground"
+                          style={{
+                            minWidth: 88,
+                            paddingHorizontal: 10,
+                            paddingVertical: 6,
+                            textAlign: 'right',
+                            fontVariant: ['tabular-nums'],
+                            includeFontPadding: false,
+                          }}
                         />
                         <Pressable
+                          disabled={openGalla.isPending}
                           onPress={() => void handleSaveOpening()}
-                          className="rounded-lg bg-emerald-soft px-2.5 py-1.5">
+                          className={`rounded-lg bg-emerald-soft px-3 py-2 active:opacity-75 ${
+                            openGalla.isPending ? 'opacity-60' : ''
+                          }`}>
                           <Text size="c1" className="font-bold text-primary">
-                            Set
+                            {openGalla.isPending ? '...' : 'Set'}
                           </Text>
                         </Pressable>
                       </View>
@@ -244,7 +320,10 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
                       <Text size="p2" variant="muted">
                         (+) Cash Sales Today
                       </Text>
-                      <Text size="p2" className="font-bold text-primary tabular-nums">
+                      <Text
+                        size="p2"
+                        className="font-bold text-primary"
+                        style={{ fontVariant: ['tabular-nums'] }}>
                         + {fmtMoney(galla?.cash_sales)}
                       </Text>
                     </View>
@@ -253,7 +332,10 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
                       <Text size="p2" variant="muted">
                         (+) Udhar Cash Collected
                       </Text>
-                      <Text size="p2" className="font-bold text-primary tabular-nums">
+                      <Text
+                        size="p2"
+                        className="font-bold text-primary"
+                        style={{ fontVariant: ['tabular-nums'] }}>
                         + {fmtMoney(galla?.udhar_collected_cash)}
                       </Text>
                     </View>
@@ -262,7 +344,10 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
                       <Text size="p2" variant="muted">
                         (-) Cash Expenses
                       </Text>
-                      <Text size="p2" className="font-bold text-error tabular-nums">
+                      <Text
+                        size="p2"
+                        className="font-bold text-error"
+                        style={{ fontVariant: ['tabular-nums'] }}>
                         - {fmtMoney(galla?.cash_expenses)}
                       </Text>
                     </View>
@@ -272,7 +357,10 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
                     <Text size="p1" className="font-bold text-foreground">
                       Expected in Galla
                     </Text>
-                    <Text size="h3" className="font-bold text-secondary dark:text-primary tabular-nums">
+                    <Text
+                      size="h3"
+                      className="font-bold text-secondary dark:text-primary"
+                      style={{ fontVariant: ['tabular-nums'] }}>
                       {fmtMoney(galla?.expected_closing_cash)}
                     </Text>
                   </View>
@@ -287,25 +375,37 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
                         ₹
                       </Text>
                       <TextInput
-                        value={displayedActual}
-                        onChangeText={setActualInput}
+                        value={actualInput}
+                        onChangeText={(txt) => {
+                          setActualDirty(true);
+                          setActualInput(txt);
+                        }}
                         keyboardType="decimal-pad"
                         placeholder="0"
                         placeholderTextColor={colors.mutedForeground}
-                        className="min-w-24 text-right text-xl font-bold text-foreground tabular-nums"
+                        className="text-xl font-bold text-foreground"
+                        style={{
+                          minWidth: 96,
+                          paddingHorizontal: 0,
+                          paddingVertical: 4,
+                          textAlign: 'right',
+                          fontVariant: ['tabular-nums'],
+                          includeFontPadding: false,
+                        }}
                       />
                     </View>
                   </View>
 
-                  <Pressable
+                  <Button
+                    label={closeGalla.isPending ? 'Saving...' : 'Match & Close Galla'}
+                    variant="secondary"
+                    loading={closeGalla.isPending}
+                    leftIcon={
+                      <Ionicons name="checkmark-done-outline" size={18} color={colors.highlight} />
+                    }
                     onPress={() => void handleCloseGalla()}
-                    disabled={closeGalla.isPending}
-                    className="mt-3 min-h-12 flex-row items-center justify-center gap-2 rounded-xl bg-secondary active:opacity-85">
-                    <Ionicons name="checkmark-done-outline" size={18} color={colors.highlight} />
-                    <Text size="p2" className="font-bold text-white">
-                      {closeGalla.isPending ? 'Saving...' : 'Match & Close Galla'}
-                    </Text>
-                  </Pressable>
+                    className="mt-3"
+                  />
                 </View>
 
                 {/* Today's Expenses Preview */}
@@ -313,7 +413,10 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
                   <Text size="p1" className="font-bold text-foreground">
                     Today&apos;s Expenses
                   </Text>
-                  <Text size="c1" className="font-bold text-error tabular-nums">
+                  <Text
+                    size="c1"
+                    className="font-bold text-error"
+                    style={{ fontVariant: ['tabular-nums'] }}>
                     Total: {fmtMoney(todayExpQuery.data?.total_amount)}
                   </Text>
                 </View>
@@ -359,7 +462,10 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
                   <Text size="c1" variant="muted">
                     Total Expenses ({expRange})
                   </Text>
-                  <Text size="h2" className="mt-1 font-bold text-error tabular-nums">
+                  <Text
+                    size="h2"
+                    className="mt-1 font-bold text-error"
+                    style={{ fontVariant: ['tabular-nums'] }}>
                     {fmtMoney(listExpQuery.data?.total_amount)}
                   </Text>
                 </View>
@@ -370,6 +476,18 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
 
               {listExpQuery.isLoading ? (
                 <ActivityIndicator className="mt-8" size="large" color={colors.primary} />
+              ) : listExpQuery.isError ? (
+                <View className="items-center gap-3 rounded-2xl border border-error/30 bg-error-soft p-5">
+                  <Ionicons name="alert-circle-outline" size={26} color={colors.error} />
+                  <Text size="p2" className="text-center font-semibold text-foreground">
+                    {listExpQuery.error?.message || 'Unable to load expenses.'}
+                  </Text>
+                  <Button
+                    label="Retry"
+                    variant="secondary"
+                    onPress={() => void listExpQuery.refetch()}
+                  />
+                </View>
               ) : (listExpQuery.data?.items ?? []).length === 0 ? (
                 <View className="items-center rounded-2xl border border-dashed border-border bg-card p-8">
                   <Text size="p2" variant="muted">
