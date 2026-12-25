@@ -20,12 +20,20 @@ export interface CreatePurchasePayload {
   }>;
 }
 
-export function usePurchases(filters?: { status?: 'all' | 'unpaid' | 'returns'; party_id?: string }) {
+export function usePurchases(filters?: {
+  status?: 'all' | 'unpaid' | 'returns';
+  party_id?: string;
+  search?: string;
+  date_from?: string;
+  date_to?: string;
+  limit?: number;
+}) {
   return useAppQuery<{ items: Purchase[]; total: number }>({
     queryKey: posQueryKeys.purchases.list(filters),
     endpoint: '/purchases',
     apiOptions: { params: filters },
-    policy: 'list',
+    policy: 'realtime',
+    refreshOnFocus: true,
   });
 }
 

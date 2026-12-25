@@ -14,6 +14,7 @@ export default function SettingsTabRoute() {
       | 'reports'
       | 'insights'
       | 'expenses'
+      | 'sales_invoices'
       | 'estimates'
       | 'purchases'
       | 'notifications'
@@ -33,6 +34,9 @@ export default function SettingsTabRoute() {
         break;
       case 'expenses':
         router.push(routes.expenses.hub);
+        break;
+      case 'sales_invoices':
+        router.push(routes.billing.invoices);
         break;
       case 'estimates':
         router.push(routes.billing.estimatesReturns);

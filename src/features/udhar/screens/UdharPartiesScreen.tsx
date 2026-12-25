@@ -217,7 +217,10 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
             <Text size="c1" className="font-semibold text-primary">
               Lena Hai (Customers)
             </Text>
-            <Text size="h3" className="mt-1 font-bold text-foreground tabular-nums">
+            <Text
+              size="s1"
+              numberOfLines={1}
+              className="mt-1 font-bold text-foreground tabular-nums">
               {formatRupee(summary?.total_receivable)}
             </Text>
             <Text size="c1" variant="muted" className="mt-0.5">
@@ -237,7 +240,10 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
               className="font-semibold text-warning-dark dark:text-warning">
               Dena Hai (Suppliers)
             </Text>
-            <Text size="h3" className="mt-1 font-bold text-foreground tabular-nums">
+            <Text
+              size="s1"
+              numberOfLines={1}
+              className="mt-1 font-bold text-foreground tabular-nums">
               {formatRupee(summary?.total_payable)}
             </Text>
             <Text size="c1" variant="muted" className="mt-0.5">
@@ -247,33 +253,34 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
         </View>
 
         {/* Filter Chips */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          className="mb-3 max-h-11"
-          contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
-          {[
-            { key: 'customer' as TabKey, label: 'Customers (Lena)' },
-            { key: 'supplier' as TabKey, label: 'Suppliers (Dena)' },
-            { key: 'due_today' as TabKey, label: `Due Today (${dueCount})` },
-          ].map((tab) => {
-            const active = activeTab === tab.key;
-            return (
-              <Pressable
-                key={tab.key}
-                onPress={() => setActiveTab(tab.key)}
-                className={`min-h-9 items-center justify-center rounded-full border px-4 ${
-                  active ? 'border-secondary bg-secondary' : 'border-border bg-card'
-                }`}>
-                <Text
-                  size="c1"
-                  className={`font-bold ${active ? 'text-white' : 'text-foreground'}`}>
-                  {tab.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+        <View className="mb-3 shrink-0">
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 8, alignItems: 'center', paddingVertical: 2 }}>
+            {[
+              { key: 'customer' as TabKey, label: 'Customers (Lena)' },
+              { key: 'supplier' as TabKey, label: 'Suppliers (Dena)' },
+              { key: 'due_today' as TabKey, label: `Due Today (${dueCount})` },
+            ].map((tab) => {
+              const active = activeTab === tab.key;
+              return (
+                <Pressable
+                  key={tab.key}
+                  onPress={() => setActiveTab(tab.key)}
+                  className={`min-h-10 items-center justify-center rounded-full border px-4 ${
+                    active ? 'border-secondary bg-secondary' : 'border-border bg-card'
+                  }`}>
+                  <Text
+                    size="c1"
+                    className={`font-bold ${active ? 'text-white' : 'text-foreground'}`}>
+                    {tab.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
 
         {/* Search using global <Input /> */}
         <View className="mb-3">

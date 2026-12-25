@@ -41,6 +41,8 @@ export function useInvoices(filters?: {
   search?: string;
   doc_type?: 'bill' | 'estimate' | 'sales_return';
   party_id?: string;
+  date_from?: string;
+  date_to?: string;
   limit?: number;
   offset?: number;
 }) {
@@ -48,7 +50,8 @@ export function useInvoices(filters?: {
     queryKey: posQueryKeys.invoices.list(filters),
     endpoint: '/invoices',
     apiOptions: { params: filters },
-    policy: 'list',
+    policy: 'realtime',
+    refreshOnFocus: true,
   });
 }
 

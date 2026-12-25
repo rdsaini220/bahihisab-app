@@ -9,6 +9,7 @@ export default function PurchasesIndexRoute() {
     <PurchaseHistoryScreen
       onBack={() => router.back()}
       onScanNewPurchase={() => router.push(routes.purchases.ocr())}
+      onSelectPurchase={(purchaseId) => router.push(routes.purchases.detail(purchaseId))}
       onPaySupplier={(purchase) => {
         if (!purchase.party_id) return;
         router.push(

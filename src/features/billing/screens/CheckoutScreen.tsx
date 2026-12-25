@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
+import { InvoiceActionButtons } from '@/components/pos/InvoiceActionButtons';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
@@ -31,10 +32,9 @@ interface CheckoutScreenProps {
   onDoneNewBill: () => void;
 }
 
-const PAYMENT_MODES: Array<{ key: PaymentMode; label: string }> = [
-  { key: 'upi', label: 'UPI' },
-  { key: 'cash', label: 'Cash' },
-  { key: 'udhar', label: 'Udhar' },
+const PAYMENT_MODES: Array<{ key: Exclude<PaymentMode, 'udhar'>; label: string; icon: keyof typeof Ionicons.glyphMap }> = [
+  { key: 'upi', label: 'UPI / Online', icon: 'qr-code-outline' },
+  { key: 'cash', label: 'Cash', icon: 'cash-outline' },
 ];
 
 export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
@@ -195,8 +195,8 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
             <MoneyText amount={invoice.total_amount} size="h4" className="font-bold text-foreground" />
           </View>
 
-          {/* Payment Status Pills (Paid / Partial / Udhar) */}
-          <View className="flex-row gap-2">
+          {/* Single Clean Payment Status Selector (no duplicate Udhar row!) */}
+          <View className="flex-row rounded-full border border-border bg-muted p-1">
             {(
               [
                 { key: 'paid', label: 'Paid' },
@@ -212,15 +212,15 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
                     setCheckoutStatus(s.key);
                     setCustomerError(null);
                     if (s.key === 'pending') setSelectedMode('udhar');
-                    else if (selectedMode === 'udhar') setSelectedMode('cash');
+                    else if (selectedMode === 'udhar') setSelectedMode('upi');
                   }}
                   className={cn(
-                    'min-h-10 flex-1 items-center justify-center rounded-full border active:opacity-80',
-                    active ? 'border-secondary bg-secondary' : 'border-border bg-card'
+                    'min-h-10 flex-1 items-center justify-center rounded-full active:opacity-80',
+                    active ? 'bg-secondary' : 'bg-transparent'
                   )}>
                   <Text
                     size="c1"
-                    className={cn('font-bold', active ? 'text-white' : 'text-foreground')}>
+                    className={cn('font-bold', active ? 'text-white' : 'text-muted-foreground')}>
                     {s.label}
                   </Text>
                 </Pressable>
@@ -228,32 +228,37 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
             })}
           </View>
 
-          {/* Payment Mode Selector */}
-          <View className="flex-row gap-2.5">
-            {PAYMENT_MODES.map((m) => {
-              const active = selectedMode === m.key;
-              return (
-                <Pressable
-                  key={m.key}
-                  onPress={() => {
-                    setSelectedMode(m.key);
-                    setCustomerError(null);
-                    if (m.key === 'udhar') setCheckoutStatus('pending');
-                    else if (checkoutStatus === 'pending') setCheckoutStatus('paid');
-                  }}
-                  className={cn(
-                    'min-h-11 flex-1 items-center justify-center rounded-xl border active:opacity-80',
-                    active ? 'border-primary bg-emerald-soft' : 'border-border bg-card'
-                  )}>
-                  <Text
-                    size="p2"
-                    className={cn('font-bold', active ? 'text-primary' : 'text-foreground')}>
-                    {m.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          {/* Payment Mode Selector (shown only for Paid / Partial) */}
+          {checkoutStatus !== 'pending' ? (
+            <View className="flex-row gap-2.5">
+              {PAYMENT_MODES.map((m) => {
+                const active = selectedMode === m.key;
+                return (
+                  <Pressable
+                    key={m.key}
+                    onPress={() => {
+                      setSelectedMode(m.key);
+                      setCustomerError(null);
+                    }}
+                    className={cn(
+                      'h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border active:opacity-80',
+                      active ? 'border-primary bg-emerald-soft' : 'border-border bg-card'
+                    )}>
+                    <Ionicons
+                      name={m.icon}
+                      size={16}
+                      color={active ? colors.primary : colors.mutedForeground}
+                    />
+                    <Text
+                      size="c1"
+                      className={cn('font-bold', active ? 'text-primary' : 'text-foreground')}>
+                      {m.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
 
           {/* Customer Details (Optional for Cash/UPI, REQUIRED for Udhar/Partial!) */}
           <View
@@ -405,27 +410,12 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
             </Text>
           </View>
 
-          {/* Share / Print / PDF */}
-          <View className="flex-row gap-2.5">
-            <Button
-              variant="outline"
-              label="WhatsApp"
-              className="flex-1 px-3"
-              onPress={() => onShareWhatsApp(invoice.id)}
-            />
-            <Button
-              variant="outline"
-              label="Print"
-              className="flex-1 px-3"
-              onPress={() => onPrintThermal(invoice.id)}
-            />
-            <Button
-              variant="outline"
-              label="PDF"
-              className="flex-1 px-3"
-              onPress={() => onDownloadReceipt(invoice.id)}
-            />
-          </View>
+          {/* Uniform Share / Print / PDF Row */}
+          <InvoiceActionButtons
+            onShareWhatsApp={() => onShareWhatsApp(invoice.id)}
+            onPrint={() => onPrintThermal(invoice.id)}
+            onDownloadPdf={() => onDownloadReceipt(invoice.id)}
+          />
         </AppContainer>
       </ScrollView>
 

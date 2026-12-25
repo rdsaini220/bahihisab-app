@@ -7,7 +7,7 @@ export default function AllInvoicesRoute() {
   const router = useRouter();
   return (
     <AllInvoicesScreen
-      onSelectInvoice={(invoiceId) => router.push(routes.billing.checkout({ invoiceId }))}
+      onSelectInvoice={(invoiceId) => router.push(routes.billing.detail(invoiceId))}
     />
   );
 }

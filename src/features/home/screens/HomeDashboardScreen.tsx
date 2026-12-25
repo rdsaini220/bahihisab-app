@@ -47,10 +47,13 @@ const RecentBillRow = memo<{ invoice: Invoice; onPress: (id: string) => void }>(
       className="mb-2.5 min-h-14 flex-row items-center justify-between rounded-xl border border-border bg-card px-3.5 py-3 active:opacity-75">
       <View className="min-w-0 flex-1 pr-3">
         <Text size="p2" numberOfLines={1} className="font-bold text-foreground">
-          {invoice.customer_name || 'Walk-in'} • {invoice.invoice_number}
+          {invoice.customer_name || 'Walk-in'}
         </Text>
-        <Text size="c1" variant="muted" className="mt-0.5 capitalize">
-          {invoice.items?.length ?? 0} item(s) • {invoice.payment_status}
+        <Text size="c1" variant="muted" numberOfLines={1} className="mt-0.5 capitalize">
+          {invoice.invoice_number}
+          {invoice.vehicle_number ? ` • ${invoice.vehicle_number}` : ''}
+          {(invoice.items?.length ?? 0) > 0 ? ` • ${invoice.items?.length} item(s)` : ''}
+          {` • ${invoice.payment_status}`}
         </Text>
       </View>
       <View className="flex-row items-center gap-2">
@@ -341,7 +344,13 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
               </Pressable>
             </View>
 
-            {recentInvoices.length === 0 ? (
+            {recentQuery.isLoading ? (
+              <View className="items-center rounded-2xl border border-border bg-card py-6">
+                <Text size="c1" variant="muted">
+                  Loading recent bills...
+                </Text>
+              </View>
+            ) : recentInvoices.length === 0 ? (
               <EmptyState
                 icon="receipt-outline"
                 title="No bills yet"

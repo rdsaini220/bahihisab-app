@@ -16,6 +16,7 @@ type SettingsMenuTarget =
   | 'reports'
   | 'insights'
   | 'expenses'
+  | 'sales_invoices'
   | 'estimates'
   | 'purchases'
   | 'notifications'
@@ -40,6 +41,7 @@ const MENU_ITEMS: Array<{
   { key: 'reports', title: 'Reports & P&L', subtitle: 'Sales, waterfall profit, GST & chart', icon: 'stats-chart-outline' },
   { key: 'insights', title: 'Smart Insights & Aging', subtitle: 'Top items, slow stock & Udhar aging', icon: 'bulb-outline' },
   { key: 'expenses', title: 'Expenses & Galla Match', subtitle: 'Daily shop kharch & cash drawer close', icon: 'wallet-outline' },
+  { key: 'sales_invoices', title: 'Sales Invoices (All Bills)', subtitle: 'All sell bills, date filter, QR & PDF', icon: 'documents-outline' },
   { key: 'estimates', title: 'Estimates & Returns', subtitle: 'Quotes, convert to bill & returns', icon: 'document-text-outline' },
   { key: 'purchases', title: 'Purchase History', subtitle: 'Supplier bills, dues & returns', icon: 'receipt-outline' },
   { key: 'notifications', title: 'Notifications Center', subtitle: 'Udhar due, stock & system alerts', icon: 'notifications-outline' },

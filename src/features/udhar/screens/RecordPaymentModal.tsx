@@ -138,7 +138,8 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                 keyboardType="decimal-pad"
                 placeholder="0"
                 placeholderTextColor={colors.mutedForeground}
-                className="min-w-28 text-center text-3xl font-bold text-foreground tabular-nums"
+                className="min-w-28 text-3xl font-bold text-foreground"
+                style={{ textAlign: 'center', fontVariant: ['tabular-nums'] }}
               />
             </View>
 

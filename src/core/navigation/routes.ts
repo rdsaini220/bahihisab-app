@@ -106,6 +106,13 @@ export const routes = {
       };
     },
     invoices: PATHS.BILLING.INVOICES,
+    detail: (invoiceId: InvoiceId) => {
+      assertValidId(invoiceId, 'InvoiceId');
+      return {
+        pathname: PATHS.BILLING.DETAIL,
+        params: { invoiceId },
+      };
+    },
     estimatesReturns: PATHS.BILLING.ESTIMATES_RETURNS,
   },
 
@@ -129,6 +136,13 @@ export const routes = {
 
   purchases: {
     list: PATHS.PURCHASES.LIST,
+    detail: (purchaseId: string) => {
+      assertValidId(purchaseId, 'PurchaseId');
+      return {
+        pathname: PATHS.PURCHASES.DETAIL,
+        params: { purchaseId },
+      };
+    },
     ocr: (query?: { sharedImageUri?: string }) => ({
       pathname: PATHS.PURCHASES.OCR,
       params: query ?? {},

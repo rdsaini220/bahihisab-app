@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import {
+  DateRangeFilterChips,
+  resolveDateRange,
+  type DateRangePreset,
+} from '@/components/pos/DateRangeFilterChips';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -16,6 +22,7 @@ type FilterTab = 'all' | 'unpaid' | 'returns';
 interface PurchaseHistoryScreenProps {
   onBack: () => void;
   onScanNewPurchase: () => void;
+  onSelectPurchase: (purchaseId: string) => void;
   onPaySupplier: (purchase: Purchase) => void;
 }
 
@@ -28,13 +35,22 @@ function fmtMoney(val?: string | number | null): string {
 export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
   onBack,
   onScanNewPurchase,
+  onSelectPurchase,
   onPaySupplier,
 }) => {
   const { colors } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
   const [filter, setFilter] = useState<FilterTab>('all');
+  const [datePreset, setDatePreset] = useState<DateRangePreset>('all');
+  const [search, setSearch] = useState('');
 
-  const query = usePurchases({ status: filter });
+  const dateParams = resolveDateRange(datePreset);
+  const query = usePurchases({
+    status: filter,
+    search: search.trim() || undefined,
+    ...dateParams,
+    limit: 50,
+  });
   const items = query.data?.items ?? [];
 
   const renderItem = ({ item }: { item: Purchase }) => {
@@ -44,7 +60,11 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
     const isPaid = item.payment_status === 'paid' || (!isReturn && due <= 0 && paid > 0);
 
     return (
-      <View className="mb-3 rounded-2xl border border-border bg-card p-4">
+      <Pressable
+        onPress={() => onSelectPurchase(item.id)}
+        className={`mb-3 rounded-2xl border bg-card p-4 active:opacity-80 ${
+          isReturn ? 'border-error/40' : 'border-border'
+        }`}>
         <View className="flex-row items-start justify-between">
           <View className="min-w-0 flex-1 pr-3">
             <Text size="p1" numberOfLines={1} className="font-bold text-foreground">
@@ -56,12 +76,16 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
             </Text>
           </View>
           <View className="items-end">
-            <Text size="p1" className="font-bold text-foreground tabular-nums">
+            <Text
+              size="p1"
+              style={{ fontVariant: ['tabular-nums'] }}
+              className="font-bold text-foreground">
               {fmtMoney(item.total_amount)}
             </Text>
             <Text
               size="c1"
-              className={`font-semibold tabular-nums ${
+              style={{ fontVariant: ['tabular-nums'] }}
+              className={`font-semibold ${
                 isReturn
                   ? 'text-primary'
                   : isPaid
@@ -77,16 +101,20 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
           <View className="flex-row items-center gap-2">
             {item.planned_pay_date && due > 0 ? (
               <View className="rounded-full bg-warning-soft px-3 py-1">
-                <Text
-                  size="c1"
-                  className="font-bold text-warning-dark dark:text-warning">
+                <Text size="c1" className="font-bold text-warning-dark dark:text-warning">
                   Plan: {item.planned_pay_date}
+                </Text>
+              </View>
+            ) : isReturn ? (
+              <View className="rounded-full bg-error-soft px-3 py-1">
+                <Text size="c1" className="font-bold text-error-dark dark:text-error">
+                  Return
                 </Text>
               </View>
             ) : (
               <View className="rounded-full bg-muted px-3 py-1">
                 <Text size="c1" variant="muted" className="font-semibold capitalize">
-                  {item.ocr_status}
+                  {item.ocr_status === 'confirmed' ? 'Stock In' : item.ocr_status}
                 </Text>
               </View>
             )}
@@ -94,15 +122,25 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
 
           {!isReturn && due > 0 && item.party_id ? (
             <Pressable
-              onPress={() => onPaySupplier(item)}
+              onPress={(e) => {
+                e.stopPropagation();
+                onPaySupplier(item);
+              }}
               className="min-h-9 items-center justify-center rounded-full bg-secondary px-4 active:opacity-80">
               <Text size="c1" className="font-bold text-white">
                 Pay Now
               </Text>
             </Pressable>
-          ) : null}
+          ) : (
+            <View className="flex-row items-center gap-1">
+              <Text size="c1" variant="muted" className="font-semibold">
+                View Details
+              </Text>
+              <Ionicons name="chevron-forward" size={14} color={colors.mutedForeground} />
+            </View>
+          )}
         </View>
-      </View>
+      </Pressable>
     );
   };
 
@@ -123,8 +161,7 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
         }
       />
       <AppContainer className="flex-1 pt-4">
-
-        <View className="mb-4 flex-row rounded-full border border-border bg-muted p-1">
+        <View className="mb-3 shrink-0 flex-row rounded-full border border-border bg-muted p-1">
           {(
             [
               { key: 'all', label: 'All' },
@@ -150,8 +187,24 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
           })}
         </View>
 
+        <View className="mb-2.5">
+          <Input
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search supplier name or bill #..."
+            leftIcon="search-outline"
+            rightIcon={search.length > 0 ? 'close-circle' : undefined}
+            onRightIconPress={search.length > 0 ? () => setSearch('') : undefined}
+            className="min-h-12 rounded-full"
+          />
+        </View>
+
+        <DateRangeFilterChips value={datePreset} onChange={setDatePreset} className="mb-3" />
+
         {query.isLoading ? (
-          <ActivityIndicator className="mt-12" size="large" color={colors.primary} />
+          <View className="flex-1 items-center justify-center">
+            <ActivityIndicator size="large" color={colors.primary} />
+          </View>
         ) : (
           <FlatList
             data={items}
@@ -168,9 +221,11 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
             }
             ListEmptyComponent={
               <EmptyState
-                icon="receipt-outline"
-                title="No supplier bills here"
-                description="Scan a distributor invoice with OCR or import a Smart QR bill."
+                icon="document-text-outline"
+                title="No purchase bills found"
+                description="Try changing the date filter or scan a supplier bill."
+                actionLabel="Scan Purchase Bill"
+                onAction={onScanNewPurchase}
                 className="mt-4"
               />
             }

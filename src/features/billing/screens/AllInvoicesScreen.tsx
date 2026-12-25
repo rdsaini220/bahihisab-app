@@ -1,6 +1,11 @@
 import React, { memo, useCallback, useState } from 'react';
 import { Pressable, RefreshControl, View } from 'react-native';
 import { FlashList, type FlashListProps } from '@shopify/flash-list';
+import {
+  DateRangeFilterChips,
+  resolveDateRange,
+  type DateRangePreset,
+} from '@/components/pos/DateRangeFilterChips';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
@@ -33,6 +38,7 @@ const InvoiceListRow = memo<{ invoice: Invoice; onPress: (id: string) => void }>
         <Text size="c1" variant="muted" className="mt-0.5 capitalize">
           {invoice.customer_name || 'Walk-in'} • {invoice.payment_mode}
           {invoice.vehicle_number ? ` • ${invoice.vehicle_number}` : ''}
+          {invoice.created_at ? ` • ${invoice.created_at.slice(0, 10)}` : ''}
         </Text>
       </View>
       <View className="items-end">
@@ -75,8 +81,14 @@ export const AllInvoicesScreen: React.FC<AllInvoicesScreenProps> = ({ onSelectIn
   const { normalScrollStyle } = useSafeAreaPadding();
   const vertical = useVerticalConfig();
   const [search, setSearch] = useState('');
+  const [datePreset, setDatePreset] = useState<DateRangePreset>('all');
 
-  const query = useInvoices({ search: search.trim() || undefined, limit: 50 });
+  const dateParams = resolveDateRange(datePreset);
+  const query = useInvoices({
+    search: search.trim() || undefined,
+    ...dateParams,
+    limit: 50,
+  });
 
   const renderItem = useCallback(
     ({ item }: { item: Invoice }) => (
@@ -91,7 +103,7 @@ export const AllInvoicesScreen: React.FC<AllInvoicesScreenProps> = ({ onSelectIn
     <ScreenContainer>
       <Header title="All Bills" showBackButton />
 
-      <AppContainer className="pb-3 pt-4">
+      <AppContainer className="gap-2.5 pb-3 pt-4">
         <Input
           value={search}
           onChangeText={setSearch}
@@ -105,6 +117,7 @@ export const AllInvoicesScreen: React.FC<AllInvoicesScreenProps> = ({ onSelectIn
           onRightIconPress={search.length > 0 ? () => setSearch('') : undefined}
           className="min-h-12 rounded-full"
         />
+        <DateRangeFilterChips value={datePreset} onChange={setDatePreset} />
       </AppContainer>
 
       {query.isLoading && !query.isRefetching ? (

@@ -48,7 +48,7 @@ export default function HomeTabRoute() {
     <HomeDashboardScreen
       onScanPress={() => router.push(routes.billing.scan)}
       onQuickAction={handleQuickAction}
-      onInvoicePress={(invoiceId) => router.push(routes.billing.checkout({ invoiceId }))}
+      onInvoicePress={(invoiceId) => router.push(routes.billing.detail(invoiceId))}
       onViewAllInvoices={() => router.push(routes.billing.invoices)}
     />
   );
