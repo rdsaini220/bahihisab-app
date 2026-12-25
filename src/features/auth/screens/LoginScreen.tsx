@@ -1,22 +1,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { Controller, useForm } from 'react-hook-form';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { StatusBar } from 'expo-status-bar';
 
 import LogoSVG from '@/assets/logo/logo.svg';
-import { OTPInput } from '@/components/ui/molecules/OTPInput';
 import { toast } from '@/components/primitives/toast';
+import { Button } from '@/components/ui/atoms/Button';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
+import { OTPInput } from '@/components/ui/molecules/OTPInput';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { BRAND_CONFIG } from '@/core/config/brand';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
@@ -24,15 +20,17 @@ import { httpClient } from '@/core/lib/axios';
 import { routes } from '@/core/navigation/routes';
 import { useAuthStore } from '@/core/store/auth.store';
 import { useShopStore } from '@/core/store/shop.store';
-import { getDeviceInfo } from '@/features/auth/utils/getDeviceInfo';
+import {
+  phoneLoginSchema,
+  type PhoneLoginFormValues,
+} from '@/features/auth/schemas/phoneAuth.schema';
 import type { User } from '@/features/auth/types';
+import { getDeviceInfo } from '@/features/auth/utils/getDeviceInfo';
 import type { ApiResponse } from '@/types/common';
 import type { Shop, ShopRole } from '@/types/pos';
+import { cn } from '@/utils/cn';
 
 interface SendOtpPayload {
-  identifier?: string;
-  masked_identifier?: string;
-  phone?: string;
   otp_length?: number;
 }
 
@@ -47,6 +45,7 @@ interface ShopAuthPayload {
 
 const DEFAULT_OTP_LENGTH = 4;
 const RESEND_SECONDS = 30;
+const AUTH_MAX_WIDTH = 480;
 
 function formatIndianPhone(digits: string): string {
   const clean = digits.replace(/\D/g, '').slice(0, 10);
@@ -56,18 +55,33 @@ function formatIndianPhone(digits: string): string {
 
 export const LoginScreen: React.FC = () => {
   const router = useRouter();
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
   const login = useAuthStore((s) => s.login);
   const setActiveShop = useShopStore((s) => s.setActiveShop);
 
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
-  const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [otpLength, setOtpLength] = useState<number>(DEFAULT_OTP_LENGTH);
   const [otpError, setOtpError] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resendIn, setResendIn] = useState(0);
+
+  const {
+    control,
+    watch,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm<PhoneLoginFormValues>({
+    defaultValues: { phone: '' },
+    mode: 'onChange',
+  });
+
+  const rawPhone = watch('phone') ?? '';
+  const phoneDigits = rawPhone.replace(/\D/g, '').slice(0, 10);
+  const normalizedPhone = `+91${phoneDigits}`;
+  const formattedDisplayPhone = `+91 ${formatIndianPhone(phoneDigits)}`;
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -75,27 +89,23 @@ export const LoginScreen: React.FC = () => {
     return () => clearTimeout(timer);
   }, [resendIn]);
 
-  const phoneDigits = phone.replace(/\D/g, '').slice(0, 10);
-  const normalizedPhone = `+91${phoneDigits}`;
-  const formattedDisplayPhone = `+91 ${formatIndianPhone(phoneDigits)}`;
-
   const handleSendOtp = useCallback(async () => {
-    if (phoneDigits.length !== 10) {
-      toast.error('Please enter a valid 10-digit mobile number.');
+    const parsed = phoneLoginSchema.safeParse({ phone: rawPhone });
+    if (!parsed.success) {
+      const msg = parsed.error.issues[0]?.message ?? 'Enter a valid 10-digit mobile number.';
+      setError('phone', { message: msg });
+      toast.error(msg);
       return;
     }
+    clearErrors('phone');
     setLoading(true);
     setOtpError(false);
     try {
       const res = await httpClient.post<ApiResponse<SendOtpPayload>>('/auth/otp/send', {
-        mobile_number: normalizedPhone,
+        mobile_number: `+91${parsed.data.phone}`,
       });
       const serverLen = res.data?.data?.otp_length;
-      if (serverLen === 4 || serverLen === 6) {
-        setOtpLength(serverLen);
-      } else {
-        setOtpLength(DEFAULT_OTP_LENGTH);
-      }
+      setOtpLength(serverLen === 4 || serverLen === 6 ? serverLen : DEFAULT_OTP_LENGTH);
       setOtp('');
       setStep('otp');
       setResendIn(RESEND_SECONDS);
@@ -105,7 +115,7 @@ export const LoginScreen: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [normalizedPhone, phoneDigits.length]);
+  }, [clearErrors, rawPhone, setError]);
 
   const handleVerifyOtp = useCallback(
     async (submittedOtp?: string) => {
@@ -164,141 +174,124 @@ export const LoginScreen: React.FC = () => {
     const canVerify = otp.replace(/\D/g, '').length === otpLength && !loading;
     return (
       <ScreenContainer includeSafeArea>
-        <StatusBar style={isDark ? 'light' : 'dark'} />
         <KeyboardAvoidingView
           className="flex-1"
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView
-            contentContainerStyle={[normalScrollStyle, { flexGrow: 1, justifyContent: 'space-between' }]}
+            contentContainerStyle={[normalScrollStyle, { flexGrow: 1 }]}
             keyboardShouldPersistTaps="handled">
-            <AppContainer className="flex-1 justify-between py-4">
+            <AppContainer maxWidth={AUTH_MAX_WIDTH} className="flex-1 py-4">
               {/* Top Header — matches docs/row/v2/2._otp_verification */}
-              <View>
-                <View className="flex-row items-center gap-3 pb-6">
-                  <Pressable
-                    onPress={() => {
-                      setStep('phone');
-                      setOtpError(false);
-                    }}
-                    hitSlop={8}
-                    className="h-10 w-10 items-center justify-center rounded-full border border-border bg-muted active:opacity-75"
-                    accessibilityLabel="Back to mobile number">
-                    <Ionicons name="arrow-back" size={20} color={colors.foreground} />
-                  </Pressable>
-                  <Text size="h4" className="font-bold text-foreground">
-                    Verify Mobile Number
-                  </Text>
-                </View>
-
-                {/* Real Concept C Logo Mark */}
-                <View className="mb-6 flex-row items-center gap-3 rounded-2xl border border-border bg-card p-3.5">
-                  <View className="h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-border bg-white p-1">
-                    <LogoSVG width={36} height={36} />
-                  </View>
-                  <View className="flex-1">
-                    <Text size="p2" className="font-bold text-foreground">
-                      Enter {otpLength}-digit OTP
-                    </Text>
-                    <View className="mt-0.5 flex-row flex-wrap items-center">
-                      <Text size="c1" variant="muted">
-                        Sent to{' '}
-                      </Text>
-                      <Text
-                        size="c1"
-                        className="font-bold text-foreground"
-                        style={{ fontVariant: ['tabular-nums'] }}>
-                        {formattedDisplayPhone}
-                      </Text>
-                      <Pressable
-                        onPress={() => {
-                          setStep('phone');
-                          setOtpError(false);
-                        }}
-                        hitSlop={8}
-                        className="ml-2">
-                        <Text size="c1" variant="primary" className="font-bold underline">
-                          Edit
-                        </Text>
-                      </Pressable>
-                    </View>
-                  </View>
-                </View>
-
-                {/* Dynamic 4-digit or 6-digit OTP Boxes */}
-                <OTPInput
-                  length={otpLength}
-                  value={otp}
-                  error={otpError}
-                  autoFocus
-                  onChange={(val) => {
+              <View className="flex-row items-center gap-3 pb-6">
+                <Pressable
+                  onPress={() => {
+                    setStep('phone');
                     setOtpError(false);
-                    setOtp(val);
                   }}
-                  onComplete={(fullOtp) => {
-                    if (!loading) {
-                      void handleVerifyOtp(fullOtp);
-                    }
-                  }}
-                />
-
-                {otpError && (
-                  <Text size="c1" className="mt-3 text-center font-semibold text-error-dark">
-                    Incorrect OTP. Please double-check and try again.
-                  </Text>
-                )}
-
-                <View className="mt-6 items-center">
-                  {resendIn > 0 ? (
-                    <Text
-                      size="p2"
-                      variant="muted"
-                      style={{ fontVariant: ['tabular-nums'] }}>
-                      Resend OTP in{' '}
-                      <Text size="p2" className="font-bold text-foreground">
-                        {formattedTimer}
-                      </Text>
-                    </Text>
-                  ) : (
-                    <Pressable
-                      onPress={() => void handleSendOtp()}
-                      disabled={loading}
-                      hitSlop={8}
-                      className="rounded-full bg-emerald-soft px-4 py-2 active:opacity-75">
-                      <Text size="p2" variant="primary" className="font-bold">
-                        Resend OTP
-                      </Text>
-                    </Pressable>
-                  )}
-                </View>
+                  hitSlop={8}
+                  className="h-10 w-10 items-center justify-center rounded-full border border-border bg-muted active:opacity-75"
+                  accessibilityLabel="Back to mobile number">
+                  <Ionicons name="arrow-back" size={20} color={colors.foreground} />
+                </Pressable>
+                <Text size="h4" className="font-bold text-foreground">
+                  Verify Mobile Number
+                </Text>
               </View>
 
-              {/* Bottom Verify CTA */}
-              <View className="pt-6">
+              <View className="mb-6 flex-row flex-wrap items-center">
+                <Text size="p2" variant="muted">
+                  Enter {otpLength}-digit OTP sent to{' '}
+                </Text>
+                <Text
+                  size="p2"
+                  className="font-bold text-foreground"
+                  style={{ fontVariant: ['tabular-nums'] }}>
+                  {formattedDisplayPhone}
+                </Text>
                 <Pressable
-                  onPress={() => void handleVerifyOtp()}
-                  disabled={!canVerify}
-                  className={`min-h-14 flex-row items-center justify-center gap-2 rounded-2xl bg-highlight px-5 active:opacity-80 ${
-                    !canVerify ? 'opacity-50' : ''
-                  }`}>
-                  <Text size="p1" className="font-bold text-highlight-foreground">
-                    {loading ? 'Verifying...' : 'Verify & Continue'}
+                  onPress={() => {
+                    setStep('phone');
+                    setOtpError(false);
+                  }}
+                  hitSlop={8}
+                  className="ml-2">
+                  <Text size="p2" variant="primary" className="font-bold underline">
+                    Edit
                   </Text>
-                  <Ionicons
-                    name="checkmark-circle-outline"
-                    size={20}
-                    color={colors.highlightForeground}
-                  />
                 </Pressable>
-                <View className="mt-4 flex-row items-center justify-center gap-1.5">
-                  <Ionicons name="shield-checkmark-outline" size={15} color={colors.successDark} />
-                  <Text size="c1" variant="muted" className="font-medium">
-                    Safe &amp; Secure • Auto-detects {otpLength}-digit SMS OTP
+              </View>
+
+              <OTPInput
+                length={otpLength}
+                value={otp}
+                error={otpError}
+                autoFocus
+                onChange={(val) => {
+                  setOtpError(false);
+                  setOtp(val);
+                }}
+                onComplete={(fullOtp) => {
+                  if (!loading) void handleVerifyOtp(fullOtp);
+                }}
+              />
+
+              {otpError && (
+                <Text size="c1" className="mt-3 text-center font-semibold text-error">
+                  Incorrect OTP. Please double-check and try again.
+                </Text>
+              )}
+
+              <View className="mt-5 flex-row items-center justify-between">
+                {resendIn > 0 ? (
+                  <Text size="p2" variant="muted" style={{ fontVariant: ['tabular-nums'] }}>
+                    Resend OTP in{' '}
+                    <Text size="p2" className="font-bold text-foreground">
+                      {formattedTimer}
+                    </Text>
+                  </Text>
+                ) : (
+                  <Pressable
+                    onPress={() => void handleSendOtp()}
+                    disabled={loading}
+                    hitSlop={8}
+                    className="rounded-full bg-emerald-soft px-4 py-1.5 active:opacity-75">
+                    <Text size="p2" variant="primary" className="font-bold">
+                      Resend OTP
+                    </Text>
+                  </Pressable>
+                )}
+
+                <View className="flex-row items-center gap-1 rounded-full bg-emerald-soft px-3 py-1">
+                  <Ionicons name="chatbubble-ellipses-outline" size={13} color={colors.primary} />
+                  <Text size="c1" variant="primary" className="font-semibold">
+                    Auto-read SMS
                   </Text>
                 </View>
               </View>
             </AppContainer>
           </ScrollView>
         </KeyboardAvoidingView>
+
+        <ScreenFooter variant="background" withBorder={false}>
+          <AppContainer maxWidth={AUTH_MAX_WIDTH} className="px-0">
+            <Button
+              label={loading ? 'Verifying...' : 'Verify & Continue'}
+              variant="secondary"
+              loading={loading}
+              disabled={!canVerify}
+              onPress={() => void handleVerifyOtp()}
+              rightIcon={
+                <Ionicons name="arrow-forward" size={18} color={colors.highlight} />
+              }
+            />
+            <View className="mt-3 flex-row items-center justify-center gap-1.5">
+              <Ionicons name="shield-checkmark-outline" size={14} color={colors.primary} />
+              <Text size="c1" variant="muted">
+                Safe &amp; Secure • {BRAND_CONFIG.slug}.com
+              </Text>
+            </View>
+          </AppContainer>
+        </ScreenFooter>
       </ScreenContainer>
     );
   }
@@ -307,18 +300,17 @@ export const LoginScreen: React.FC = () => {
 
   return (
     <ScreenContainer includeSafeArea>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={[normalScrollStyle, { flexGrow: 1, justifyContent: 'space-between' }]}
+          contentContainerStyle={[normalScrollStyle, { flexGrow: 1, justifyContent: 'center' }]}
           keyboardShouldPersistTaps="handled">
-          <AppContainer className="flex-1 justify-between py-6">
-            {/* Top Brand Mark — Real BahiHisab Concept C Logo */}
-            <View className="items-center pt-6">
-              <View className="h-24 w-24 items-center justify-center overflow-hidden rounded-3xl border border-border bg-white p-2.5">
-                <LogoSVG width={74} height={74} />
+          <AppContainer maxWidth={AUTH_MAX_WIDTH} className="gap-8 py-6">
+            {/* Brand Header — matches docs/row/v2/1._login_otp_verification */}
+            <View className="items-center">
+              <View className="h-20 w-20 items-center justify-center overflow-hidden rounded-3xl border border-border bg-card p-2">
+                <LogoSVG width={62} height={62} />
               </View>
               <Text size="h1" className="mt-4 font-bold tracking-tight text-foreground">
                 {BRAND_CONFIG.namePrefix}
@@ -331,69 +323,90 @@ export const LoginScreen: React.FC = () => {
               </Text>
             </View>
 
-            {/* Mobile Entry Card */}
-            <View className="my-8 rounded-3xl border border-border bg-card p-5">
+            {/* Mobile Login Card using global <Input /> & React Hook Form + Zod */}
+            <View className="rounded-3xl border border-border bg-card p-5">
               <Text size="s1" className="font-bold text-foreground">
-                Login with Mobile Number
+                Login with Mobile
               </Text>
               <Text size="p2" variant="muted" className="mt-1">
-                Enter your 10-digit mobile or WhatsApp number to get a one-time OTP.
+                We will send a {otpLength}-digit OTP to verify your shop
               </Text>
 
-              <View className="mt-5 flex-row items-center rounded-2xl border border-border bg-muted px-4">
-                <View className="flex-row items-center border-r border-border pr-3">
-                  <Text
-                    size="p1"
-                    className="font-bold text-foreground"
-                    style={{ fontVariant: ['tabular-nums'] }}>
-                    +91
-                  </Text>
-                </View>
-                <TextInput
-                  value={formatIndianPhone(phoneDigits)}
-                  onChangeText={(val) => setPhone(val.replace(/\D/g, '').slice(0, 10))}
-                  placeholder="98765 43210"
-                  placeholderTextColor={
-                    isDark ? colors.dark.mutedForeground : colors.mutedForeground
-                  }
-                  keyboardType="phone-pad"
-                  maxLength={11}
-                  textContentType="telephoneNumber"
-                  autoComplete="tel"
-                  className="min-h-14 flex-1 pl-3 text-lg font-bold tracking-wide text-foreground"
-                  style={{ fontVariant: ['tabular-nums'] }}
-                  onSubmitEditing={() => void handleSendOtp()}
-                />
-                {phoneDigits.length === 10 && (
-                  <Ionicons name="checkmark-circle" size={20} color={colors.successDark} />
+              <Text size="l1" className="mb-2 mt-5 font-semibold text-foreground">
+                Mobile Number
+              </Text>
+
+              <Controller
+                control={control}
+                name="phone"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input
+                    value={formatIndianPhone(value)}
+                    onChangeText={(text) => {
+                      clearErrors('phone');
+                      onChange(text.replace(/\D/g, '').slice(0, 10));
+                    }}
+                    onBlur={onBlur}
+                    placeholder="98765 43210"
+                    keyboardType="phone-pad"
+                    maxLength={11}
+                    textContentType="telephoneNumber"
+                    autoComplete="tel"
+                    returnKeyType="done"
+                    error={Boolean(errors.phone)}
+                    onSubmitEditing={() => void handleSendOtp()}
+                    leftSlot={
+                      <View className="flex-row items-center border-r border-border pr-3">
+                        <Text
+                          size="p1"
+                          className="font-bold text-foreground"
+                          style={{ fontVariant: ['tabular-nums'] }}>
+                          +91
+                        </Text>
+                      </View>
+                    }
+                    rightSlot={
+                      phoneDigits.length === 10 ? (
+                        <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
+                      ) : undefined
+                    }
+                    inputStyle={{ fontVariant: ['tabular-nums'], fontWeight: '700' }}
+                  />
                 )}
-              </View>
+              />
 
-              <Pressable
-                onPress={() => void handleSendOtp()}
-                disabled={!canSend}
-                className={`mt-5 min-h-14 flex-row items-center justify-center gap-2 rounded-2xl bg-highlight px-5 active:opacity-80 ${
-                  !canSend ? 'opacity-50' : ''
-                }`}>
-                <Text size="p1" className="font-bold text-highlight-foreground">
-                  {loading ? 'Sending OTP...' : 'Send OTP'}
+              {errors.phone?.message && (
+                <Text size="c1" className="mt-2 font-semibold text-error">
+                  {errors.phone.message}
                 </Text>
-                <Ionicons name="arrow-forward" size={18} color={colors.highlightForeground} />
-              </Pressable>
-            </View>
-
-            {/* Trust Footer */}
-            <View className="items-center gap-2 pb-2">
-              <View className="flex-row items-center gap-2">
-                <Ionicons name="shield-checkmark-outline" size={16} color={colors.successDark} />
-                <Text size="c1" variant="muted" className="font-medium">
-                  Works Offline • Free to Start
-                </Text>
-              </View>
+              )}
             </View>
           </AppContainer>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <ScreenFooter variant="background" withBorder={false}>
+        <AppContainer maxWidth={AUTH_MAX_WIDTH} className="px-0">
+          <Pressable
+            onPress={() => void handleSendOtp()}
+            disabled={!canSend}
+            className={cn(
+              'min-h-14 flex-row items-center justify-center gap-2 rounded-2xl bg-secondary px-5 active:opacity-85',
+              !canSend && 'opacity-50'
+            )}>
+            <Text size="p1" className="font-bold text-white">
+              {loading ? 'Sending OTP...' : 'Send OTP'}
+            </Text>
+            <Ionicons name="arrow-forward" size={18} color={colors.highlight} />
+          </Pressable>
+          <View className="mt-3 flex-row items-center justify-center gap-1.5">
+            <Ionicons name="shield-checkmark-outline" size={15} color={colors.primary} />
+            <Text size="c1" variant="muted" className="font-medium">
+              Works Offline • Free to Start
+            </Text>
+          </View>
+        </AppContainer>
+      </ScreenFooter>
     </ScreenContainer>
   );
 };

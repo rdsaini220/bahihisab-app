@@ -5,13 +5,14 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  TextInput,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/atoms/Button';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { toast } from '@/components/primitives/toast';
+import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useCreateExpense } from '../api/useExpensesApi';
 import type { ExpenseCategory, ExpensePaymentMode } from '../types';
@@ -36,7 +37,8 @@ interface AddExpenseModalProps {
 }
 
 export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClose }) => {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  const { footerBottomPadding } = useSafeAreaPadding();
   const createExpense = useCreateExpense();
 
   const [category, setCategory] = useState<ExpenseCategory>('tea_misc');
@@ -81,9 +83,12 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
     <Modal visible={visible} transparent animationType="slide" onRequestClose={handleClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1 justify-end bg-black/50">
+        style={{ backgroundColor: isDark ? 'rgba(0,0,0,0.78)' : 'rgba(0,0,0,0.55)' }}
+        className="flex-1 justify-end">
         <Pressable className="flex-1" onPress={handleClose} />
-        <View className="max-h-[88%] rounded-t-3xl border-t border-border bg-card px-5 pb-8 pt-4">
+        <View
+          style={{ paddingBottom: Math.max(footerBottomPadding, 20) }}
+          className="max-h-[88%] rounded-t-3xl border-t border-border bg-card px-5 pt-4">
           <View className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
           <View className="mb-4 flex-row items-center justify-between">
             <Text size="s2" className="font-bold text-foreground">
@@ -127,34 +132,37 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
 
             <View className="gap-3">
               <View>
-                <Text size="c1" variant="muted" className="mb-1 font-semibold">
+                <Text size="c1" variant="muted" className="mb-1.5 font-semibold">
                   Title *
                 </Text>
-                <TextInput
+                <Input
                   value={title}
                   onChangeText={setTitle}
                   placeholder="e.g. Staff Tea, Auto Freight, Electricity"
-                  placeholderTextColor={colors.mutedForeground}
-                  className="min-h-12 rounded-xl border border-border bg-background px-4 text-base text-foreground"
+                  leftIcon="receipt-outline"
                 />
               </View>
 
               <View>
-                <Text size="c1" variant="muted" className="mb-1 font-semibold">
+                <Text size="c1" variant="muted" className="mb-1.5 font-semibold">
                   Amount (₹) *
                 </Text>
-                <TextInput
+                <Input
                   value={amount}
                   onChangeText={setAmount}
                   placeholder="0.00"
                   keyboardType="decimal-pad"
-                  placeholderTextColor={colors.mutedForeground}
-                  className="min-h-12 rounded-xl border border-border bg-background px-4 text-lg font-bold text-foreground tabular-nums"
+                  leftSlot={
+                    <Text size="p1" className="font-bold text-primary">
+                      ₹
+                    </Text>
+                  }
+                  inputStyle={{ fontVariant: ['tabular-nums'], fontWeight: '700' }}
                 />
               </View>
 
               <View>
-                <Text size="c1" variant="muted" className="mb-1 font-semibold">
+                <Text size="c1" variant="muted" className="mb-1.5 font-semibold">
                   Paid Via
                 </Text>
                 <View className="flex-row gap-2">
@@ -181,15 +189,14 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
               </View>
 
               <View>
-                <Text size="c1" variant="muted" className="mb-1 font-semibold">
+                <Text size="c1" variant="muted" className="mb-1.5 font-semibold">
                   Note (Optional)
                 </Text>
-                <TextInput
+                <Input
                   value={note}
                   onChangeText={setNote}
                   placeholder="Bill number or remark"
-                  placeholderTextColor={colors.mutedForeground}
-                  className="min-h-11 rounded-xl border border-border bg-background px-4 text-sm text-foreground"
+                  leftIcon="create-outline"
                 />
               </View>
 

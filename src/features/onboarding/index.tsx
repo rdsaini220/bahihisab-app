@@ -1,139 +1,131 @@
 import React from 'react';
-import { View, FlatList } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
-import { StatusBar } from 'expo-status-bar';
-
-import { useTheme } from '@/core/hooks/useTheme';
-import { Text } from '@/components/ui/atoms/Text';
-import { Button } from '@/components/ui/atoms/Button';
-import { APP_CONSTANTS } from '@/core/constants/app.constants';
-
-import { useOnboarding } from './hooks/useOnboarding';
-import { OnboardingSlide } from './components/OnboardingSlide';
-import { PaginationDots } from './components/PaginationDots';
-
-// Brand mark and onboarding illustrations
+import { FlatList, Pressable, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import LogoSVG from '@/assets/logo/logo.svg';
-import groupExpensesImage from '@/assets/images/onboarding/group-expenses.webp';
-import sharedGoalsImage from '@/assets/images/onboarding/shared-goals.webp';
-import spendingInsightsImage from '@/assets/images/onboarding/spending-insights.webp';
+import { Text } from '@/components/ui/atoms/Text';
+import { AppContainer } from '@/components/ui/templates/AppContainer';
+import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
+import { BRAND_CONFIG } from '@/core/config/brand';
+import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
+import { useTheme } from '@/core/hooks/useTheme';
+import { OnboardingSlide, type OnboardingSlideData } from './components/OnboardingSlide';
+import { PaginationDots } from './components/PaginationDots';
+import { useOnboarding } from './hooks/useOnboarding';
 
-const SLIDES = [
+const SLIDES: OnboardingSlideData[] = [
   {
     id: '1',
-    title: 'Scan & Bill\nIn Under 3 Seconds',
+    badge: 'Fast Billing',
+    title: 'Scan & Bill in Seconds',
     description:
-      'Use your phone camera to scan barcodes, add loose items fast, and generate GST-ready bills even offline.',
-    image: spendingInsightsImage,
+      'Use your camera to scan barcodes, add loose items, switch Retail / Wholesale prices, and print Cash Memos even offline.',
+    icon: 'barcode-outline',
+    accentIcon: 'flash',
+    highlights: ['Offline Ready', 'Retail & Wholesale', 'Cash Memo PDF'],
   },
   {
     id: '2',
-    title: 'Smart Stock Alerts\nZero Expiry Loss',
+    badge: 'Smart Khata',
+    title: 'Udhar, Galla & Stock Alerts',
     description:
-      'Track low stock, expiring batches, and damaged goods in real time—plus scan supplier bills with AI OCR.',
-    image: sharedGoalsImage,
+      'Track Lena–Dena party ledgers, send WhatsApp payment reminders, match your daily cash drawer, and stop expiry loss.',
+    icon: 'wallet-outline',
+    accentIcon: 'trending-up',
+    highlights: ['Lena–Dena Ledger', 'Galla Match', 'WhatsApp Reminders'],
   },
   {
     id: '3',
-    title: 'Instant UPI QR &\nSmart Invoice QR',
+    badge: 'AI & Smart QR',
+    title: 'Instant UPI & Smart Invoice QR',
     description:
-      'Accept GPay, PhonePe, or Paytm with dynamic UPI QR and share verified digital bills on WhatsApp.',
-    image: groupExpensesImage,
+      'Accept UPI payments instantly, scan supplier bills with OCR, and import Smart QR invoices straight into stock.',
+    icon: 'qr-code-outline',
+    accentIcon: 'shield-checkmark',
+    highlights: ['Dynamic UPI QR', 'Purchase OCR', 'Auto Stock Sync'],
   },
 ];
 
 export const OnboardingScreen: React.FC = () => {
-  const insets = useSafeAreaInsets();
-  const { isDark } = useTheme();
-
-  const { flatListRef, currentIndex, handleScroll, handleLogin, handleRegister, width } =
-    useOnboarding();
-
-  // Dynamic light/dark gradients for background depth
-  const gradientColors = isDark
-    ? ['rgba(0, 175, 102, 0.05)', '#181A20', '#181A20']
-    : ['rgba(0, 175, 102, 0.08)', '#FFFFFF', '#FFFFFF'];
+  const { colors } = useTheme();
+  const { headerTopPadding } = useSafeAreaPadding();
+  const { flatListRef, currentIndex, handleScroll, handleLogin, width } = useOnboarding();
 
   return (
-    <View className="bg-background flex-1">
-      <StatusBar style={isDark ? 'light' : 'dark'} />
-
-      {/* Decorative gradient overlay */}
-      <LinearGradient
-        colors={gradientColors as [string, string, ...string[]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 0.5 }}
-        className="absolute inset-0"
-      />
-
-      <View
-        className="flex-1"
-        style={{
-          paddingTop: Math.max(insets.top, 16),
-          paddingBottom: Math.max(insets.bottom, 24),
-        }}>
-        {/* Top Header/Logo aligned to the left */}
-        <View className="flex-row items-center justify-start px-6 pb-4">
-          <View className="border-border h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border bg-white p-1.5">
-            <LogoSVG width={36} height={36} />
-          </View>
-          <Text variant="default" size="s1" className="ml-3 font-bold tracking-tight">
-            {APP_CONSTANTS.APP_NAME}
-          </Text>
-        </View>
-
-        {/* Carousel Slider */}
-        <View className="flex-1">
-          <FlatList
-            ref={flatListRef}
-            data={SLIDES}
-            keyExtractor={(item) => item.id}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            pagingEnabled
-            bounces={false}
-            onScroll={handleScroll}
-            scrollEventThrottle={16}
-            decelerationRate="fast"
-            snapToInterval={width}
-            snapToAlignment="center"
-            disableIntervalMomentum
-            getItemLayout={(_, index) => ({
-              length: width,
-              offset: width * index,
-              index,
-            })}
-            initialNumToRender={1}
-            maxToRenderPerBatch={1}
-            windowSize={2}
-            removeClippedSubviews
-            renderItem={({ item }) => (
-              <OnboardingSlide
-                title={item.title}
-                description={item.description}
-                image={item.image}
-              />
-            )}
-          />
-        </View>
-
-        {/* Footer controls (Pagination dots & Dual CTA action buttons) */}
-        <View className="w-full px-8 pt-2 pb-6">
-          {/* Pagination Dots */}
-          <View className="mb-8">
-            <PaginationDots slidesCount={SLIDES.length} currentIndex={currentIndex} />
+    <ScreenContainer includeSafeArea={false}>
+      {/* Safe Top Brand Bar */}
+      <View style={{ paddingTop: headerTopPadding }} className="w-full pb-2">
+        <AppContainer maxWidth={520} className="flex-row items-center justify-between">
+          <View className="flex-row items-center gap-2.5">
+            <View className="h-11 w-11 items-center justify-center overflow-hidden rounded-2xl border border-border bg-card p-1.5">
+              <LogoSVG width={30} height={30} />
+            </View>
+            <Text size="s1" className="font-bold tracking-tight text-foreground">
+              {BRAND_CONFIG.namePrefix}
+              <Text size="s1" className="font-bold tracking-tight text-primary">
+                {BRAND_CONFIG.nameAccent}
+              </Text>
+            </Text>
           </View>
 
-          {/* Primary Action Button: Get Started with Mobile OTP */}
-          <Button
-            variant="primary"
-            label="Start with Mobile OTP"
+          <Pressable
             onPress={handleLogin}
-            className="mb-3 w-full"
-          />
-        </View>
+            hitSlop={8}
+            className="rounded-full border border-border bg-card px-4 py-1.5 active:opacity-75">
+            <Text size="c1" variant="muted" className="font-bold">
+              Skip
+            </Text>
+          </Pressable>
+        </AppContainer>
       </View>
-    </View>
+
+      {/* Carousel */}
+      <View className="flex-1">
+        <FlatList
+          ref={flatListRef}
+          data={SLIDES}
+          keyExtractor={(item) => item.id}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          pagingEnabled
+          bounces={false}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+          decelerationRate="fast"
+          snapToInterval={width}
+          snapToAlignment="center"
+          disableIntervalMomentum
+          getItemLayout={(_, index) => ({
+            length: width,
+            offset: width * index,
+            index,
+          })}
+          renderItem={({ item }) => <OnboardingSlide slide={item} width={width} />}
+        />
+      </View>
+
+      {/* Safe Footer Above Android/iOS Nav Bar */}
+      <ScreenFooter variant="background" withBorder={false}>
+        <AppContainer maxWidth={480} className="gap-5 px-0">
+          <PaginationDots slidesCount={SLIDES.length} currentIndex={currentIndex} />
+
+          <Pressable
+            onPress={handleLogin}
+            className="min-h-14 flex-row items-center justify-center gap-2 rounded-2xl bg-secondary px-5 active:opacity-85">
+            <Text size="p1" className="font-bold text-white">
+              Start with Mobile OTP
+            </Text>
+            <Ionicons name="arrow-forward" size={18} color={colors.highlight} />
+          </Pressable>
+
+          <View className="flex-row items-center justify-center gap-1.5">
+            <Ionicons name="shield-checkmark-outline" size={14} color={colors.primary} />
+            <Text size="c1" variant="muted" className="font-medium">
+              Free to Start • Works Offline • Made for Indian Shops
+            </Text>
+          </View>
+        </AppContainer>
+      </ScreenFooter>
+    </ScreenContainer>
   );
 };

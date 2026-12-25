@@ -11,9 +11,12 @@ import * as Sharing from 'expo-sharing';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@/components/ui/atoms/Text';
 import { toast } from '@/components/primitives/toast';
+import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { BRAND_CONFIG } from '@/core/config/brand';
+import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
 import { buildUdharReminderText, openPhoneCall, openWhatsAppMessage } from '@/utils/whatsapp';
@@ -50,6 +53,7 @@ export const PartyStatementScreen: React.FC<PartyStatementScreenProps> = ({
   onRecordPayment,
 }) => {
   const { colors } = useTheme();
+  const { normalScrollStyle } = useSafeAreaPadding();
   const activeShop = useShopStore((s) => s.activeShop);
   const [rangeFilter, setRangeFilter] = useState<'month' | 'all'>('month');
 
@@ -179,33 +183,26 @@ export const PartyStatementScreen: React.FC<PartyStatementScreenProps> = ({
 
   return (
     <ScreenContainer>
-      <AppContainer className="flex-1 pt-2">
-        {/* Top Bar */}
-        <View className="mb-4 flex-row items-center gap-3">
-          <Pressable
-            onPress={onBack}
-            className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card active:opacity-70">
-            <Ionicons name="arrow-back" size={20} color={colors.foreground} />
-          </Pressable>
-          <View className="min-w-0 flex-1">
-            <Text size="p1" numberOfLines={1} className="font-bold text-foreground">
-              {party?.name ?? 'Party Statement'}
-            </Text>
-            <Text size="c1" variant="muted" className="capitalize">
-              {party?.phone || 'No phone'} • {party?.party_type ?? 'customer'}
-            </Text>
+      <Header
+        title={party?.name ?? 'Party Statement'}
+        subtitle={`${party?.phone || 'No phone'} • ${party?.party_type ?? 'customer'}`}
+        onBackPress={onBack}
+        rightActions={
+          <View className="flex-row items-center gap-2">
+            <Pressable
+              onPress={() => void openPhoneCall(party?.phone)}
+              className="h-9 w-9 items-center justify-center rounded-full border border-border bg-muted active:opacity-70">
+              <Ionicons name="call-outline" size={18} color={colors.primary} />
+            </Pressable>
+            <Pressable
+              onPress={() => void handleSharePdf()}
+              className="h-9 w-9 items-center justify-center rounded-full border border-border bg-muted active:opacity-70">
+              <Ionicons name="document-text-outline" size={18} color={colors.primary} />
+            </Pressable>
           </View>
-          <Pressable
-            onPress={() => void openPhoneCall(party?.phone)}
-            className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card active:opacity-70">
-            <Ionicons name="call-outline" size={18} color={colors.primary} />
-          </Pressable>
-          <Pressable
-            onPress={() => void handleSharePdf()}
-            className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card active:opacity-70">
-            <Ionicons name="document-text-outline" size={18} color={colors.primary} />
-          </Pressable>
-        </View>
+        }
+      />
+      <AppContainer className="flex-1 pt-3">
 
         {/* Dark Emerald Hero Card */}
         <View className="mb-4 rounded-2xl bg-secondary p-4">
@@ -262,7 +259,7 @@ export const PartyStatementScreen: React.FC<PartyStatementScreenProps> = ({
           keyExtractor={(item) => `${item.entry_type}-${item.entry_id}`}
           renderItem={renderEntry}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 110 }}
+          contentContainerStyle={normalScrollStyle}
           refreshControl={
             <RefreshControl
               refreshing={query.isRefetching}
@@ -280,34 +277,36 @@ export const PartyStatementScreen: React.FC<PartyStatementScreenProps> = ({
         />
       </AppContainer>
 
-      {/* Sticky Bottom Dual Action Bar */}
-      <View className="absolute bottom-0 left-0 right-0 flex-row gap-3 border-t border-border bg-card px-4 pb-6 pt-3">
-        <Pressable
-          onPress={handleReminder}
-          className="min-h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-primary/30 bg-emerald-soft active:opacity-80">
-          <Ionicons name="chatbubble-ellipses-outline" size={18} color={colors.primary} />
-          <Text size="p2" className="font-bold text-primary">
-            Send Reminder
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => {
-            if (!party) return;
-            onRecordPayment({
-              partyId: party.id,
-              partyName: party.name,
-              direction,
-              currentDue: String(balance),
-              phone: party.phone,
-            });
-          }}
-          className="min-h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-secondary active:opacity-85">
-          <Ionicons name="wallet-outline" size={18} color={colors.highlight} />
-          <Text size="p2" className="font-bold text-white">
-            Record Payment
-          </Text>
-        </Pressable>
-      </View>
+      {/* Safe-Area Sticky Bottom Dual Action Bar */}
+      <ScreenFooter variant="card">
+        <View className="flex-row gap-3">
+          <Pressable
+            onPress={handleReminder}
+            className="min-h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-primary/30 bg-emerald-soft active:opacity-80">
+            <Ionicons name="chatbubble-ellipses-outline" size={18} color={colors.primary} />
+            <Text size="p2" className="font-bold text-primary">
+              Send Reminder
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              if (!party) return;
+              onRecordPayment({
+                partyId: party.id,
+                partyName: party.name,
+                direction,
+                currentDue: String(balance),
+                phone: party.phone,
+              });
+            }}
+            className="min-h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-secondary active:opacity-85">
+            <Ionicons name="wallet-outline" size={18} color={colors.highlight} />
+            <Text size="p2" className="font-bold text-white">
+              Record Payment
+            </Text>
+          </Pressable>
+        </View>
+      </ScreenFooter>
     </ScreenContainer>
   );
 };

@@ -1,48 +1,20 @@
-# Theme & Dark Mode Support Rules
+# Theme, Dark Mode, Spacing & Typography Rules (`bahihisab-app`)
 
-This app supports dynamic Light and Dark modes. Breaking dark mode or hardcoding colors is strictly forbidden.
+## 1. Theme-Based Classes Only (Light & Dark Mode Parity)
+- Never hardcode raw hex colors (`#fff`, `#000`, `bg-[#...]`, `text-black`, `bg-white`, `bg-black`) for layouts, cards, inputs, or text.
+- Always use semantic NativeWind tokens: `bg-background`, `bg-card`, `bg-muted`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, `bg-secondary`, `bg-highlight`, `text-highlight-foreground`, `bg-emerald-soft`, `bg-warning-soft`, `bg-error-soft`.
+- *(Only exception: QR code quiet zone uses `bg-white` so dark-mode scanning remains reliable.)*
+- Pass colors from `useTheme()` to `<Ionicons>`, SVGs, `RefreshControl`, and native props.
+- Always merge conditional classes with `cn(...)` from `@/utils/cn`.
 
-## 1. Golden Rules of Theming
-1. **Never use raw color hexes in layout classes**:
-   - ❌ FORBIDDEN: `className="bg-white"`, `className="bg-black"`, `className="bg-[#141414]"`, `className="text-black"`
-   -  MANDATORY: `className="bg-background"`, `className="bg-card"`, `className="text-foreground"`, `className="text-muted-foreground"`
-2. **Never hardcode inline styles for theme colors**:
-   - Use `useTheme()` when passing colors to SVG icons, Lucide/Ionicons, or React Native props:
-     ```typescript
-     import { useTheme } from '@/core/hooks/useTheme';
-     const { colors, isDark } = useTheme();
-     <Icon color={isDark ? colors.white : colors.gray[800]} />
-     ```
+## 2. Stitch v2 Design Parity
+- Visual reference for all 27 screens: `bahihisab-monorepo/docs/row/v2/stitch_bahihisab_pos_app_ui 2/`.
+- Match layout, hierarchy, and spacing from the v2 HTML prototypes, **mapping all colors to semantic theme tokens** for crisp Light & Dark mode contrast.
 
-## 2. NativeWind Semantic Classes Map
+## 3. Standard Tailwind Spacing Only (No Arbitrary Pixel Classes)
+- Do **NOT** use `p-[20px]`, `px-[14px]`, `mt-[6px]`, `h-[52px]`, `text-[11px]`.
+- Always use standard Tailwind scale tokens (`p-5`, `px-3.5`, `mt-1.5`, `min-h-12`). Add a semantic token first if a value is genuinely missing.
 
-| UI Role | NativeWind Utility Class | Resolves Light | Resolves Dark |
-| :--- | :--- | :--- | :--- |
-| **Main Screen Background** | `bg-background` | `#FFFFFF` | `#141414` |
-| **Card / Surface** | `bg-card` | `#FFFFFF` | `#1E1E1E` |
-| **Input Background** | `bg-input` | `#EEEEEE` | `#1E1E1E` |
-| **Secondary Container** | `bg-muted` | `#F5F5F5` | `#1E1E1E` |
-| **Primary Text** | `text-foreground` | `#141414` | `#FFFFFF` |
-| **Secondary / Subtext** | `text-muted-foreground` | `#757575` | `#8E8E93` |
-| **Border / Divider** | `border-border` | `#E0E0E0` | `#38383A` |
-| **Brand Primary Button** | `bg-primary text-primary-foreground` | `#00AF66` (White text) | `#00AF66` (White text) |
-| **Error / Destructive** | `bg-error text-primary-foreground` | `#F75555` | `#F75555` |
-
-## 3. Financial Category Tokens
-Always use tokens from `colors.finance` located in `@/core/theme/colors`:
-- `colors.finance.expense` / `expenseSoft` (`#F75555`)
-- `colors.finance.income` / `incomeSoft` (`#00AF66`)
-- `colors.finance.investment` / `investmentSoft` (`#1A96F0`)
-- `colors.finance.loan` / `loanSoft` (`#FF981F`)
-- `colors.finance.settlement` / `settlementSoft` (`#00BCD4`)
-
-## 4. Class Name Merging
-Always wrap combined or conditional class strings with `cn(...)` from `@/utils/cn`:
-```tsx
-import { cn } from '@/utils/cn';
-
-<View className={cn(
-  "p-4 rounded-2xl bg-card border border-border",
-  isSelected && "border-primary bg-primary/10"
-)} />
-```
+## 4. Typography via `<Text size="...">` Prop Only
+- Always use `@/components/ui/atoms/Text` with the `size` prop (`d1`, `d2`, `h1`–`h4`, `s1`, `s2`, `p1`, `b1`, `p2`, `b2`, `l1`, `c1`, `l2`, `l3`).
+- Never pass `text-xs`, `text-sm`, `text-lg`, or `text-[...px]` in `className`.

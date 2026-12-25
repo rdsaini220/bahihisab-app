@@ -16,6 +16,13 @@ export interface CreateInvoicePayload {
   payment_mode: PaymentMode;
   payment_status?: PaymentStatus;
   allow_negative_stock?: boolean;
+  doc_type?: 'bill' | 'estimate' | 'sales_return';
+  price_tier?: 'retail' | 'wholesale';
+  party_id?: string | null;
+  paid_amount?: string;
+  due_date?: string | null;
+  promised_date?: string | null;
+  valid_until?: string | null;
   items: Array<{
     product_id?: string | null;
     batch_id?: string | null;
@@ -29,7 +36,13 @@ export interface CreateInvoicePayload {
   }>;
 }
 
-export function useInvoices(filters?: { search?: string; limit?: number; offset?: number }) {
+export function useInvoices(filters?: {
+  search?: string;
+  doc_type?: 'bill' | 'estimate' | 'sales_return';
+  party_id?: string;
+  limit?: number;
+  offset?: number;
+}) {
   return useAppQuery<InvoiceListResponse>({
     queryKey: posQueryKeys.invoices.list(filters),
     endpoint: '/invoices',
@@ -65,6 +78,23 @@ export function useUpdatePaymentStatus() {
     showSuccessToast: true,
     showErrorToast: true,
     successMessage: 'Payment status updated',
+  });
+}
+
+export function useConvertEstimateToBill() {
+  return useAppMutation<Invoice, { invoiceId: string; payment_mode?: PaymentMode }>({
+    endpoint: (vars) =>
+      `/invoices/${vars.invoiceId}/convert-to-bill?payment_mode=${vars.payment_mode ?? 'upi'}`,
+    method: 'POST',
+    invalidateKeys: [
+      posQueryKeys.invoices.all,
+      posQueryKeys.products.all,
+      posQueryKeys.parties.all,
+      ['pos', 'reports'],
+    ],
+    showSuccessToast: true,
+    showErrorToast: true,
+    successMessage: 'Estimate converted to Cash Memo!',
   });
 }
 

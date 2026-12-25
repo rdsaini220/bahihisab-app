@@ -45,20 +45,25 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
   const { normalScrollStyle } = useSafeAreaPadding();
   const [qrTab, setQrTab] = useState<QrTab>('upi');
   const [selectedMode, setSelectedMode] = useState<PaymentMode>('upi');
+  const [checkoutStatus, setCheckoutStatus] = useState<'paid' | 'partial' | 'pending'>('paid');
 
   const query = useInvoice(invoiceId);
   const updateStatus = useUpdatePaymentStatus();
   const invoice = query.data;
 
   const handleMarkPaidAndNewBill = async () => {
-    if (invoice && invoice.payment_status !== 'paid') {
-      try {
-        await updateStatus.mutateAsync({
-          invoiceId: invoice.id,
-          payment_status: selectedMode === 'udhar' ? 'pending' : 'paid',
-        });
-      } catch {
-        // Proceed even if offline; sync handles state later
+    if (invoice) {
+      const targetStatus =
+        selectedMode === 'udhar' ? 'pending' : checkoutStatus;
+      if (invoice.payment_status !== targetStatus) {
+        try {
+          await updateStatus.mutateAsync({
+            invoiceId: invoice.id,
+            payment_status: targetStatus,
+          });
+        } catch {
+          // Proceed even if offline; sync handles state later
+        }
       }
     }
     onDoneNewBill();
@@ -90,11 +95,11 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
 
   return (
     <ScreenContainer>
-      <Header title="Invoice Ready" showBackButton />
+      <Header title="Cash Memo Ready" showBackButton />
 
       <ScrollView contentContainerStyle={normalScrollStyle}>
         <AppContainer className="gap-4 pt-3">
-          {/* Soft Emerald Ready Strip (matches HTML #6) */}
+          {/* Soft Emerald Ready Strip (matches Stitch v2 Cash Memo) */}
           <View className="flex-row items-center justify-between rounded-2xl border border-primary/20 bg-emerald-soft p-4">
             <View className="flex-1 flex-row items-center gap-3 pr-2">
               <Ionicons name="checkmark-circle" size={28} color={colors.successDark} />
@@ -103,10 +108,11 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
                   size="p2"
                   className="font-bold text-foreground"
                   style={{ fontVariant: ['tabular-nums'] }}>
-                  {invoice.invoice_number} Ready
+                  Cash Memo {invoice.invoice_number}
                 </Text>
                 <Text size="c1" variant="muted">
-                  {invoice.items.length} item(s) • Tax included
+                  {invoice.items.length} item(s) •{' '}
+                  {Number(invoice.tax_amount) > 0 ? 'Tax included' : 'Non-GST Bill'}
                 </Text>
               </View>
             </View>
@@ -189,6 +195,37 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
                   : 'Shop UPI ID not configured yet'
                 : invoice.qr?.preview_url ?? `${BRAND_CONFIG.invoicePreviewBaseUrl}/${invoice.id}`}
             </Text>
+          </View>
+
+          {/* Payment Status Pills (Paid / Partial / Udhar) */}
+          <View className="flex-row gap-2">
+            {(
+              [
+                { key: 'paid', label: 'Paid' },
+                { key: 'partial', label: 'Partial' },
+                { key: 'pending', label: 'Udhar' },
+              ] as const
+            ).map((s) => {
+              const active = checkoutStatus === s.key;
+              return (
+                <Pressable
+                  key={s.key}
+                  onPress={() => {
+                    setCheckoutStatus(s.key);
+                    if (s.key === 'pending') setSelectedMode('udhar');
+                  }}
+                  className={cn(
+                    'min-h-10 flex-1 items-center justify-center rounded-full border active:opacity-80',
+                    active ? 'border-secondary bg-secondary' : 'border-border bg-card'
+                  )}>
+                  <Text
+                    size="c1"
+                    className={cn('font-bold', active ? 'text-white' : 'text-foreground')}>
+                    {s.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
 
           {/* Payment Mode Selector */}

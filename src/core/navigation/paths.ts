@@ -33,6 +33,7 @@ export const PATHS = {
     QUICK_ADD: '/(protected)/billing/quick-add' as const,
     CHECKOUT: '/(protected)/billing/checkout' as const,
     INVOICES: '/(protected)/billing/invoices' as const,
+    ESTIMATES_RETURNS: '/(protected)/billing/estimates-returns' as const,
   },
   PRODUCTS: {
     FORM: '/(protected)/products/form' as const,
@@ -40,8 +41,10 @@ export const PATHS = {
   },
   WASTE: '/(protected)/waste' as const,
   PURCHASES: {
+    LIST: '/(protected)/purchases' as const,
     OCR: '/(protected)/purchases/ocr' as const,
   },
+  NOTIFICATIONS: '/(protected)/notifications' as const,
   QR: {
     SCAN: '/(protected)/qr/scan' as const,
   },

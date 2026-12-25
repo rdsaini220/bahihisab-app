@@ -108,10 +108,12 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
   const activeShop = useShopStore((s) => s.activeShop);
   const items = useCartStore((s) => s.items);
   const paymentMode = useCartStore((s) => s.paymentMode);
+  const priceTier = useCartStore((s) => s.priceTier);
   const billDiscountAmount = useCartStore((s) => s.billDiscountAmount);
   const addProduct = useCartStore((s) => s.addProduct);
   const incrementQty = useCartStore((s) => s.incrementQty);
   const decrementQty = useCartStore((s) => s.decrementQty);
+  const setPriceTier = useCartStore((s) => s.setPriceTier);
   const getSummary = useCartStore((s) => s.getSummary);
   const clearCart = useCartStore((s) => s.clearCart);
   const enqueueInvoice = useOfflineQueueStore((s) => s.enqueueInvoice);
@@ -194,12 +196,14 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
     }
   }, [handleLookupAndAdd]);
 
-  const handleGenerateBill = async () => {
+  const handleGenerateBill = async (docType: 'bill' | 'estimate' = 'bill') => {
     if (items.length === 0) return;
     const syncId = generateClientSyncId();
     const payload = {
       client_sync_id: syncId,
       payment_mode: paymentMode,
+      doc_type: docType,
+      price_tier: priceTier,
       bill_discount_amount: billDiscountAmount,
       items: items.map((it) => ({
         product_id: it.productId,
@@ -217,9 +221,14 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
     try {
       const inv = await createInvoice.mutateAsync(payload);
       clearCart();
-      onCheckoutCreated(inv.id);
+      if (docType === 'estimate') {
+        toast.success(`Estimate ${inv.invoice_number} saved (no stock deducted)`);
+        onBack();
+      } else {
+        onCheckoutCreated(inv.id);
+      }
     } catch {
-      if (activeShop?.id) {
+      if (activeShop?.id && docType === 'bill') {
         enqueueInvoice(activeShop.id, syncId, payload);
         clearCart();
         toast.info('Saved offline — will sync automatically when online.');
@@ -348,18 +357,40 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
 
       {/* Live Cart */}
       <View className="flex-1 bg-background px-4 pt-3">
-        <View className="mb-3 flex-row items-center justify-between">
+        <View className="mb-3 flex-row items-center justify-between gap-2">
           <Text size="s2" className="font-bold text-foreground">
             Current Bill ({items.length})
           </Text>
-          <Pressable
-            onPress={onOpenQuickAdd}
-            className="flex-row items-center gap-1 rounded-full bg-emerald-soft px-3 py-1.5 active:opacity-70">
-            <Ionicons name="add" size={16} color={colors.primary} />
-            <Text size="c1" variant="primary" className="font-bold">
-              Quick Add
-            </Text>
-          </Pressable>
+          <View className="flex-row items-center gap-2">
+            {/* V2 2-Tier Retail / Wholesale Toggle */}
+            <View className="flex-row rounded-full border border-border bg-muted p-0.5">
+              {(['retail', 'wholesale'] as const).map((tier) => {
+                const active = priceTier === tier;
+                return (
+                  <Pressable
+                    key={tier}
+                    onPress={() => setPriceTier(tier)}
+                    className={`rounded-full px-2.5 py-1 ${active ? 'bg-secondary' : ''}`}>
+                    <Text
+                      size="c1"
+                      className={`font-bold capitalize ${
+                        active ? 'text-white' : 'text-muted-foreground'
+                      }`}>
+                      {tier === 'retail' ? 'Retail' : 'Whlsl'}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Pressable
+              onPress={onOpenQuickAdd}
+              className="flex-row items-center gap-1 rounded-full bg-emerald-soft px-3 py-1.5 active:opacity-70">
+              <Ionicons name="add" size={16} color={colors.primary} />
+              <Text size="c1" variant="primary" className="font-bold">
+                Quick Add
+              </Text>
+            </Pressable>
+          </View>
         </View>
 
         <ScrollView>
@@ -383,17 +414,27 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
       </View>
 
       <ScreenFooter variant="card">
-        <View className="flex-row items-center justify-between gap-4">
+        <View className="flex-row items-center justify-between gap-2.5">
           <View>
             <Text size="c1" variant="muted">
-              Total Payable
+              {priceTier === 'wholesale' ? 'Wholesale' : 'Total'}
             </Text>
             <MoneyText amount={summary.totalAmount} size="h4" className="font-bold text-foreground" />
           </View>
           <Pressable
-            onPress={handleGenerateBill}
+            onPress={() => void handleGenerateBill('estimate')}
             disabled={items.length === 0 || createInvoice.isPending}
-            className={`min-h-14 flex-1 items-center justify-center rounded-2xl bg-highlight px-5 active:opacity-80 ${
+            className={`min-h-14 items-center justify-center rounded-2xl border border-border bg-card px-3.5 active:opacity-80 ${
+              items.length === 0 ? 'opacity-50' : ''
+            }`}>
+            <Text size="c1" className="font-bold text-foreground">
+              Estimate
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => void handleGenerateBill('bill')}
+            disabled={items.length === 0 || createInvoice.isPending}
+            className={`min-h-14 flex-1 items-center justify-center rounded-2xl bg-highlight px-4 active:opacity-80 ${
               items.length === 0 ? 'opacity-50' : ''
             }`}>
             <Text size="p1" className="font-bold text-highlight-foreground">

@@ -7,20 +7,17 @@ interface PaginationDotsProps {
   currentIndex: number;
 }
 
-export const PaginationDots: React.FC<PaginationDotsProps> = ({
-  slidesCount,
-  currentIndex,
-}) => {
+export const PaginationDots: React.FC<PaginationDotsProps> = ({ slidesCount, currentIndex }) => {
   return (
-    <View className="flex-row justify-center items-center space-x-2.5">
+    <View className="flex-row items-center justify-center gap-2">
       {Array.from({ length: slidesCount }).map((_, index) => {
         const isActive = currentIndex === index;
         return (
           <View
             key={index}
             className={cn(
-              'h-2 rounded-full transition-all duration-300 will-change-variable',
-              isActive ? 'w-6 bg-primary' : 'w-2 bg-muted'
+              'h-2 rounded-full',
+              isActive ? 'w-7 bg-primary' : 'w-2 bg-border'
             )}
           />
         );

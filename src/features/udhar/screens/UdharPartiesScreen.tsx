@@ -5,11 +5,12 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  TextInput,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
+import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
@@ -187,21 +188,21 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
 
   return (
     <ScreenContainer>
-      <AppContainer className="flex-1 pt-2">
-        {/* Header */}
-        <View className="mb-4 flex-row items-center justify-between">
-          <Text size="h3" className="font-bold text-foreground">
-            Udhar & Parties
-          </Text>
+      <Header
+        title="Udhar & Parties"
+        showBackButton={false}
+        rightActions={
           <Pressable
             onPress={() => setIsAddOpen(true)}
-            className="min-h-10 flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-80">
+            className="min-h-9 flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-80">
             <Ionicons name="add" size={16} color={colors.highlight} />
             <Text size="c1" className="font-bold text-white">
               Add Party
             </Text>
           </Pressable>
-        </View>
+        }
+      />
+      <AppContainer className="flex-1 pt-3">
 
         {/* 2-Column Hero KPIs */}
         <View className="mb-4 flex-row gap-3">
@@ -273,21 +274,17 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
           })}
         </ScrollView>
 
-        {/* Search */}
-        <View className="mb-3 min-h-11 flex-row items-center gap-2 rounded-xl border border-border bg-card px-3">
-          <Ionicons name="search-outline" size={18} color={colors.mutedForeground} />
-          <TextInput
+        {/* Search using global <Input /> */}
+        <View className="mb-3">
+          <Input
             value={search}
             onChangeText={setSearch}
             placeholder="Search name or mobile number..."
-            placeholderTextColor={colors.mutedForeground}
-            className="flex-1 py-2 text-sm text-foreground"
+            leftIcon="search-outline"
+            rightIcon={search.length > 0 ? 'close-circle' : undefined}
+            onRightIconPress={search.length > 0 ? () => setSearch('') : undefined}
+            className="min-h-12"
           />
-          {search.length > 0 && (
-            <Pressable onPress={() => setSearch('')}>
-              <Ionicons name="close-circle" size={18} color={colors.mutedForeground} />
-            </Pressable>
-          )}
         </View>
 
         {/* List */}

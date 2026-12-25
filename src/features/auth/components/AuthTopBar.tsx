@@ -12,8 +12,8 @@ interface AuthTopBarProps {
 export const AuthTopBar: React.FC<AuthTopBarProps> = ({ rightButtonText, onRightButtonPress }) => {
   return (
     <View className="w-full flex-row items-center justify-between bg-transparent pb-2">
-      {/* Left side: Real BahiHisab Concept C Logo */}
-      <View className="border-border h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border bg-white p-1.5">
+      {/* Left side: Theme-aware BahiHisab Concept C Logo */}
+      <View className="h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border border-border bg-card p-1.5">
         <LogoSVG width={34} height={34} />
       </View>
 
@@ -21,8 +21,8 @@ export const AuthTopBar: React.FC<AuthTopBarProps> = ({ rightButtonText, onRight
       {rightButtonText && onRightButtonPress ? (
         <AppPressable
           onPress={onRightButtonPress}
-          className="bg-card border-border rounded-full border px-5 py-2.5">
-          <Text variant="default" size="p2" className="text-foreground font-bold">
+          className="rounded-full border border-border bg-card px-5 py-2.5">
+          <Text variant="default" size="p2" className="font-bold text-foreground">
             {rightButtonText}
           </Text>
         </AppPressable>

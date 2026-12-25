@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/atoms/Button';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { toast } from '@/components/primitives/toast';
+import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useCreateParty } from '../api/useUdharApi';
 import type { PartyType } from '../types';
@@ -27,7 +29,8 @@ export const AddPartyModal: React.FC<AddPartyModalProps> = ({
   onClose,
   onCreated,
 }) => {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  const { footerBottomPadding } = useSafeAreaPadding();
   const createParty = useCreateParty();
 
   const [partyType, setPartyType] = useState<PartyType>(defaultType);
@@ -66,9 +69,12 @@ export const AddPartyModal: React.FC<AddPartyModalProps> = ({
     <Modal visible={visible} transparent animationType="slide" onRequestClose={handleClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1 justify-end bg-black/50">
+        style={{ backgroundColor: isDark ? 'rgba(0,0,0,0.78)' : 'rgba(0,0,0,0.55)' }}
+        className="flex-1 justify-end">
         <Pressable className="flex-1" onPress={handleClose} />
-        <View className="rounded-t-3xl border-t border-border bg-card px-5 pb-8 pt-4">
+        <View
+          style={{ paddingBottom: Math.max(footerBottomPadding, 20) }}
+          className="rounded-t-3xl border-t border-border bg-card px-5 pt-4">
           <View className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
           <View className="mb-4 flex-row items-center justify-between">
             <Text size="s2" className="font-bold text-foreground">
@@ -106,43 +112,40 @@ export const AddPartyModal: React.FC<AddPartyModalProps> = ({
 
           <View className="gap-3">
             <View>
-              <Text size="c1" variant="muted" className="mb-1 font-semibold">
+              <Text size="c1" variant="muted" className="mb-1.5 font-semibold">
                 Party Name *
               </Text>
-              <TextInput
+              <Input
                 value={name}
                 onChangeText={setName}
                 placeholder="e.g. Sunita Devi or Sharma Traders"
-                placeholderTextColor={colors.mutedForeground}
-                className="min-h-12 rounded-xl border border-border bg-background px-4 text-base text-foreground"
+                leftIcon="person-outline"
               />
             </View>
 
             <View>
-              <Text size="c1" variant="muted" className="mb-1 font-semibold">
+              <Text size="c1" variant="muted" className="mb-1.5 font-semibold">
                 Mobile Number (for WhatsApp reminders)
               </Text>
-              <TextInput
+              <Input
                 value={phone}
                 onChangeText={setPhone}
                 placeholder="98765 43210"
                 keyboardType="phone-pad"
                 maxLength={14}
-                placeholderTextColor={colors.mutedForeground}
-                className="min-h-12 rounded-xl border border-border bg-background px-4 text-base text-foreground"
+                leftIcon="call-outline"
               />
             </View>
 
             <View>
-              <Text size="c1" variant="muted" className="mb-1 font-semibold">
+              <Text size="c1" variant="muted" className="mb-1.5 font-semibold">
                 Address / Note (Optional)
               </Text>
-              <TextInput
+              <Input
                 value={address}
                 onChangeText={setAddress}
                 placeholder="Main Market, Shop #4"
-                placeholderTextColor={colors.mutedForeground}
-                className="min-h-12 rounded-xl border border-border bg-background px-4 text-base text-foreground"
+                leftIcon="location-outline"
               />
             </View>
 

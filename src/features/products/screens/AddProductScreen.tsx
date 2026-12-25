@@ -53,6 +53,7 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
   const [isLoose, setIsLoose] = useState(false);
   const [purchasePrice, setPurchasePrice] = useState('');
   const [sellingPrice, setSellingPrice] = useState('');
+  const [wholesalePrice, setWholesalePrice] = useState('');
   const [mrp, setMrp] = useState('');
   const [taxRate, setTaxRate] = useState('0');
   const [openingStock, setOpeningStock] = useState('0');
@@ -73,6 +74,7 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
     setIsLoose(Boolean(p.is_loose_item));
     setPurchasePrice(p.purchase_price ?? '');
     setSellingPrice(p.selling_price ?? '');
+    setWholesalePrice(p.wholesale_price ?? '');
     setMrp(p.mrp ?? '');
     setTaxRate(String(Number(p.tax_rate ?? 0)));
     setLowStockAlert(p.low_stock_threshold ?? '5');
@@ -116,6 +118,7 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
       is_loose_item: isLoose,
       purchase_price: purchasePrice.trim() || '0.00',
       selling_price: sellingPrice.trim(),
+      wholesale_price: wholesalePrice.trim() || null,
       mrp: mrp.trim() || null,
       tax_rate: taxRate,
       low_stock_threshold: lowStockAlert.trim() || '5.000',
@@ -258,6 +261,20 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
                 className={inputClass}
               />
             </View>
+          </View>
+
+          <View className="gap-1.5">
+            <Text size="l1" className="font-semibold text-foreground">
+              Wholesale Price (₹) <Text size="c1" variant="muted">(Optional — 2-Tier Pricing)</Text>
+            </Text>
+            <TextInput
+              value={wholesalePrice}
+              onChangeText={setWholesalePrice}
+              keyboardType="decimal-pad"
+              placeholder="Auto-used when Wholesale toggle is ON"
+              placeholderTextColor={placeholderColor}
+              className={inputClass}
+            />
           </View>
 
           <View className="gap-1.5">

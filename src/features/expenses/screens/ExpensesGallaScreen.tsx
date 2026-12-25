@@ -10,8 +10,10 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@/components/ui/atoms/Text';
 import { toast } from '@/components/primitives/toast';
+import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useCloseGalla, useExpenses, useGallaToday, useOpenGalla } from '../api/useExpensesApi';
 import { AddExpenseModal, EXPENSE_CATEGORIES } from '../components/AddExpenseModal';
@@ -29,6 +31,7 @@ function fmtMoney(val?: string | number | null): string {
 
 export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack }) => {
   const { colors } = useTheme();
+  const { normalScrollStyle } = useSafeAreaPadding();
   const [activeTab, setActiveTab] = useState<'galla' | 'expenses'>('galla');
   const [expRange, setExpRange] = useState<ExpenseRange>('month');
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -119,19 +122,10 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
 
   return (
     <ScreenContainer>
-      <AppContainer className="flex-1 pt-2">
-        {/* Top Bar */}
-        <View className="mb-4 flex-row items-center justify-between">
-          <View className="flex-row items-center gap-3">
-            <Pressable
-              onPress={onBack}
-              className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card active:opacity-70">
-              <Ionicons name="arrow-back" size={20} color={colors.foreground} />
-            </Pressable>
-            <Text size="h3" className="font-bold text-foreground">
-              Expenses & Galla
-            </Text>
-          </View>
+      <Header
+        title="Expenses & Galla"
+        onBackPress={onBack}
+        rightActions={
           <Pressable
             onPress={() => setIsAddOpen(true)}
             className="min-h-9 flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-80">
@@ -140,7 +134,9 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
               Expense
             </Text>
           </Pressable>
-        </View>
+        }
+      />
+      <AppContainer className="flex-1 pt-3">
 
         {/* Segmented Tabs */}
         <View className="mb-4 flex-row rounded-full border border-border bg-muted p-1">
@@ -170,7 +166,7 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({ onBack
 
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 40 }}
+          contentContainerStyle={normalScrollStyle}
           refreshControl={
             <RefreshControl
               refreshing={gallaQuery.isRefetching || listExpQuery.isRefetching}

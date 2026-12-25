@@ -1,48 +1,29 @@
-# Architecture & Folder Structure Guidelines
+# Architecture & Feature-Based Folder Structure (`bahihisab-app`)
 
-All code in `bahipen-app` must strictly follow this folder hierarchy and separation of concerns.
+All code in `bahihisab-app` follows a strict feature-based architecture aligned with `AGENTS.md`.
 
-## 1. Directory Structure Overview
+## 1. Root Layout
+- `app/` — **Thin Expo Router routes ONLY.** Each route file must only read params, bind navigation callbacks, and render a screen from `@/features/<feature>/screens/*`. No business logic, form state, or direct API calls in `app/`.
+- `src/components/` — Global, domain-agnostic UI (`ui/atoms`, `ui/molecules`, `ui/organisms`, `ui/templates`, `feedback`, `primitives`, `pos`).
+- `src/core/` — Singleton config, hooks (`useTheme`, `useSafeAreaPadding`, `useAppQuery`, `useAppQClient`), stores, theme, navigation (`paths.ts`, `routes.ts`).
+- `src/features/` — Self-contained business modules.
+- `src/types/` — Shared global types (`common.ts`, `pos.ts`).
+- `src/utils/` — Pure shared helpers (`cn.ts`, `money.ts`, `barcode.ts`, `whatsapp.ts`, `scannerClassifier.ts`).
 
-```
-src/
-├── components/                 # Global, domain-agnostic UI elements
-│   ├── feedback/               # UI states (EmptyState, ErrorState, LoadingState, OfflineState)
-│   ├── forms/                  # Form inputs (OtpInput, Inputs, Select)
-│   ├── primitives/             # Low-level primitives (modal, bottom-sheet, toast, alert-dialog)
-│   └── ui/                     # Design tokens & templates
-│       ├── atoms/              # Text, Button, Input, Icon, Avatar, Badge, Spinner, Divider
-│       ├── molecules/          # SearchBar, FilterBar, MetricCard, UserTile
-│       ├── organisms/          # Header, DatePickerModal, MainTabs
-│       └── templates/          # ScreenContainer, AppContainer, ScreenFooter, ScrollContainer, KeyboardContainer
-├── core/                       # App foundation, singleton services & global state
-│   ├── config/                 # React Query configuration and policies
-│   ├── constants/              # Global constants, query keys, layout metrics (SAFE_AREA_CONFIG)
-│   ├── hooks/                  # Global hooks (useTheme, useSafeAreaPadding, useAppQuery, useAppQClient, etc.)
-│   ├── lib/                    # HTTP client (axios instance), logger
-│   ├── navigation/             # Type-safe routing (routes.ts, paths.ts)
-│   ├── providers/              # React context providers (ThemeProvider, etc.)
-│   ├── store/                  # Zustand stores (auth.store, ocr.store, ui.store)
-│   └── theme/                  # Design tokens, color palette, radius
-├── features/                   # Self-contained business modules
-└── types/                      # Shared TypeScript definitions
-```
-
-## 2. Feature Structure Rules
-
-Each business domain resides inside `src/features/<feature-name>/` and must be structured as follows:
-
-```
+## 2. Mandatory Feature Folder Structure
+Every feature under `src/features/<feature-name>/` organizes files cleanly:
+```text
 src/features/<feature-name>/
-├── components/      # UI components exclusive to this feature
-├── screens/         # Screens linked to expo-router
-├── hooks/           # Domain hooks, queries, and mutations
-├── types/           # Domain-specific TypeScript models
-└── utils/           # Math calculations, string formatters, helpers
+├── api/          # useAppQuery / useAppMutation endpoint hooks
+├── components/   # Reusable feature-scoped UI components
+├── screens/      # Screen views (ONLY these imported by app/ routes)
+├── schemas/      # Zod validation schemas for forms & payloads
+├── types/        # Feature types & z.infer<typeof ...> schema types
+├── hooks/        # Domain/business logic hooks (never duplicate global hooks!)
+└── utils/        # Pure helpers, formatters, mappers
 ```
 
-### Prohibitions
-1. **Never put feature-specific UI in `src/components/`**: Only reusable, domain-agnostic widgets belong in `src/components/`.
-2. **Never duplicate global UI components**: Always check `src/components/ui/atoms/`, `src/components/ui/templates/`, and `src/components/feedback/` before creating new inputs, buttons, containers, or state views.
-3. **Circular Dependencies**: Features should communicate via global hooks, stores, or navigation routes. Never make deep cross-imports into private internal directories of other features.
-4. **Templates Mandatory**: All new screens must use `<ScreenContainer>` as the root and `<ScreenFooter>` for fixed bottom CTA buttons.
+## 3. Code Hygiene & Limits
+- **Max 500 lines per file:** Split larger screens/modules cleanly into `components/`, `hooks/`, `schemas/`, and `utils/`.
+- **Zero Duplication:** Reuse global components and global hooks (`src/core/hooks/`). If the same UI block is used twice, extract a reusable component.
+- **No Deep Cross-Feature Imports:** Features communicate via navigation routes, shared stores, or global components/hooks.

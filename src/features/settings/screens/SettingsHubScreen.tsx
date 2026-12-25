@@ -14,6 +14,9 @@ type SettingsMenuTarget =
   | 'reports'
   | 'insights'
   | 'expenses'
+  | 'estimates'
+  | 'purchases'
+  | 'notifications'
   | 'shop_profile'
   | 'team'
   | 'invoice_designer'
@@ -35,12 +38,15 @@ const MENU_ITEMS: Array<{
   { key: 'reports', title: 'Reports & P&L', subtitle: 'Sales, waterfall profit, GST & chart', icon: 'stats-chart-outline' },
   { key: 'insights', title: 'Smart Insights & Aging', subtitle: 'Top items, slow stock & Udhar aging', icon: 'bulb-outline' },
   { key: 'expenses', title: 'Expenses & Galla Match', subtitle: 'Daily shop kharch & cash drawer close', icon: 'wallet-outline' },
+  { key: 'estimates', title: 'Estimates & Returns', subtitle: 'Quotes, convert to bill & returns', icon: 'document-text-outline' },
+  { key: 'purchases', title: 'Purchase History', subtitle: 'Supplier bills, dues & returns', icon: 'receipt-outline' },
+  { key: 'notifications', title: 'Notifications Center', subtitle: 'Udhar due, stock & system alerts', icon: 'notifications-outline' },
   { key: 'shop_profile', title: 'Shop Profile & UPI', subtitle: 'Name, GSTIN, UPI ID & vertical', icon: 'storefront-outline' },
   { key: 'team', title: 'Team & Roles', subtitle: 'Add cashiers & manage permissions', icon: 'people-outline' },
   { key: 'invoice_designer', title: 'Invoice Designer', subtitle: '58mm / 80mm / A4 / Minimal', icon: 'color-palette-outline' },
   { key: 'printer', title: 'Bluetooth Thermal Printer', subtitle: 'Pair & test ESC/POS printer', icon: 'print-outline' },
   { key: 'subscription', title: 'Subscription & Plan', subtitle: 'Upgrade & manage monthly limits', icon: 'card-outline' },
-  { key: 'alerts', title: 'Stock Alerts', subtitle: 'Expiring soon & low stock rules', icon: 'notifications-outline' },
+  { key: 'alerts', title: 'Stock Alerts', subtitle: 'Expiring soon & low stock rules', icon: 'warning-outline' },
 ];
 
 export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({

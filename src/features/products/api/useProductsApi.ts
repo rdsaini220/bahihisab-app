@@ -31,6 +31,7 @@ export interface ProductCreatePayload {
   is_loose_item?: boolean;
   purchase_price?: string;
   selling_price: string;
+  wholesale_price?: string | null;
   mrp?: string | null;
   tax_rate?: string;
   opening_stock?: string;

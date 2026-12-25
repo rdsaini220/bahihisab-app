@@ -5,19 +5,30 @@ import { cn } from '@/utils/cn';
 
 interface AppContainerProps extends ViewProps {
   children?: React.ReactNode;
+  /** Optional centered max-width (e.g. 480 for auth/OTP, 640 for forms) for clean tablet support. */
+  maxWidth?: number;
 }
 
 /**
- * A layout container that provides consistent horizontal padding across the app.
- * Controlled centrally via SAFE_AREA_CONFIG.SCREEN_PADDING_HORIZONTAL.
+ * Universal horizontal layout container.
+ * Controlled centrally via SAFE_AREA_CONFIG.SCREEN_PADDING_HORIZONTAL and supports tablet centering.
  */
-export const AppContainer: React.FC<AppContainerProps> = ({ children, className, style, ...props }) => {
+export const AppContainer: React.FC<AppContainerProps> = ({
+  children,
+  className,
+  style,
+  maxWidth,
+  ...props
+}) => {
   return (
     <View
-      style={[{ paddingHorizontal: SAFE_AREA_CONFIG.SCREEN_PADDING_HORIZONTAL }, style]}
+      style={[
+        { paddingHorizontal: SAFE_AREA_CONFIG.SCREEN_PADDING_HORIZONTAL },
+        maxWidth ? { maxWidth, alignSelf: 'center' } : undefined,
+        style,
+      ]}
       className={cn('w-full', className)}
-      {...props}
-    >
+      {...props}>
       {children}
     </View>
   );

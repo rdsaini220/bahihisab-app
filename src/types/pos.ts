@@ -93,6 +93,7 @@ export interface Product {
   is_loose_item: boolean;
   purchase_price: string;
   selling_price: string;
+  wholesale_price?: string | null;
   mrp?: string | null;
   tax_rate: string;
   stock_qty: string;
@@ -154,6 +155,14 @@ export interface Invoice {
   total_amount: string;
   payment_mode: PaymentMode;
   payment_status: PaymentStatus;
+  doc_type?: 'bill' | 'estimate' | 'sales_return';
+  price_tier?: 'retail' | 'wholesale';
+  party_id?: string | null;
+  paid_amount?: string;
+  due_amount?: string;
+  due_date?: string | null;
+  promised_date?: string | null;
+  valid_until?: string | null;
   upi_uri?: string | null;
   qr?: InvoiceQRInfo | null;
   items: InvoiceItem[];
@@ -171,6 +180,8 @@ export interface CartItem {
   unit: string;
   qty: number;
   unitPrice: string;
+  retailPrice?: string;
+  wholesalePrice?: string | null;
   taxRate: string;
   discountAmount: string;
   inclusiveTax: boolean;
@@ -214,6 +225,13 @@ export interface Purchase {
   ocr_status: OcrStatus;
   ocr_provider?: string | null;
   ocr_confidence_score?: string | null;
+  doc_type?: 'purchase' | 'purchase_return';
+  party_id?: string | null;
+  paid_amount?: string;
+  due_amount?: string;
+  payment_status?: 'paid' | 'partial' | 'pending';
+  due_date?: string | null;
+  planned_pay_date?: string | null;
   items: PurchaseItem[];
   created_at?: string | null;
 }

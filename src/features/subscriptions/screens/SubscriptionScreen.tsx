@@ -45,10 +45,15 @@ export const SubscriptionScreen: React.FC = () => {
 
   const [couponCode, setCouponCode] = useState('');
   const [couponStatus, setCouponStatus] = useState<string | null>(null);
+  const [selectedDuration, setSelectedDuration] = useState<number>(12);
   const [selectedPriceId, setSelectedPriceId] = useState<string | null>(null);
 
   const plans = (plansQuery.data ?? []) as unknown as PlanRow[];
   const activePlanName = String(meQuery.data?.plan_name ?? meQuery.data?.plan_code ?? 'Free');
+  const billsUsed = Number(meQuery.data?.monthly_bills_used ?? 0);
+  const billsLimit = meQuery.data?.monthly_bills_limit as number | null | undefined;
+  const quotaPct = billsLimit && billsLimit > 0 ? Math.min(100, (billsUsed / billsLimit) * 100) : 0;
+  const DURATION_OPTIONS = [0, 1, 3, 6, 9, 12];
   const firstPaidPriceId = plans
     .flatMap((p) => p.prices ?? [])
     .find((pr) => pr.duration_months > 0)?.id;
@@ -109,18 +114,62 @@ export const SubscriptionScreen: React.FC = () => {
           />
         }>
         <AppContainer className="gap-5 pt-3">
-          {/* Current Plan Banner */}
+          {/* Current Plan Banner + Live Quota Bar */}
           <View className="rounded-3xl bg-secondary p-5">
-            <Text size="c1" className="text-highlight">
-              Active Plan
-            </Text>
-            <Text size="h3" className="mt-1 font-bold text-white">
-              {activePlanName}
-            </Text>
-            <Text size="c1" className="mt-1 text-white/75">
+            <View className="flex-row items-center justify-between">
+              <View>
+                <Text size="c1" className="text-highlight">
+                  Active Plan
+                </Text>
+                <Text size="h3" className="mt-1 font-bold text-white">
+                  {activePlanName}
+                </Text>
+              </View>
+              {typeof billsLimit === 'number' && billsLimit > 0 && (
+                <View className="rounded-full bg-white/15 px-3 py-1">
+                  <Text size="c1" className="font-bold text-highlight tabular-nums">
+                    {billsUsed} / {billsLimit} bills
+                  </Text>
+                </View>
+              )}
+            </View>
+            {typeof billsLimit === 'number' && billsLimit > 0 && (
+              <View className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/20">
+                <View
+                  className="h-full rounded-full bg-highlight"
+                  style={{ width: `${quotaPct}%` }}
+                />
+              </View>
+            )}
+            <Text size="c1" className="mt-2 text-white/75">
               Your bills &amp; stock data are never deleted on plan expiry.
             </Text>
           </View>
+
+          {/* V2 Duration Selector Pills (Free / 1M / 3M / 6M / 9M / 12M) */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 8 }}>
+            {DURATION_OPTIONS.map((m) => {
+              const active = selectedDuration === m;
+              return (
+                <Pressable
+                  key={m}
+                  onPress={() => setSelectedDuration(m)}
+                  className={cn(
+                    'min-h-10 items-center justify-center rounded-full border px-4',
+                    active ? 'border-secondary bg-secondary' : 'border-border bg-card'
+                  )}>
+                  <Text
+                    size="c1"
+                    className={cn('font-bold', active ? 'text-white' : 'text-foreground')}>
+                    {m === 0 ? 'Free' : `${m}M`}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
 
           {/* Optional Coupon with Live Validation */}
           <View className="gap-1.5">
@@ -183,7 +232,11 @@ export const SubscriptionScreen: React.FC = () => {
 
                 <View className="gap-2">
                   {(plan.prices ?? [])
-                    .filter((pr) => pr.duration_months > 0)
+                    .filter((pr) =>
+                      selectedDuration === 0
+                        ? pr.duration_months === 0
+                        : pr.duration_months === selectedDuration
+                    )
                     .map((pr) => {
                       const isBuying = checkout.isPending && selectedPriceId === pr.id;
                       return (

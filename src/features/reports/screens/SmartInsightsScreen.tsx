@@ -2,8 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@/components/ui/atoms/Text';
+import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useSmartInsights, type AgingBucketBreakdown } from '../api/useReportsApi';
 
@@ -33,6 +35,7 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
   onOpenStockAlerts,
 }) => {
   const { colors, isDark } = useTheme();
+  const { normalScrollStyle } = useSafeAreaPadding();
   const [agingTarget, setAgingTarget] = useState<'customers' | 'suppliers'>('customers');
   const [activeSection, setActiveSection] = useState<'overview' | 'low_demand' | 'top'>('overview');
 
@@ -61,25 +64,18 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
 
   return (
     <ScreenContainer>
-      <AppContainer className="flex-1 pt-2">
-        {/* Top Bar */}
-        <View className="mb-4 flex-row items-center justify-between">
-          <View className="flex-row items-center gap-3">
-            <Pressable
-              onPress={onBack}
-              className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card active:opacity-70">
-              <Ionicons name="arrow-back" size={20} color={colors.foreground} />
-            </Pressable>
-            <Text size="h3" className="font-bold text-foreground">
-              Smart Insights
-            </Text>
-          </View>
+      <Header
+        title="Smart Insights"
+        onBackPress={onBack}
+        rightActions={
           <View className="rounded-full bg-emerald-soft px-3 py-1">
             <Text size="c1" className="font-bold text-primary">
               {currentMonth}
             </Text>
           </View>
-        </View>
+        }
+      />
+      <AppContainer className="flex-1 pt-3">
 
         {/* Section Tabs */}
         <View className="mb-4 flex-row gap-2">
@@ -113,7 +109,7 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
         ) : (
           <ScrollView
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 40, gap: 16 }}
+            contentContainerStyle={[normalScrollStyle, { gap: 16 }]}
             refreshControl={
               <RefreshControl
                 refreshing={query.isRefetching}

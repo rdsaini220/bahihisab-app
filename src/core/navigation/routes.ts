@@ -102,6 +102,7 @@ export const routes = {
       };
     },
     invoices: PATHS.BILLING.INVOICES,
+    estimatesReturns: PATHS.BILLING.ESTIMATES_RETURNS,
   },
 
   products: {
@@ -123,11 +124,14 @@ export const routes = {
   },
 
   purchases: {
+    list: PATHS.PURCHASES.LIST,
     ocr: (query?: { sharedImageUri?: string }) => ({
       pathname: PATHS.PURCHASES.OCR,
       params: query ?? {},
     }),
   },
+
+  notifications: PATHS.NOTIFICATIONS,
 
   qr: {
     scan: PATHS.QR.SCAN,

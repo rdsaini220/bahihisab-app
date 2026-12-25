@@ -10,6 +10,7 @@ interface CartStoreState {
   billDiscountAmount: string;
   roundToRupee: boolean;
   paymentMode: PaymentMode;
+  priceTier: 'retail' | 'wholesale';
   customerName: string;
   customerPhone: string;
 
@@ -29,6 +30,7 @@ interface CartStoreState {
   setBillDiscount: (amount: string) => void;
   setRoundToRupee: (enabled: boolean) => void;
   setPaymentMode: (mode: PaymentMode) => void;
+  setPriceTier: (tier: 'retail' | 'wholesale') => void;
   setCustomer: (name: string, phone: string) => void;
   getSummary: () => InvoiceSummaryResult;
   getItemCount: () => number;
@@ -40,6 +42,7 @@ export const useCartStore = create<CartStoreState>((set, get) => ({
   billDiscountAmount: '0.00',
   roundToRupee: false,
   paymentMode: 'upi',
+  priceTier: 'retail',
   customerName: '',
   customerPhone: '',
 
@@ -64,7 +67,12 @@ export const useCartStore = create<CartStoreState>((set, get) => ({
             barcode: product.barcode,
             unit: product.unit,
             qty,
-            unitPrice: product.selling_price,
+            unitPrice:
+              state.priceTier === 'wholesale' && product.wholesale_price
+                ? product.wholesale_price
+                : product.selling_price,
+            retailPrice: product.selling_price,
+            wholesalePrice: product.wholesale_price ?? null,
             taxRate: product.tax_rate,
             discountAmount: '0.00',
             inclusiveTax: false,
@@ -142,6 +150,17 @@ export const useCartStore = create<CartStoreState>((set, get) => ({
 
   setPaymentMode: (mode) => set({ paymentMode: mode }),
 
+  setPriceTier: (tier) =>
+    set((state) => ({
+      priceTier: tier,
+      items: state.items.map((it) => {
+        if (!it.retailPrice) return it;
+        const nextPrice =
+          tier === 'wholesale' && it.wholesalePrice ? it.wholesalePrice : it.retailPrice;
+        return { ...it, unitPrice: nextPrice };
+      }),
+    })),
+
   setCustomer: (customerName, customerPhone) => set({ customerName, customerPhone }),
 
   getSummary: () => {
@@ -166,6 +185,7 @@ export const useCartStore = create<CartStoreState>((set, get) => ({
       billDiscountAmount: '0.00',
       roundToRupee: false,
       paymentMode: 'upi',
+      priceTier: 'retail',
       customerName: '',
       customerPhone: '',
     });

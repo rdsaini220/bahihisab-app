@@ -14,6 +14,9 @@ export default function SettingsTabRoute() {
       | 'reports'
       | 'insights'
       | 'expenses'
+      | 'estimates'
+      | 'purchases'
+      | 'notifications'
       | 'shop_profile'
       | 'team'
       | 'invoice_designer'
@@ -30,6 +33,15 @@ export default function SettingsTabRoute() {
         break;
       case 'expenses':
         router.push(routes.expenses.hub);
+        break;
+      case 'estimates':
+        router.push(routes.billing.estimatesReturns);
+        break;
+      case 'purchases':
+        router.push(routes.purchases.list);
+        break;
+      case 'notifications':
+        router.push(routes.notifications);
         break;
       case 'shop_profile':
         router.push(routes.settings.shopProfile);

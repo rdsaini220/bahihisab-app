@@ -1,7 +1,16 @@
 import React, { useState, ComponentProps } from 'react';
-import { View, TextInput, TouchableOpacity, KeyboardTypeOptions } from 'react-native';
+import {
+  KeyboardTypeOptions,
+  Pressable,
+  ReturnKeyTypeOptions,
+  StyleProp,
+  TextInput,
+  TextInputProps,
+  TextStyle,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/core/theme/colors';
+import { useTheme } from '@/core/hooks/useTheme';
 import { cn } from '@/utils/cn';
 
 export interface InputProps {
@@ -17,6 +26,10 @@ export interface InputProps {
   maxLength?: number;
   onFocus?: () => void;
   onBlur?: () => void;
+  onSubmitEditing?: () => void;
+  returnKeyType?: ReturnKeyTypeOptions;
+  textContentType?: TextInputProps['textContentType'];
+  autoComplete?: TextInputProps['autoComplete'];
   editable?: boolean;
 
   // Slots and Icons
@@ -30,6 +43,7 @@ export interface InputProps {
   error?: boolean;
   className?: string;
   inputClassName?: string;
+  inputStyle?: StyleProp<TextStyle>;
   autoFocus?: boolean;
 }
 
@@ -46,6 +60,10 @@ export const Input: React.FC<InputProps> = ({
   maxLength,
   onFocus,
   onBlur,
+  onSubmitEditing,
+  returnKeyType,
+  textContentType,
+  autoComplete,
   editable = true,
   leftIcon,
   rightIcon,
@@ -56,35 +74,43 @@ export const Input: React.FC<InputProps> = ({
   error = false,
   className = '',
   inputClassName = '',
+  inputStyle,
   autoFocus = false,
 }) => {
+  const { colors, isDark } = useTheme();
   const [isFocused, setIsFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const isPassword = secureTextEntry;
   const actualSecureTextEntry = isPassword ? !showPassword : false;
+  const iconColor = isDark ? colors.dark.mutedForeground : colors.mutedForeground;
+  const resolvedPlaceholder =
+    placeholderTextColor ?? (isDark ? colors.dark.mutedForeground : colors.mutedForeground);
 
   return (
     <View
       className={cn(
-        'bg-card h-14 w-full flex-row items-center overflow-hidden rounded-sm border px-4 transition-all',
+        'w-full flex-row items-center gap-2.5 overflow-hidden rounded-2xl border bg-muted px-4',
+        multiline ? 'min-h-24 items-start py-3' : 'min-h-14',
         error ? 'border-error' : isFocused ? 'border-primary' : 'border-border',
+        !editable && 'opacity-60',
         className
       )}>
-      {leftSlot && <View className="mr-2">{leftSlot}</View>}
+      {leftSlot && <View className="shrink-0 justify-center">{leftSlot}</View>}
 
       {leftIcon && (
-        <TouchableOpacity
+        <Pressable
           disabled={!onLeftIconPress}
           onPress={onLeftIconPress}
-          className="mr-2 items-center justify-center">
-          <Ionicons name={leftIcon} size={20} color={colors.gray[600]} />
-        </TouchableOpacity>
+          hitSlop={6}
+          className="shrink-0 items-center justify-center">
+          <Ionicons name={leftIcon} size={20} color={isFocused ? colors.primary : iconColor} />
+        </Pressable>
       )}
 
       <TextInput
         placeholder={placeholder}
-        placeholderTextColor={placeholderTextColor ?? colors.gray[500]}
+        placeholderTextColor={resolvedPlaceholder}
         value={value}
         onChangeText={onChangeText}
         keyboardType={keyboardType}
@@ -95,42 +121,54 @@ export const Input: React.FC<InputProps> = ({
         maxLength={maxLength}
         editable={editable}
         autoFocus={autoFocus}
+        returnKeyType={returnKeyType}
+        textContentType={textContentType}
+        autoComplete={autoComplete}
+        onSubmitEditing={onSubmitEditing}
         onFocus={() => {
           setIsFocused(true);
-          if (onFocus) onFocus();
+          onFocus?.();
         }}
         onBlur={() => {
           setIsFocused(false);
-          if (onBlur) onBlur();
+          onBlur?.();
         }}
         className={cn(
-          'text-foreground h-full flex-1 py-0 font-sans text-base',
-          !editable && 'opacity-60',
+          'min-w-0 flex-1 bg-transparent px-0 font-sans text-base text-foreground',
+          multiline ? 'min-h-18 py-0' : 'py-3',
           inputClassName
         )}
-        style={{ textAlignVertical: multiline ? 'top' : 'center' }}
+        style={[
+          {
+            textAlignVertical: multiline ? 'top' : 'center',
+            includeFontPadding: false,
+          },
+          inputStyle,
+        ]}
       />
 
-      {rightSlot && <View className="ml-2">{rightSlot}</View>}
+      {rightSlot && <View className="shrink-0 justify-center">{rightSlot}</View>}
 
       {isPassword ? (
-        <TouchableOpacity
-          onPress={() => setShowPassword(!showPassword)}
-          className="ml-2 items-center justify-center">
+        <Pressable
+          onPress={() => setShowPassword((prev) => !prev)}
+          hitSlop={6}
+          className="shrink-0 items-center justify-center">
           <Ionicons
             name={showPassword ? 'eye-off-outline' : 'eye-outline'}
             size={20}
-            color={colors.gray[600]}
+            color={iconColor}
           />
-        </TouchableOpacity>
+        </Pressable>
       ) : (
         rightIcon && (
-          <TouchableOpacity
+          <Pressable
             disabled={!onRightIconPress}
             onPress={onRightIconPress}
-            className="ml-2 items-center justify-center">
-            <Ionicons name={rightIcon} size={20} color={colors.gray[600]} />
-          </TouchableOpacity>
+            hitSlop={6}
+            className="shrink-0 items-center justify-center">
+            <Ionicons name={rightIcon} size={20} color={iconColor} />
+          </Pressable>
         )
       )}
     </View>

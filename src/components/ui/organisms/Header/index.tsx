@@ -99,7 +99,7 @@ export const Header: React.FC<HeaderProps> = React.memo(
       if (onNotificationPress) {
         onNotificationPress();
       } else {
-        router.push(routes.products.alerts());
+        router.push(routes.notifications);
       }
     };
 
@@ -173,7 +173,7 @@ export const Header: React.FC<HeaderProps> = React.memo(
                 <Ionicons
                   name="search-outline"
                   size={20}
-                  color={isDark ? colors.white : colors.black}
+                  color={colors.foreground}
                 />
               </TouchableOpacity>
 
@@ -184,7 +184,7 @@ export const Header: React.FC<HeaderProps> = React.memo(
                 <Ionicons
                   name="notifications-outline"
                   size={20}
-                  color={isDark ? colors.white : colors.black}
+                  color={colors.foreground}
                 />
                 {unreadNotifications && (
                   <View className="bg-error border-card absolute top-2.5 right-2.5 h-2.5 w-2.5 rounded-full border-2" />
@@ -211,7 +211,7 @@ export const Header: React.FC<HeaderProps> = React.memo(
                   <Ionicons
                     name="chevron-back"
                     size={20}
-                    color={isDark ? colors.white : colors.black}
+                    color={colors.foreground}
                   />
                 </TouchableOpacity>
               )}

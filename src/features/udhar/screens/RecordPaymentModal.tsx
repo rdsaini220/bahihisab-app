@@ -9,8 +9,10 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@/components/ui/atoms/Text';
+import { Input } from '@/components/ui/atoms/Input';
 import { toast } from '@/components/primitives/toast';
 import { BRAND_CONFIG } from '@/core/config/brand';
+import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
 import { buildPaymentReceiptText, openWhatsAppMessage } from '@/utils/whatsapp';
@@ -44,7 +46,8 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   purchaseId,
   onClose,
 }) => {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  const { footerBottomPadding } = useSafeAreaPadding();
   const activeShop = useShopStore((s) => s.activeShop);
   const recordPayment = useRecordPartyPayment(partyId);
 
@@ -109,9 +112,12 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 justify-end bg-black/45">
+      style={{ backgroundColor: isDark ? 'rgba(0,0,0,0.78)' : 'rgba(0,0,0,0.55)' }}
+      className="flex-1 justify-end">
       <Pressable className="flex-1" onPress={onClose} />
-      <View className="max-h-[88%] rounded-t-3xl border-t border-border bg-card px-5 pb-8 pt-3">
+      <View
+        style={{ paddingBottom: Math.max(footerBottomPadding, 20) }}
+        className="max-h-[88%] rounded-t-3xl border-t border-border bg-card px-5 pt-3">
         <View className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
 
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -209,27 +215,25 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
           {/* Next Promise Date & Note */}
           <View className="mb-4 flex-row gap-2.5">
             <View className="flex-1">
-              <Text size="c1" variant="muted" className="mb-1 font-semibold">
-                Next Promise (YYYY-MM-DD)
+              <Text size="c1" variant="muted" className="mb-1.5 font-semibold">
+                Next Promise
               </Text>
-              <TextInput
+              <Input
                 value={promiseDate}
                 onChangeText={setPromiseDate}
-                placeholder="Optional"
-                placeholderTextColor={colors.mutedForeground}
-                className="min-h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground"
+                placeholder="YYYY-MM-DD"
+                className="min-h-12"
               />
             </View>
             <View className="flex-1">
-              <Text size="c1" variant="muted" className="mb-1 font-semibold">
+              <Text size="c1" variant="muted" className="mb-1.5 font-semibold">
                 Note
               </Text>
-              <TextInput
+              <Input
                 value={note}
                 onChangeText={setNote}
-                placeholder="e.g. GPay ref"
-                placeholderTextColor={colors.mutedForeground}
-                className="min-h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground"
+                placeholder="GPay ref"
+                className="min-h-12"
               />
             </View>
           </View>
