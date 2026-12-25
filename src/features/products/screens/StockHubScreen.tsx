@@ -13,6 +13,7 @@ import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useProducts } from '@/features/products/api/useProductsApi';
+import { ImportProductsModal } from '@/features/products/components/ImportProductsModal';
 import type { Product } from '@/types/pos';
 import { cn } from '@/utils/cn';
 import { formatQty } from '@/utils/money';
@@ -96,6 +97,7 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
   const { tabScrollStyle } = useSafeAreaPadding();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<StockFilter>('all');
+  const [importOpen, setImportOpen] = useState(false);
 
   const query = useProducts({
     search: search.trim() || undefined,
@@ -121,14 +123,22 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
         title={`Inventory (${query.data?.total ?? query.data?.items?.length ?? 0})`}
         showBackButton={false}
         rightActions={
-          <Pressable
-            onPress={onAddProduct}
-            className="min-h-9 flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-80">
-            <Ionicons name="add" size={16} color={colors.highlight} />
-            <Text size="c1" className="font-bold text-white">
-              Add
-            </Text>
-          </Pressable>
+          <View className="flex-row items-center gap-2">
+            <Pressable
+              onPress={() => setImportOpen(true)}
+              accessibilityLabel="Import products CSV or Excel"
+              className="h-9 w-9 items-center justify-center rounded-full border border-border bg-card active:opacity-75">
+              <Ionicons name="cloud-upload-outline" size={18} color={colors.primary} />
+            </Pressable>
+            <Pressable
+              onPress={onAddProduct}
+              className="min-h-9 flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-80">
+              <Ionicons name="add" size={16} color={colors.highlight} />
+              <Text size="c1" className="font-bold text-white">
+                Add
+              </Text>
+            </Pressable>
+          </View>
         }
       />
 
@@ -204,6 +214,7 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
           }
         />
       )}
+      <ImportProductsModal visible={importOpen} onClose={() => setImportOpen(false)} />
     </ScreenContainer>
   );
 };
