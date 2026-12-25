@@ -14,6 +14,8 @@ import { httpClient } from '@/core/lib/axios';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import type { ApiResponse } from '@/types/common';
+import { scanBarcodeFromGalleryImage } from '@/utils/mlKitBarcode';
+import { classifyScannedCode } from '@/utils/scannerClassifier';
 
 interface DecodedSupplierInvoice {
   invoice_number: string;
@@ -31,9 +33,24 @@ interface ScanSupplierQrScreenProps {
   onImported: () => void;
 }
 
-function extractShortToken(raw: string): string | null {
-  const match = raw.match(/\/i\/([A-Za-z0-9_-]{6,})/);
-  return match?.[1] ?? null;
+function normalizeInlineInvoice(json: Record<string, unknown>): DecodedSupplierInvoice | null {
+  const rawItems = Array.isArray(json.items) ? json.items : [];
+  if (rawItems.length === 0) return null;
+  const items = rawItems
+    .filter((it): it is Record<string, unknown> => Boolean(it && typeof it === 'object'))
+    .map((it) => ({
+      name: String(it.name ?? it.name_snapshot ?? 'Item'),
+      qty: String(it.qty ?? '1'),
+      unit_price: String(it.unit_price ?? it.price ?? '0.00'),
+      line_total: String(it.line_total ?? it.total ?? '0.00'),
+    }));
+  if (items.length === 0) return null;
+  return {
+    invoice_number: String(json.invoice_number ?? json.invoice_no ?? 'QR-INV'),
+    shop_name: String(json.shop_name ?? json.supplier_name ?? 'Supplier'),
+    total_amount: String(json.total_amount ?? json.total ?? '0.00'),
+    items,
+  };
 }
 
 export const ScanSupplierQrScreen: React.FC<ScanSupplierQrScreenProps> = ({ onImported }) => {
@@ -45,20 +62,43 @@ export const ScanSupplierQrScreen: React.FC<ScanSupplierQrScreenProps> = ({ onIm
   const [importing, setImporting] = useState(false);
   const scanLockRef = useRef(0);
 
-  const handleQrScanned = useCallback(async ({ data }: { data: string }) => {
-    const now = Date.now();
-    if (now - scanLockRef.current < 1500) return;
-    scanLockRef.current = now;
+  const handleSmartQrPayload = useCallback(async (raw: string) => {
+    const classified = classifyScannedCode(raw);
 
-    const token = extractShortToken(data);
-    if (!token) {
+    if (classified.kind === 'product_barcode') {
+      toast.info('That is a product barcode — use Scan & Bill instead.');
+      return;
+    }
+    if (classified.kind === 'upi_qr') {
+      toast.info('That is a UPI payment QR — scan a BahiHisab Smart Invoice QR.');
+      return;
+    }
+    if (classified.kind !== 'smart_invoice_qr') {
       toast.info('Scan a valid BahiHisab Smart Invoice QR.');
+      return;
+    }
+
+    // Inline BH1:/JSON Smart Invoice QR (works 100% offline!)
+    if (classified.inlineJson) {
+      const parsed = normalizeInlineInvoice(classified.inlineJson);
+      if (parsed) {
+        setDecoded(parsed);
+        toast.success('Offline Smart JSON Invoice decoded!');
+        return;
+      }
+      toast.error('Invalid Smart JSON Invoice payload.');
+      return;
+    }
+
+    // Hybrid URL token QR (/i/<short_token>)
+    if (!classified.shortToken) {
+      toast.info('Invalid Smart Invoice QR token.');
       return;
     }
 
     try {
       const res = await httpClient.get<ApiResponse<DecodedSupplierInvoice>>(
-        `/invoices/qr/${encodeURIComponent(token)}`
+        `/invoices/qr/${encodeURIComponent(classified.shortToken)}`
       );
       setDecoded(res.data.data);
       toast.success('Verified Smart Invoice QR loaded.');
@@ -66,6 +106,30 @@ export const ScanSupplierQrScreen: React.FC<ScanSupplierQrScreenProps> = ({ onIm
       toast.error('Could not decode supplier QR invoice.');
     }
   }, []);
+
+  const handleQrScanned = useCallback(
+    ({ data }: { data: string }) => {
+      const now = Date.now();
+      if (now - scanLockRef.current < 1500) return;
+      scanLockRef.current = now;
+      void handleSmartQrPayload(data);
+    },
+    [handleSmartQrPayload]
+  );
+
+  const handleGalleryQrScan = useCallback(async () => {
+    try {
+      const detected = await scanBarcodeFromGalleryImage();
+      if (detected === null) return;
+      if (detected.length === 0) {
+        toast.info('No Smart Invoice QR found in the selected photo.');
+        return;
+      }
+      await handleSmartQrPayload(detected[0].value);
+    } catch {
+      toast.error('Gallery QR scan requires a rebuilt app (npm run dev:android).');
+    }
+  }, [handleSmartQrPayload]);
 
   const handleImport = async () => {
     if (!decoded) return;
@@ -95,9 +159,18 @@ export const ScanSupplierQrScreen: React.FC<ScanSupplierQrScreenProps> = ({ onIm
         title="Scan Supplier Invoice QR"
         showBackButton
         rightActions={
-          <Pressable onPress={() => setTorch((t) => !t)} hitSlop={8} className="active:opacity-70">
-            <Ionicons name={torch ? 'flash' : 'flash-outline'} size={22} color={colors.foreground} />
-          </Pressable>
+          <View className="flex-row items-center gap-3">
+            <Pressable
+              onPress={() => void handleGalleryQrScan()}
+              hitSlop={8}
+              className="active:opacity-70"
+              accessibilityLabel="Import QR from gallery">
+              <Ionicons name="image-outline" size={22} color={colors.foreground} />
+            </Pressable>
+            <Pressable onPress={() => setTorch((t) => !t)} hitSlop={8} className="active:opacity-70">
+              <Ionicons name={torch ? 'flash' : 'flash-outline'} size={22} color={colors.foreground} />
+            </Pressable>
+          </View>
         }
       />
 
@@ -134,6 +207,9 @@ export const ScanSupplierQrScreen: React.FC<ScanSupplierQrScreenProps> = ({ onIm
               <Ionicons name="qr-code-outline" size={36} color={colors.primary} />
               <Text size="p2" className="mt-2 text-center font-semibold text-foreground">
                 Point camera at a BahiHisab Smart Invoice QR
+              </Text>
+              <Text size="c1" variant="muted" className="mt-1 text-center">
+                Supports both encrypted URL QRs and offline BH1 JSON QRs.
               </Text>
             </View>
           ) : (

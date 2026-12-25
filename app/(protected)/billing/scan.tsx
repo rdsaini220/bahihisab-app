@@ -13,6 +13,10 @@ export default function ScanBillingRoute() {
       onCheckoutCreated={(invoiceId) =>
         router.replace(routes.billing.checkout({ invoiceId }))
       }
+      onAddProductWithBarcode={(barcode) =>
+        router.push(routes.products.form({ barcode }))
+      }
+      onOpenSupplierQr={() => router.push(routes.qr.scan)}
     />
   );
 }

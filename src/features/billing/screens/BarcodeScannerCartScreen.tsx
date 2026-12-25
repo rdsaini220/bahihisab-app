@@ -3,6 +3,7 @@ import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
+import { PRODUCT_BARCODE_TYPES } from '@/components/pos/BarcodeScannerModal';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { toast } from '@/components/primitives/toast';
 import { Button } from '@/components/ui/atoms/Button';
@@ -17,12 +18,17 @@ import { useShopStore } from '@/core/store/shop.store';
 import { useCreateInvoice } from '@/features/billing/api/useBillingApi';
 import type { ApiResponse } from '@/types/common';
 import type { CartItem, Product } from '@/types/pos';
-import { normalizeBarcode } from '@/utils/barcode';
 import { formatQty } from '@/utils/money';
+import { scanBarcodeFromGalleryImage } from '@/utils/mlKitBarcode';
+import { classifyScannedCode } from '@/utils/scannerClassifier';
 
 interface BarcodeLookupPayload {
   source: 'shop' | 'global_catalog';
   product?: Product | null;
+  suggestion?: {
+    barcode: string;
+    name: string;
+  } | null;
 }
 
 const CartLineRow = memo<{
@@ -63,10 +69,14 @@ const CartLineRow = memo<{
   </View>
 ));
 
+CartLineRow.displayName = 'CartLineRow';
+
 interface BarcodeScannerCartScreenProps {
   onBack: () => void;
   onOpenQuickAdd: () => void;
   onCheckoutCreated: (invoiceId: string) => void;
+  onAddProductWithBarcode?: (barcode: string) => void;
+  onOpenSupplierQr?: () => void;
 }
 
 function generateClientSyncId(): string {
@@ -81,12 +91,18 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
   onBack,
   onOpenQuickAdd,
   onCheckoutCreated,
+  onAddProductWithBarcode,
+  onOpenSupplierQr,
 }) => {
   const { colors, isDark } = useTheme();
   const [permission, requestPermission] = useCameraPermissions();
   const [torch, setTorch] = useState(false);
   const [manualCode, setManualCode] = useState('');
   const [lastToast, setLastToast] = useState<string | null>(null);
+  const [missingBarcode, setMissingBarcode] = useState<{
+    barcode: string;
+    suggestedName?: string;
+  } | null>(null);
   const scanLockRef = useRef<number>(0);
 
   const activeShop = useShopStore((s) => s.activeShop);
@@ -103,27 +119,55 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
 
   const handleLookupAndAdd = useCallback(
     async (rawCode: string) => {
-      const code = normalizeBarcode(rawCode);
-      if (!code) return;
+      const classified = classifyScannedCode(rawCode);
+
+      if (classified.kind === 'smart_invoice_qr') {
+        if (onOpenSupplierQr) {
+          toast.info('Smart Invoice QR detected — opening Supplier Import.');
+          onOpenSupplierQr();
+        } else {
+          toast.info('This is a Smart Invoice QR — open Scan Supplier QR to import it.');
+        }
+        return;
+      }
+
+      if (classified.kind === 'upi_qr') {
+        toast.info('UPI payment QR detected — scan a product barcode.');
+        return;
+      }
+
+      if (classified.kind !== 'product_barcode') {
+        return;
+      }
+
+      const code = classified.barcode;
+      setMissingBarcode(null);
 
       try {
         const res = await httpClient.get<ApiResponse<BarcodeLookupPayload>>(
           `/products/barcode/${encodeURIComponent(code)}`
         );
-        const prod = res.data.data?.product;
-        if (prod) {
-          addProduct(prod, 1);
+        const payload = res.data.data;
+        if (payload?.source === 'shop' && payload.product) {
+          addProduct(payload.product, 1);
           void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          setLastToast(`Added: ${prod.name} (+1)`);
+          setLastToast(`Added: ${payload.product.name} (+1)`);
           setTimeout(() => setLastToast(null), 1800);
-        } else {
-          toast.info(`Product not found for ${code}. Use Quick Add.`);
+          return;
         }
+        if (payload?.source === 'global_catalog' && payload.suggestion) {
+          setMissingBarcode({ barcode: code, suggestedName: payload.suggestion.name });
+          toast.info(`Found "${payload.suggestion.name}" — tap Add Product to save.`);
+          return;
+        }
+        setMissingBarcode({ barcode: code });
+        toast.info(`Not in stock yet (${code}) — tap Add Product to save.`);
       } catch {
-        toast.error(`Lookup failed for ${code}.`);
+        setMissingBarcode({ barcode: code });
+        toast.info(`Product not found for ${code} — tap Add Product.`);
       }
     },
-    [addProduct]
+    [addProduct, onOpenSupplierQr]
   );
 
   const handleBarCodeScanned = useCallback(
@@ -135,6 +179,20 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
     },
     [handleLookupAndAdd]
   );
+
+  const handleGalleryScan = useCallback(async () => {
+    try {
+      const detected = await scanBarcodeFromGalleryImage();
+      if (detected === null) return;
+      if (detected.length === 0) {
+        toast.info('No barcode found in the selected photo.');
+        return;
+      }
+      await handleLookupAndAdd(detected[0].value);
+    } catch {
+      toast.error('Gallery scan requires a rebuilt app (npm run dev:android).');
+    }
+  }, [handleLookupAndAdd]);
 
   const handleGenerateBill = async () => {
     if (items.length === 0) return;
@@ -174,16 +232,14 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
 
   return (
     <ScreenContainer includeSafeArea statusBarStyle="light">
-      {/* Top Camera Viewfinder */}
+      {/* Top Camera Viewfinder (Google ML Kit on Android, Vision on iOS) */}
       <View className="relative h-64 w-full bg-secondary">
         {permission?.granted ? (
           <CameraView
             style={{ flex: 1 }}
             enableTorch={torch}
             onBarcodeScanned={handleBarCodeScanned}
-            barcodeScannerSettings={{
-              barcodeTypes: ['ean13', 'ean8', 'upc_a', 'code128', 'qr'],
-            }}
+            barcodeScannerSettings={{ barcodeTypes: [...PRODUCT_BARCODE_TYPES] }}
           />
         ) : (
           <View className="flex-1 items-center justify-center gap-3 px-6">
@@ -196,9 +252,7 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
         )}
 
         {/* #A3E635 L-Shaped Scanner Brackets */}
-        <View
-          pointerEvents="none"
-          className="absolute inset-0 items-center justify-center">
+        <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
           <View className="h-32 w-56">
             <View className="absolute left-0 top-0 h-6 w-6 rounded-tl-lg border-l-4 border-t-4 border-highlight" />
             <View className="absolute right-0 top-0 h-6 w-6 rounded-tr-lg border-r-4 border-t-4 border-highlight" />
@@ -214,11 +268,20 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
             className="h-10 w-10 items-center justify-center rounded-full bg-black/50 active:opacity-70">
             <Ionicons name="arrow-back" size={20} color={colors.white} />
           </Pressable>
-          <Pressable
-            onPress={() => setTorch((t) => !t)}
-            className="h-10 w-10 items-center justify-center rounded-full bg-black/50 active:opacity-70">
-            <Ionicons name={torch ? 'flash' : 'flash-outline'} size={20} color={colors.white} />
-          </Pressable>
+          <View className="flex-row items-center gap-2">
+            <Pressable
+              onPress={() => void handleGalleryScan()}
+              className="h-10 w-10 items-center justify-center rounded-full bg-black/50 active:opacity-70"
+              accessibilityLabel="Scan barcode from gallery photo">
+              <Ionicons name="image-outline" size={20} color={colors.white} />
+            </Pressable>
+            <Pressable
+              onPress={() => setTorch((t) => !t)}
+              className="h-10 w-10 items-center justify-center rounded-full bg-black/50 active:opacity-70"
+              accessibilityLabel="Toggle torch">
+              <Ionicons name={torch ? 'flash' : 'flash-outline'} size={20} color={colors.white} />
+            </Pressable>
+          </View>
         </View>
 
         {lastToast && (
@@ -229,6 +292,34 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
           </View>
         )}
       </View>
+
+      {/* Auto-fill / Missing Barcode Smart Action Banner */}
+      {missingBarcode && onAddProductWithBarcode && (
+        <View className="flex-row items-center justify-between gap-2 border-b border-primary/20 bg-emerald-soft px-4 py-2.5">
+          <View className="min-w-0 flex-1">
+            <Text size="c1" numberOfLines={1} className="font-bold text-foreground">
+              {missingBarcode.suggestedName
+                ? `Found: ${missingBarcode.suggestedName}`
+                : `New barcode: ${missingBarcode.barcode}`}
+            </Text>
+            <Text size="c1" variant="muted">
+              Not in your shop inventory yet
+            </Text>
+          </View>
+          <Pressable
+            onPress={() => {
+              const code = missingBarcode.barcode;
+              setMissingBarcode(null);
+              onAddProductWithBarcode(code);
+            }}
+            className="min-h-9 flex-row items-center gap-1 rounded-full bg-secondary px-3.5 active:opacity-80">
+            <Ionicons name="add" size={16} color={colors.highlight} />
+            <Text size="c1" className="font-bold text-white">
+              Add Product
+            </Text>
+          </Pressable>
+        </View>
+      )}
 
       {/* Manual Barcode Input */}
       <View className="flex-row items-center gap-2 border-b border-border bg-card px-4 py-2.5">
@@ -263,7 +354,7 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
           </Text>
           <Pressable
             onPress={onOpenQuickAdd}
-            className="flex-row items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 active:opacity-70">
+            className="flex-row items-center gap-1 rounded-full bg-emerald-soft px-3 py-1.5 active:opacity-70">
             <Ionicons name="add" size={16} color={colors.primary} />
             <Text size="c1" variant="primary" className="font-bold">
               Quick Add

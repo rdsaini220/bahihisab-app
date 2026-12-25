@@ -185,8 +185,11 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish, duration =
                     styles.logoSurface,
                     {
                       backgroundColor: colors.white,
-                      borderRadius: logoSize / 2,
-                      bottom: logoSize * 0.04,
+                      borderRadius: logoSize * 0.24,
+                      top: -logoSize * 0.1,
+                      bottom: -logoSize * 0.1,
+                      left: -logoSize * 0.1,
+                      right: -logoSize * 0.1,
                     },
                   ]}
                 />

@@ -1,6 +1,5 @@
 import React from 'react';
 import { View } from 'react-native';
-import { useTheme } from '@/core/hooks/useTheme';
 import { AppPressable } from '@/components/ui/atoms/AppPressable';
 import { Text } from '@/components/ui/atoms/Text';
 import LogoSVG from '@/assets/logo/logo.svg';
@@ -11,13 +10,11 @@ interface AuthTopBarProps {
 }
 
 export const AuthTopBar: React.FC<AuthTopBarProps> = ({ rightButtonText, onRightButtonPress }) => {
-  const { colors } = useTheme();
-
   return (
     <View className="w-full flex-row items-center justify-between bg-transparent pb-2">
-      {/* Left side: Back Button or Logo */}
-      <View className="bg-card border-border h-12 w-12 items-center justify-center overflow-hidden rounded-lg border">
-        <LogoSVG width={26} height={26} fill={colors.primary} />
+      {/* Left side: Real BahiHisab Concept C Logo */}
+      <View className="border-border h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border bg-white p-1.5">
+        <LogoSVG width={34} height={34} />
       </View>
 
       {/* Right side: Optional action link */}

@@ -45,7 +45,7 @@ const SLIDES = [
 
 export const OnboardingScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
-  const { isDark, colors } = useTheme();
+  const { isDark } = useTheme();
 
   const { flatListRef, currentIndex, handleScroll, handleLogin, handleRegister, width } =
     useOnboarding();
@@ -73,12 +73,12 @@ export const OnboardingScreen: React.FC = () => {
           paddingTop: Math.max(insets.top, 16),
           paddingBottom: Math.max(insets.bottom, 24),
         }}>
-        {/* Top Header/Logo aligned to the left (no Skip button) */}
-        <View className="flex-row items-center justify-start space-x-2.5 px-6 pb-4">
-          <View className="bg-card border-primary/20 h-10 w-10 items-center justify-center overflow-hidden rounded-lg border">
-            <LogoSVG width={26} height={26} fill={colors.primary} />
+        {/* Top Header/Logo aligned to the left */}
+        <View className="flex-row items-center justify-start px-6 pb-4">
+          <View className="border-border h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border bg-white p-1.5">
+            <LogoSVG width={36} height={36} />
           </View>
-          <Text variant="default" size="s1" className="ml-2.5 font-black tracking-wider">
+          <Text variant="default" size="s1" className="ml-3 font-bold tracking-tight">
             {APP_CONSTANTS.APP_NAME}
           </Text>
         </View>

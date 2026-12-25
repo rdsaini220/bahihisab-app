@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { BarcodeScannerModal } from '@/components/pos/BarcodeScannerModal';
 import { toast } from '@/components/primitives/toast';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { Text } from '@/components/ui/atoms/Text';
@@ -43,7 +44,10 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
   const updateProduct = useUpdateProduct(productId ?? '');
 
   const [name, setName] = useState('');
+  const [category, setCategory] = useState('');
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [barcode, setBarcode] = useState(initialBarcode);
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [lookupTrigger, setLookupTrigger] = useState(normalizeBarcode(initialBarcode) ?? '');
   const [unit, setUnit] = useState(activeShop?.business_type === 'kirana' ? 'kg' : 'pcs');
   const [isLoose, setIsLoose] = useState(false);
@@ -62,6 +66,8 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
     const p = productQuery.data;
     if (!p || !isEditing) return;
     setName(p.name);
+    setCategory(p.category ?? '');
+    setImageUrl(p.image_url ?? null);
     setBarcode(p.barcode ?? '');
     setUnit(p.unit ?? 'pcs');
     setIsLoose(Boolean(p.is_loose_item));
@@ -84,14 +90,17 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
     if (res.source === 'global_catalog' && res.suggestion) {
       const s = res.suggestion;
       if (!name.trim()) setName(s.name);
+      if (!category.trim() && s.category) setCategory(s.category);
+      if (!imageUrl && s.image_url) setImageUrl(s.image_url);
       if (!mrp.trim() && s.mrp) {
         setMrp(s.mrp);
         if (!sellingPrice.trim()) setSellingPrice(s.mrp);
       }
       if (s.unit) setUnit(s.unit);
-      setCatalogHitLabel(`Auto-filled from catalog: ${s.name}`);
+      setCatalogHitLabel(`Auto-filled: ${s.name}`);
+      toast.success('Basic details auto-filled from barcode!');
     }
-  }, [barcodeLookup.data, isEditing, mrp, name, sellingPrice]);
+  }, [barcodeLookup.data, category, imageUrl, isEditing, mrp, name, sellingPrice]);
 
   const canSave = name.trim().length > 0 && Number(sellingPrice) >= 0 && sellingPrice.trim() !== '';
   const isSaving = createProduct.isPending || updateProduct.isPending;
@@ -100,6 +109,8 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
     if (!canSave) return;
     const payload = {
       name: name.trim(),
+      category: category.trim() || null,
+      image_url: imageUrl,
       barcode: normalizeBarcode(barcode) || null,
       unit: unit.trim() || 'pcs',
       is_loose_item: isLoose,
@@ -160,6 +171,12 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
                 placeholderTextColor={placeholderColor}
                 className={`${inputClass} flex-1`}
               />
+              <Pressable
+                onPress={() => setScannerOpen(true)}
+                className="h-12 w-12 items-center justify-center rounded-2xl bg-highlight active:opacity-80"
+                accessibilityLabel="Scan product barcode">
+                <Ionicons name="barcode-outline" size={22} color={colors.highlightForeground} />
+              </Pressable>
               {!isEditing && (
                 <Pressable
                   onPress={() => {
@@ -171,10 +188,10 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
                     setCatalogHitLabel(null);
                     setLookupTrigger(clean);
                   }}
-                  className="min-h-12 flex-row items-center gap-1 rounded-2xl bg-secondary px-4 active:opacity-80">
+                  className="min-h-12 flex-row items-center gap-1 rounded-2xl bg-secondary px-3.5 active:opacity-80">
                   <Ionicons name="search-outline" size={16} color={colors.highlight} />
                   <Text size="c1" className="font-bold text-white">
-                    {barcodeLookup.isFetching ? '...' : 'Lookup'}
+                    {barcodeLookup.isFetching ? '...' : 'Auto'}
                   </Text>
                 </Pressable>
               )}
@@ -334,6 +351,19 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
           </Text>
         </Pressable>
       </ScreenFooter>
+
+      <BarcodeScannerModal
+        visible={scannerOpen}
+        title="Scan Product Barcode"
+        onClose={() => setScannerOpen(false)}
+        onBarcodeDetected={(code) => {
+          setBarcode(code);
+          if (!isEditing) {
+            setCatalogHitLabel(null);
+            setLookupTrigger(code);
+          }
+        }}
+      />
     </ScreenContainer>
   );
 };

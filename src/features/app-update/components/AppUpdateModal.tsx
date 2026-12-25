@@ -30,10 +30,10 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
       <View className="flex-row w-full mb-4">
         {/* Left Icon */}
         <View className="mr-4">
-          <View className="w-14 h-14 rounded-full bg-primary/5 items-center justify-center overflow-hidden border border-border/50">
+          <View className="h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-border bg-white p-1.5">
             <Image
               source={require('@/assets/logo/logo.png')}
-              style={{ width: 36, height: 36 }}
+              style={{ width: 42, height: 42 }}
               resizeMode="contain"
             />
           </View>
