@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { EmptyState } from '@/components/feedback/EmptyState';
 import { Button } from '@/components/ui/atoms/Button';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
@@ -57,7 +58,7 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({
     <ScreenContainer>
       <Header
         title="Galla & Kharch"
-        subtitle="Roz ka cash box aur dukaan kharch"
+        subtitle="Roz ka cash & kharch"
         onBackPress={onBack}
         rightActions={
           <Pressable
@@ -71,7 +72,7 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({
         }
       />
 
-      <AppContainer className="flex-1 pt-3">
+      <AppContainer className="flex-1 pt-4">
         {/* Segmented Tabs */}
         <View className="mb-4 flex-row rounded-full border border-border bg-muted p-1">
           {(
@@ -215,15 +216,12 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({
                   />
                 </View>
               ) : (listExpQuery.data?.items ?? []).length === 0 ? (
-                <View className="items-center rounded-2xl border border-dashed border-border bg-card p-7">
-                  <Ionicons name="receipt-outline" size={32} color={colors.mutedForeground} />
-                  <Text size="p2" className="mt-2.5 font-bold text-foreground">
-                    Abhi koi kharch nahi hai
-                  </Text>
-                  <Text size="c1" variant="muted" className="mt-1 text-center">
-                    Upar se Chai, Auto, ya Bijli tap karke 2 second mein add karein.
-                  </Text>
-                </View>
+                <EmptyState
+                  icon="receipt-outline"
+                  title="Abhi koi kharch nahi hai"
+                  description="Upar se Chai, Auto, ya Bijli tap karke 2 second mein add karein."
+                  compact
+                />
               ) : (
                 (listExpQuery.data?.items ?? []).map((item) => (
                   <ExpenseRow key={item.id} item={item} />

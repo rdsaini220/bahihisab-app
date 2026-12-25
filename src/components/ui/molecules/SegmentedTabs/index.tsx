@@ -79,7 +79,7 @@ const SegmentedTabsComponent = <T extends string = string>({
                 shape === 'rounded-full' ? 'rounded-full' : 'rounded-xl',
                 layout === 'vertical' ? 'flex-col px-0.5 py-1.5' : 'flex-row px-3 py-1.5',
                 isActive
-                  ? 'bg-card border-border/40 shadow-xs dark:border-white/15 dark:bg-white/15'
+                  ? 'border-secondary bg-secondary'
                   : 'border-transparent bg-transparent',
                 tabClassName
               )}>
@@ -87,7 +87,7 @@ const SegmentedTabsComponent = <T extends string = string>({
                 <Ionicons
                   name={tab.icon}
                   size={layout === 'vertical' ? 16 : 14}
-                  color={isActive ? colors.primary : mutedTextColor}
+                  color={isActive ? colors.highlight : mutedTextColor}
                   style={layout === 'horizontal' ? { marginRight: 6 } : undefined}
                 />
               )}
@@ -96,7 +96,7 @@ const SegmentedTabsComponent = <T extends string = string>({
                 className={cn(
                   'will-change-variable text-center tracking-tight',
                   layout === 'vertical' ? 'mt-1 text-[10px]' : 'text-[11px]',
-                  isActive ? 'text-foreground font-bold' : 'text-muted-foreground font-medium'
+                  isActive ? 'font-bold text-white' : 'text-muted-foreground font-medium'
                 )}>
                 {tab.label}
               </Text>

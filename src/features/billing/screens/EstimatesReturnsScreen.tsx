@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { EmptyState } from '@/components/feedback/EmptyState';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -148,7 +149,7 @@ export const EstimatesReturnsScreen: React.FC<EstimatesReturnsScreenProps> = ({
           </Pressable>
         }
       />
-      <AppContainer className="flex-1 pt-3">
+      <AppContainer className="flex-1 pt-4">
 
         <View className="mb-4 flex-row rounded-full border border-border bg-muted p-1">
           {(
@@ -192,17 +193,16 @@ export const EstimatesReturnsScreen: React.FC<EstimatesReturnsScreenProps> = ({
               />
             }
             ListEmptyComponent={
-              <View className="mt-10 items-center rounded-2xl border border-dashed border-border bg-card p-8">
-                <Ionicons name="document-text-outline" size={36} color={colors.mutedForeground} />
-                <Text size="p1" className="mt-2 font-bold text-foreground">
-                  No {tab === 'estimate' ? 'estimates' : 'sales returns'} yet
-                </Text>
-                <Text size="c1" variant="muted" className="mt-1 text-center">
-                  {tab === 'estimate'
+              <EmptyState
+                icon="document-text-outline"
+                title={`No ${tab === 'estimate' ? 'estimates' : 'sales returns'} yet`}
+                description={
+                  tab === 'estimate'
                     ? 'Save quotes without deducting stock — convert to Cash Memo in 1 tap.'
-                    : 'Sales returns automatically add stock back & adjust customer Udhar.'}
-                </Text>
-              </View>
+                    : 'Sales returns automatically add stock back & adjust customer Udhar.'
+                }
+                className="mt-4"
+              />
             }
           />
         )}

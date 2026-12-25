@@ -83,7 +83,7 @@ export const ShopSetupScreen: React.FC<ShopSetupScreenProps> = ({ onComplete }) 
       </View>
 
       <ScrollView contentContainerStyle={normalScrollStyle}>
-        <AppContainer className="gap-5 pt-2">
+        <AppContainer className="gap-5 pt-4">
           <View>
             <Text size="s2" className="font-bold text-foreground">
               Choose your business type

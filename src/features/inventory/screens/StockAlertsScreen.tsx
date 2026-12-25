@@ -92,7 +92,7 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
     <ScreenContainer>
       <Header title="Stock Alerts" showBackButton />
 
-      <AppContainer className="pb-2 pt-2">
+      <AppContainer className="pb-2 pt-4">
         <View className="flex-row rounded-2xl border border-border bg-muted p-1">
           {tabs.map((t) => {
             const active = tab === t.key;
@@ -102,16 +102,18 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
                 onPress={() => setTab(t.key)}
                 className={cn(
                   'min-h-10 flex-1 flex-row items-center justify-center gap-1 rounded-xl active:opacity-80',
-                  active && 'bg-emerald-soft'
+                  active ? 'bg-secondary' : 'bg-transparent'
                 )}>
                 <Text
                   size="l1"
-                  className={cn('font-semibold', active ? 'text-foreground' : 'text-muted-foreground')}>
+                  className={cn(
+                    active ? 'font-bold text-white' : 'font-semibold text-muted-foreground'
+                  )}>
                   {t.label}
                 </Text>
                 <Text
                   size="c1"
-                  className={cn('font-bold', active ? 'text-primary' : 'text-muted-foreground')}
+                  className={cn('font-bold', active ? 'text-highlight' : 'text-muted-foreground')}
                   style={{ fontVariant: ['tabular-nums'] }}>
                   ({t.count})
                 </Text>
@@ -144,7 +146,12 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
             />
           ) : tab === 'expiring' ? (
             expiring.length === 0 ? (
-              <EmptyState title="No expiring batches" description="All batches have safe shelf life." />
+              <EmptyState
+                icon="time-outline"
+                title="No expiring batches"
+                description="All batches have safe shelf life."
+                className="mt-2"
+              />
             ) : (
               expiring.map((row, idx) => (
                 <View
@@ -175,12 +182,22 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
             )
           ) : tab === 'out_of_stock' ? (
             outOfStock.length === 0 ? (
-              <EmptyState title="No out-of-stock items" description="Every SKU has stock available." />
+              <EmptyState
+                icon="cube-outline"
+                title="No out-of-stock items"
+                description="Every SKU has stock available."
+                className="mt-2"
+              />
             ) : (
               outOfStock.map((p) => renderProductCard(p, 'error'))
             )
           ) : lowStock.length === 0 ? (
-            <EmptyState title="Stock levels healthy" description="No items below low-stock threshold." />
+            <EmptyState
+              icon="checkmark-circle-outline"
+              title="Stock levels healthy"
+              description="No items below low-stock threshold."
+              className="mt-2"
+            />
           ) : (
             lowStock.map((p) => renderProductCard(p, 'warning'))
           )}

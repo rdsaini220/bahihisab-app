@@ -106,7 +106,7 @@ export const ReportsScreen: React.FC = () => {
             tintColor={isDark ? colors.white : colors.primary}
           />
         }>
-        <AppContainer className="gap-4 pt-2">
+        <AppContainer className="gap-4 pt-4">
           {/* Period Switcher */}
           <View className="flex-row rounded-2xl border border-border bg-muted p-1">
             {PERIODS.map((p) => {
@@ -117,13 +117,12 @@ export const ReportsScreen: React.FC = () => {
                   onPress={() => setPeriod(p.key)}
                   className={cn(
                     'min-h-10 flex-1 items-center justify-center rounded-xl active:opacity-80',
-                    active && 'bg-card'
+                    active ? 'bg-secondary' : 'bg-transparent'
                   )}>
                   <Text
                     size="l1"
                     className={cn(
-                      'font-semibold',
-                      active ? 'text-foreground' : 'text-muted-foreground'
+                      active ? 'font-bold text-white' : 'font-semibold text-muted-foreground'
                     )}>
                     {p.label}
                   </Text>

@@ -101,7 +101,7 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
       <Header title="Shop Profile & UPI" showBackButton />
 
       <ScrollView contentContainerStyle={normalScrollStyle}>
-        <AppContainer className="gap-4 pt-3">
+        <AppContainer className="gap-4 pt-4">
           {/* Shop Identity */}
           <View className="gap-3.5 rounded-2xl border border-border bg-card p-4">
             <View className="gap-1.5">

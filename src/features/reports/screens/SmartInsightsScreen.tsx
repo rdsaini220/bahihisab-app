@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { EmptyState } from '@/components/feedback/EmptyState';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -75,7 +76,7 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
           </View>
         }
       />
-      <AppContainer className="flex-1 pt-3">
+      <AppContainer className="flex-1 pt-4">
 
         {/* Section Tabs */}
         <View className="mb-4 flex-row gap-2">
@@ -250,11 +251,12 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
                   Top Profitable Items
                 </Text>
                 {(data?.top_selling ?? []).length === 0 ? (
-                  <View className="items-center rounded-2xl border border-dashed border-border bg-card p-6">
-                    <Text size="c1" variant="muted">
-                      No sales data in the last 30 days yet.
-                    </Text>
-                  </View>
+                  <EmptyState
+                    icon="bar-chart-outline"
+                    title="No sales data yet"
+                    description="Insights appear once you record sales in the last 30 days."
+                    compact
+                  />
                 ) : (
                   <View className="gap-2.5">
                     {(data?.top_selling ?? []).map((item, idx) => (

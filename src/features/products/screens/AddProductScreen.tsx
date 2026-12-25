@@ -154,7 +154,7 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
       <Header title={isEditing ? 'Edit Product' : 'Add Product'} showBackButton />
 
       <ScrollView contentContainerStyle={normalScrollStyle}>
-        <AppContainer className="gap-4 pt-2">
+        <AppContainer className="gap-4 pt-4">
           <View className="self-start rounded-full bg-emerald-soft px-3 py-1">
             <Text size="c1" variant="primary" className="font-bold capitalize">
               {activeShop?.business_type ?? 'general'} mode
@@ -258,7 +258,7 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
               value={wholesalePrice}
               onChangeText={setWholesalePrice}
               keyboardType="decimal-pad"
-              placeholder="Auto-used when Wholesale toggle is ON"
+              placeholder="Wholesale rate (optional)"
             />
           </View>
 

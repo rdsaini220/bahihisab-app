@@ -169,6 +169,7 @@ export const GallaTabContent: React.FC<GallaTabContentProps> = ({
                 setOpeningInput(txt);
               }}
               keyboardType="decimal-pad"
+              numberOfLines={1}
               placeholder="0"
               placeholderTextColor={colors.mutedForeground}
               className="flex-1 text-base font-bold text-foreground"
@@ -281,18 +282,23 @@ export const GallaTabContent: React.FC<GallaTabContentProps> = ({
       {/* Step 2: Count & Match */}
       <View className="mb-5 rounded-2xl border border-border bg-card p-4">
         <View className="mb-2.5 flex-row items-center justify-between gap-2">
-          <View className="flex-1 flex-row items-center gap-2">
-            <View className="h-6 w-6 items-center justify-center rounded-full bg-secondary">
+          <View className="min-w-0 flex-1 flex-row items-center gap-2">
+            <View className="h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary">
               <Text size="c1" className="font-bold text-highlight">
                 2
               </Text>
             </View>
-            <Text size="p2" className="flex-1 font-bold text-foreground">
-              Abhi galla mein kitna hai?
-            </Text>
+            <View className="min-w-0 flex-1">
+              <Text size="p2" numberOfLines={1} className="font-bold text-foreground">
+                Abhi galla cash?
+              </Text>
+              <Text size="c1" variant="muted" numberOfLines={1}>
+                Notes & sikke ginkar likhein
+              </Text>
+            </View>
           </View>
           <View
-            className={`flex-row items-center gap-1 rounded-full px-2.5 py-1 ${
+            className={`shrink-0 flex-row items-center gap-1 rounded-full px-2.5 py-1 ${
               isMatched ? 'bg-emerald-soft' : liveDiff === null ? 'bg-muted' : 'bg-warning-soft'
             }`}>
             <Ionicons
@@ -325,7 +331,8 @@ export const GallaTabContent: React.FC<GallaTabContentProps> = ({
               setActualInput(txt);
             }}
             keyboardType="decimal-pad"
-            placeholder="Notes aur sikke ginkar likhein"
+            numberOfLines={1}
+            placeholder="0"
             placeholderTextColor={colors.mutedForeground}
             className="flex-1 text-xl font-bold text-foreground"
             style={{

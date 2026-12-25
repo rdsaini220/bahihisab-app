@@ -132,7 +132,7 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
         }
       />
 
-      <AppContainer className="gap-3 pb-3 pt-3">
+      <AppContainer className="gap-3 pb-3 pt-4">
         <Input
           value={search}
           onChangeText={setSearch}
@@ -168,18 +168,25 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
       {query.isLoading && !query.isRefetching ? (
         <LoadingState />
       ) : query.isError ? (
-        <EmptyState
-          type="error"
-          title="Could not load products"
-          description={query.error?.message || 'Check your connection and retry.'}
-          actionLabel="Try Again"
-          onAction={() => query.refetch()}
-        />
+        <AppContainer className="pt-2">
+          <EmptyState
+            type="error"
+            title="Could not load products"
+            description={query.error?.message || 'Check your connection and retry.'}
+            actionLabel="Try Again"
+            onAction={() => query.refetch()}
+          />
+        </AppContainer>
       ) : (query.data?.items?.length ?? 0) === 0 ? (
-        <EmptyState
-          title="No products found"
-          description="Add your first product manually or scan a barcode."
-        />
+        <AppContainer className="pt-2">
+          <EmptyState
+            icon="cube-outline"
+            title="No products found"
+            description="Add your first product manually or scan a barcode."
+            actionLabel="+ Add Product"
+            onAction={onAddProduct}
+          />
+        </AppContainer>
       ) : (
         <SafeFlashList
           data={query.data?.items ?? []}

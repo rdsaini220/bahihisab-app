@@ -123,7 +123,7 @@ export const TeamManagementScreen: React.FC = () => {
       />
 
       <ScrollView contentContainerStyle={normalScrollStyle}>
-        <AppContainer className="gap-3 pt-3">
+        <AppContainer className="gap-3 pt-4">
           {query.isLoading ? (
             <LoadingState />
           ) : query.isError ? (

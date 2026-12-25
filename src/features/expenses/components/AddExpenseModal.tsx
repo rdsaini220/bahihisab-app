@@ -277,7 +277,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                 <Input
                   value={note}
                   onChangeText={setNote}
-                  placeholder="Bill number ya yaad rakhne ki baat"
+                  placeholder="Bill number ya remark"
                   leftIcon="create-outline"
                 />
               </View>

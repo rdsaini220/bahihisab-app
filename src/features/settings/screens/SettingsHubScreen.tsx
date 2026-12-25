@@ -65,7 +65,7 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
       <Header title="More & Settings" showBackButton={false} />
 
       <ScrollView contentContainerStyle={tabScrollStyle}>
-        <AppContainer className="gap-4 pt-2">
+        <AppContainer className="gap-4 pt-4">
           {/* Active Shop Card */}
           <Pressable
             onPress={() => onNavigate('shop_profile')}

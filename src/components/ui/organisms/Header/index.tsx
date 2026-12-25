@@ -146,7 +146,7 @@ export const Header: React.FC<HeaderProps> = React.memo(
           /* Dashboard Greeting Layout */
           <View
             style={{ paddingHorizontal: screenPaddingHorizontal }}
-            className="w-full flex-row items-center justify-between pb-2">
+            className="w-full flex-row items-center justify-between pb-3">
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={handleProfilePress}
@@ -196,7 +196,7 @@ export const Header: React.FC<HeaderProps> = React.memo(
           /* Standard Navigation Header Layout */
           <View
             style={{ paddingHorizontal: screenPaddingHorizontal }}
-            className="w-full flex-row items-center justify-between pb-2">
+            className="w-full flex-row items-center justify-between pb-3">
             <View className="flex-1 flex-row items-center">
               {showBackButton && (
                 <TouchableOpacity

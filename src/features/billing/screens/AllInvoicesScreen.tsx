@@ -88,7 +88,7 @@ export const AllInvoicesScreen: React.FC<AllInvoicesScreenProps> = ({ onSelectIn
     <ScreenContainer>
       <Header title="All Bills" showBackButton />
 
-      <AppContainer className="pb-3 pt-2">
+      <AppContainer className="pb-3 pt-4">
         <Input
           value={search}
           onChangeText={setSearch}
@@ -103,15 +103,23 @@ export const AllInvoicesScreen: React.FC<AllInvoicesScreenProps> = ({ onSelectIn
       {query.isLoading && !query.isRefetching ? (
         <LoadingState />
       ) : query.isError ? (
-        <EmptyState
-          type="error"
-          title="Could not load bills"
-          description={query.error?.message || 'Retry shortly.'}
-          actionLabel="Retry"
-          onAction={() => query.refetch()}
-        />
+        <AppContainer className="pt-2">
+          <EmptyState
+            type="error"
+            title="Could not load bills"
+            description={query.error?.message || 'Retry shortly.'}
+            actionLabel="Retry"
+            onAction={() => query.refetch()}
+          />
+        </AppContainer>
       ) : (query.data?.items?.length ?? 0) === 0 ? (
-        <EmptyState title="No bills found" description="Create your first bill from Scan & Bill." />
+        <AppContainer className="pt-2">
+          <EmptyState
+            icon="receipt-outline"
+            title="No bills found"
+            description="Create your first bill from Scan & Bill."
+          />
+        </AppContainer>
       ) : (
         <SafeFlashList
           data={query.data?.items ?? []}

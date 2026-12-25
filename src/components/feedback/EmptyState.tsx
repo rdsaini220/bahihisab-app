@@ -8,13 +8,14 @@ import { cn } from '@/utils/cn';
 
 interface EmptyStateProps {
   title: string;
-  description: string;
-  icon?: string;
+  description?: string;
+  icon?: React.ComponentProps<typeof Ionicons>['name'];
   actionLabel?: string;
   onAction?: () => void;
   className?: string;
   loading?: boolean;
   disabled?: boolean;
+  compact?: boolean;
   buttonVariant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
   type?: 'default' | 'empty' | 'error';
 }
@@ -28,51 +29,56 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   className = '',
   loading = false,
   disabled = false,
+  compact = false,
   buttonVariant = 'secondary',
   type = 'default',
 }) => {
   const { colors } = useTheme();
+  const isError = type === 'error';
 
   return (
     <View
       className={cn(
-        'bg-muted/20 dark:bg-card/40 border border-dashed border-border/80 rounded-md p-8 items-center justify-center min-h-[260px] w-full ',
+        'w-full items-center justify-center rounded-2xl border border-dashed border-border bg-card',
+        compact ? 'px-5 py-6' : 'min-h-56 px-6 py-8',
         className
-      )}
-    >
+      )}>
       <View
         className={cn(
-          "w-16 h-16 rounded-2xl mb-4 items-center justify-center border",
-          type === 'error'
-            ? "bg-error/10 dark:bg-error/5 border-error/20"
-            : "bg-primary/10 dark:bg-primary/5 border-primary/20"
-        )}
-      >
+          'mb-3.5 items-center justify-center rounded-2xl',
+          compact ? 'h-12 w-12' : 'h-14 w-14',
+          isError ? 'bg-error-soft' : 'bg-emerald-soft'
+        )}>
         <Ionicons
-          name={icon as React.ComponentProps<typeof Ionicons>['name']}
-          size={32}
-          color={type === 'error' ? colors.error : colors.primary}
+          name={icon}
+          size={compact ? 24 : 28}
+          color={isError ? colors.error : colors.primary}
         />
       </View>
 
-      <Text size="s2" className="font-extrabold text-foreground text-center mb-1.5">
+      <Text size={compact ? 'p2' : 'p1'} className="text-center font-bold text-foreground">
         {title}
       </Text>
 
-      <Text size="l1" variant="muted" className="text-center mb-6 max-w-[280px] leading-relaxed">
-        {description}
-      </Text>
+      {description ? (
+        <Text
+          size="c1"
+          variant="muted"
+          className="mt-1.5 max-w-72 text-center leading-5">
+          {description}
+        </Text>
+      ) : null}
 
-      {actionLabel && onAction && (
+      {actionLabel && onAction ? (
         <Button
           label={actionLabel}
           onPress={onAction}
           variant={buttonVariant}
-          className="rounded-full w-full max-w-[200px] h-12 px-4"
+          className="mt-5 min-h-11 rounded-full px-6"
           loading={loading}
           disabled={disabled}
         />
-      )}
+      ) : null}
     </View>
   );
 };

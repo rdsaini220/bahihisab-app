@@ -9,6 +9,7 @@ import {
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Ionicons } from '@expo/vector-icons';
+import { EmptyState } from '@/components/feedback/EmptyState';
 import { Text } from '@/components/ui/atoms/Text';
 import { toast } from '@/components/primitives/toast';
 import { Header } from '@/components/ui/organisms/Header';
@@ -202,7 +203,7 @@ export const PartyStatementScreen: React.FC<PartyStatementScreenProps> = ({
           </View>
         }
       />
-      <AppContainer className="flex-1 pt-3">
+      <AppContainer className="flex-1 pt-4">
 
         {/* Dark Emerald Hero Card */}
         <View className="mb-4 rounded-2xl bg-secondary p-4">
@@ -268,11 +269,13 @@ export const PartyStatementScreen: React.FC<PartyStatementScreenProps> = ({
             />
           }
           ListEmptyComponent={
-            <View className="mt-8 items-center rounded-2xl border border-dashed border-border bg-card p-6">
-              <Text size="p2" variant="muted">
-                No ledger entries for this period yet.
-              </Text>
-            </View>
+            <EmptyState
+              icon="document-text-outline"
+              title="No ledger entries yet"
+              description="Bills and payments for this period appear here."
+              compact
+              className="mt-4"
+            />
           }
         />
       </AppContainer>

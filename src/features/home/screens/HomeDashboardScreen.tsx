@@ -157,7 +157,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
             tintColor={isDark ? colors.white : colors.primary}
           />
         }>
-        <AppContainer className="gap-4 pt-2">
+        <AppContainer className="gap-4 pt-3">
           {/* Header — Store tile + Shop Name + Vertical Pill + Sync */}
           <View className="flex-row items-center justify-between gap-2">
             <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
@@ -325,8 +325,10 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
 
             {recentInvoices.length === 0 ? (
               <EmptyState
+                icon="receipt-outline"
                 title="No bills yet"
                 description="Scan a barcode or tap Quick Add to create your first bill."
+                compact
               />
             ) : (
               recentInvoices.map((inv) => (

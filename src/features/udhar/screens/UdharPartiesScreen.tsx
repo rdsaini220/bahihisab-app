@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { EmptyState } from '@/components/feedback/EmptyState';
 import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
@@ -202,7 +203,7 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
           </Pressable>
         }
       />
-      <AppContainer className="flex-1 pt-3">
+      <AppContainer className="flex-1 pt-4">
 
         {/* 2-Column Hero KPIs */}
         <View className="mb-4 flex-row gap-3">
@@ -307,22 +308,14 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
               />
             }
             ListEmptyComponent={
-              <View className="mt-10 items-center justify-center rounded-2xl border border-dashed border-border bg-card p-8">
-                <Ionicons name="people-outline" size={38} color={colors.mutedForeground} />
-                <Text size="p1" className="mt-3 font-bold text-foreground">
-                  No parties here yet
-                </Text>
-                <Text size="c1" variant="muted" className="mt-1 text-center">
-                  Add customers or suppliers to track Lena–Dena Khata & send WhatsApp reminders.
-                </Text>
-                <Pressable
-                  onPress={() => setIsAddOpen(true)}
-                  className="mt-4 rounded-full bg-secondary px-5 py-2.5">
-                  <Text size="c1" className="font-bold text-white">
-                    + Add First Party
-                  </Text>
-                </Pressable>
-              </View>
+              <EmptyState
+                icon="people-outline"
+                title="No parties here yet"
+                description="Add customers or suppliers to track Lena–Dena Khata & send WhatsApp reminders."
+                actionLabel="+ Add First Party"
+                onAction={() => setIsAddOpen(true)}
+                className="mt-4"
+              />
             }
           />
         )}

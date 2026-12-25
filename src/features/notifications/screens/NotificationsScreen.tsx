@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { EmptyState } from '@/components/feedback/EmptyState';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -106,7 +107,7 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({ onBack
           </Pressable>
         }
       />
-      <AppContainer className="flex-1 pt-3">
+      <AppContainer className="flex-1 pt-4">
 
         <View className="mb-4 flex-row gap-2">
           {CATEGORIES.map((c) => {
@@ -145,15 +146,12 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({ onBack
               />
             }
             ListEmptyComponent={
-              <View className="mt-10 items-center rounded-2xl border border-dashed border-border bg-card p-8">
-                <Ionicons name="notifications-off-outline" size={36} color={colors.mutedForeground} />
-                <Text size="p1" className="mt-2 font-bold text-foreground">
-                  All caught up!
-                </Text>
-                <Text size="c1" variant="muted" className="mt-1 text-center">
-                  Udhar due reminders, low stock &amp; system updates appear here.
-                </Text>
-              </View>
+              <EmptyState
+                icon="notifications-off-outline"
+                title="All caught up!"
+                description="Udhar due reminders, low stock & system updates appear here."
+                className="mt-4"
+              />
             }
           />
         )}
