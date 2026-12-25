@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { toast } from '@/components/primitives/toast';
+import { Button } from '@/components/ui/atoms/Button';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -35,7 +37,7 @@ interface ShopProfileScreenProps {
 }
 
 export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved }) => {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
   const activeShop = useShopStore((s) => s.activeShop);
   const updateShopStore = useShopStore((s) => s.updateShop);
@@ -60,8 +62,6 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
   }));
 
   const isSaving = updateShop.isPending || updateModules.isPending;
-  const inputClass = 'min-h-12 rounded-2xl border border-border bg-muted px-4 text-sm text-foreground';
-  const placeholderColor = isDark ? colors.dark.mutedForeground : colors.mutedForeground;
 
   const handleSave = async () => {
     const cleanName = name.trim();
@@ -108,12 +108,10 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
               <Text size="l1" className="font-semibold text-foreground">
                 Shop Name *
               </Text>
-              <TextInput
+              <Input
                 value={name}
                 onChangeText={setName}
                 placeholder="Shop name"
-                placeholderTextColor={placeholderColor}
-                className={inputClass}
               />
             </View>
 
@@ -147,13 +145,11 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
               <Text size="l1" className="font-semibold text-foreground">
                 UPI ID (Dynamic Payment QR)
               </Text>
-              <TextInput
+              <Input
                 value={upiId}
                 onChangeText={setUpiId}
                 autoCapitalize="none"
                 placeholder="shopname@okaxis"
-                placeholderTextColor={placeholderColor}
-                className={inputClass}
               />
             </View>
 
@@ -162,27 +158,23 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
                 <Text size="l1" className="font-semibold text-foreground">
                   GSTIN
                 </Text>
-                <TextInput
+                <Input
                   value={gstin}
                   onChangeText={(v) => setGstin(v.toUpperCase())}
                   autoCapitalize="characters"
                   maxLength={15}
                   placeholder="Optional"
-                  placeholderTextColor={placeholderColor}
-                  className={inputClass}
                 />
               </View>
               <View className="w-28 gap-1.5">
                 <Text size="l1" className="font-semibold text-foreground">
                   Bill Prefix
                 </Text>
-                <TextInput
+                <Input
                   value={invoicePrefix}
                   onChangeText={(v) => setInvoicePrefix(v.toUpperCase().slice(0, 10))}
                   autoCapitalize="characters"
                   placeholder="INV"
-                  placeholderTextColor={placeholderColor}
-                  className={inputClass}
                 />
               </View>
             </View>
@@ -191,13 +183,11 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
               <Text size="l1" className="font-semibold text-foreground">
                 Phone
               </Text>
-              <TextInput
+              <Input
                 value={phone}
                 onChangeText={setPhone}
                 keyboardType="phone-pad"
                 placeholder="+91 98765 43210"
-                placeholderTextColor={placeholderColor}
-                className={inputClass}
               />
             </View>
 
@@ -205,13 +195,11 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
               <Text size="l1" className="font-semibold text-foreground">
                 Address
               </Text>
-              <TextInput
+              <Input
                 value={address}
                 onChangeText={setAddress}
                 placeholder="Shop address printed on bills"
-                placeholderTextColor={placeholderColor}
                 multiline
-                className="min-h-20 rounded-2xl border border-border bg-muted px-4 py-3 text-sm text-foreground"
               />
             </View>
           </View>
@@ -252,16 +240,13 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
       </ScrollView>
 
       <ScreenFooter variant="card">
-        <Pressable
-          onPress={handleSave}
+        <Button
+          variant="highlight"
+          label={isSaving ? 'Saving...' : 'Save Shop Settings'}
+          loading={isSaving}
           disabled={isSaving}
-          className={`min-h-14 items-center justify-center rounded-2xl bg-highlight px-6 active:opacity-80 ${
-            isSaving ? 'opacity-60' : ''
-          }`}>
-          <Text size="p1" className="font-bold text-highlight-foreground">
-            {isSaving ? 'Saving...' : 'Save Shop Settings'}
-          </Text>
-        </Pressable>
+          onPress={handleSave}
+        />
       </ScreenFooter>
     </ScreenContainer>
   );

@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { Button } from '@/components/ui/atoms/Button';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -88,12 +89,11 @@ export const WasteEntryScreen: React.FC<WasteEntryScreenProps> = ({
               <Text size="l1" className="font-semibold text-foreground">
                 Select Product *
               </Text>
-              <TextInput
+              <Input
                 value={search}
                 onChangeText={setSearch}
                 placeholder="Search product name or barcode..."
-                placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-                className="min-h-12 rounded-2xl border border-border bg-muted px-4 text-sm text-foreground"
+                leftIcon="search-outline"
               />
               <View className="gap-2">
                 {pickerItems.map((p) => (
@@ -176,14 +176,12 @@ export const WasteEntryScreen: React.FC<WasteEntryScreenProps> = ({
             <Text size="l1" className="font-semibold text-foreground">
               Quantity Lost
             </Text>
-            <TextInput
+            <Input
               value={qty}
               onChangeText={setQty}
               keyboardType="decimal-pad"
               placeholder="1"
-              placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-              className="min-h-14 rounded-2xl border border-border bg-muted px-4 text-xl font-bold text-foreground"
-              style={{ fontVariant: ['tabular-nums'] }}
+              inputStyle={{ fontVariant: ['tabular-nums'], fontWeight: '700', fontSize: 18 }}
             />
           </View>
 
@@ -198,12 +196,10 @@ export const WasteEntryScreen: React.FC<WasteEntryScreenProps> = ({
             <Text size="l1" className="font-semibold text-foreground">
               Remark (Optional)
             </Text>
-            <TextInput
+            <Input
               value={note}
               onChangeText={setNote}
               placeholder="Short note about damage or loss..."
-              placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-              className="min-h-12 rounded-2xl border border-border bg-muted px-4 text-sm text-foreground"
             />
           </View>
         </AppContainer>

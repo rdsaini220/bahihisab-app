@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { toast } from '@/components/primitives/toast';
+import { Button } from '@/components/ui/atoms/Button';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -35,7 +37,7 @@ interface ShopSetupScreenProps {
 }
 
 export const ShopSetupScreen: React.FC<ShopSetupScreenProps> = ({ onComplete }) => {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
   const setTokens = useAuthStore((s) => s.setTokens);
   const setActiveShop = useShopStore((s) => s.setActiveShop);
@@ -126,12 +128,10 @@ export const ShopSetupScreen: React.FC<ShopSetupScreenProps> = ({ onComplete }) 
               <Text size="l1" className="font-semibold text-foreground">
                 Shop Name *
               </Text>
-              <TextInput
+              <Input
                 value={shopName}
                 onChangeText={setShopName}
                 placeholder="e.g. Sharma Kirana Store"
-                placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-                className="min-h-12 rounded-2xl border border-border bg-muted px-4 text-sm text-foreground"
               />
             </View>
 
@@ -139,14 +139,12 @@ export const ShopSetupScreen: React.FC<ShopSetupScreenProps> = ({ onComplete }) 
               <Text size="l1" className="font-semibold text-foreground">
                 GSTIN (Optional)
               </Text>
-              <TextInput
+              <Input
                 value={gstin}
                 onChangeText={(val) => setGstin(val.toUpperCase())}
                 autoCapitalize="characters"
                 maxLength={15}
                 placeholder="27AAPFU0939F1ZV"
-                placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-                className="min-h-12 rounded-2xl border border-border bg-muted px-4 text-sm text-foreground"
               />
             </View>
 
@@ -154,13 +152,11 @@ export const ShopSetupScreen: React.FC<ShopSetupScreenProps> = ({ onComplete }) 
               <Text size="l1" className="font-semibold text-foreground">
                 UPI ID for Direct Payments (Optional)
               </Text>
-              <TextInput
+              <Input
                 value={upiId}
                 onChangeText={setUpiId}
                 autoCapitalize="none"
                 placeholder="shopname@okaxis"
-                placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-                className="min-h-12 rounded-2xl border border-border bg-muted px-4 text-sm text-foreground"
               />
             </View>
           </View>
@@ -168,17 +164,16 @@ export const ShopSetupScreen: React.FC<ShopSetupScreenProps> = ({ onComplete }) 
       </ScrollView>
 
       <ScreenFooter variant="card">
-        <Pressable
-          onPress={handleSubmit}
+        <Button
+          variant="highlight"
+          label={createShop.isPending ? 'Setting up...' : `Start Using ${BRAND_CONFIG.name}`}
+          loading={createShop.isPending}
           disabled={shopName.trim().length < 2 || createShop.isPending}
-          className={`min-h-14 flex-row items-center justify-center gap-2 rounded-2xl bg-highlight px-6 active:opacity-80 ${
-            shopName.trim().length < 2 || createShop.isPending ? 'opacity-60' : ''
-          }`}>
-          <Text size="p1" className="font-bold text-highlight-foreground">
-            {createShop.isPending ? 'Setting up...' : `Start Using ${BRAND_CONFIG.name}`}
-          </Text>
-          <Ionicons name="arrow-forward" size={18} color={colors.highlightForeground} />
-        </Pressable>
+          onPress={handleSubmit}
+          rightIcon={
+            <Ionicons name="arrow-forward" size={18} color={colors.highlightForeground} />
+          }
+        />
       </ScreenFooter>
     </ScreenContainer>
   );

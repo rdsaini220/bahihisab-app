@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { toast } from '@/components/primitives/toast';
 import { Button } from '@/components/ui/atoms/Button';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -199,13 +200,12 @@ export const TeamManagementScreen: React.FC = () => {
               Add Staff Member
             </Text>
 
-            <TextInput
+            <Input
               value={phone}
               onChangeText={setPhone}
               keyboardType="phone-pad"
               placeholder="10-digit mobile number"
-              placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-              className="min-h-12 rounded-2xl border border-border bg-muted px-4 text-sm text-foreground"
+              leftIcon="call-outline"
             />
 
             <View className="flex-row flex-wrap gap-2">

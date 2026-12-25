@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { toast } from '@/components/primitives/toast';
 import { Button } from '@/components/ui/atoms/Button';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -177,17 +178,18 @@ export const SubscriptionScreen: React.FC = () => {
               Promo Coupon (Optional)
             </Text>
             <View className="flex-row items-center gap-2">
-              <TextInput
-                value={couponCode}
-                onChangeText={(v) => {
-                  setCouponCode(v.toUpperCase());
-                  setCouponStatus(null);
-                }}
-                autoCapitalize="characters"
-                placeholder="Enter coupon code"
-                placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-                className="min-h-12 flex-1 rounded-2xl border border-border bg-muted px-4 text-sm text-foreground"
-              />
+              <View className="flex-1">
+                <Input
+                  value={couponCode}
+                  onChangeText={(v) => {
+                    setCouponCode(v.toUpperCase());
+                    setCouponStatus(null);
+                  }}
+                  autoCapitalize="characters"
+                  placeholder="Enter coupon code"
+                  className="min-h-12"
+                />
+              </View>
               <Pressable
                 onPress={() => void handleApplyCoupon()}
                 disabled={!couponCode.trim() || validateCoupon.isPending}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -78,33 +79,29 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({ onClose }) => {
             <Text size="l1" className="font-semibold text-foreground">
               Price per unit (₹) *
             </Text>
-            <View className="min-h-16 flex-row items-center rounded-2xl border border-border bg-muted px-4">
-              <Text size="h3" className="mr-2 font-bold text-primary">
-                ₹
-              </Text>
-              <TextInput
-                value={price}
-                onChangeText={setPrice}
-                keyboardType="decimal-pad"
-                placeholder="0.00"
-                placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-                autoFocus
-                className="flex-1 text-2xl font-bold text-foreground"
-                style={{ fontVariant: ['tabular-nums'] }}
-              />
-            </View>
+            <Input
+              value={price}
+              onChangeText={setPrice}
+              keyboardType="decimal-pad"
+              placeholder="0.00"
+              autoFocus
+              leftSlot={
+                <Text size="h4" className="font-bold text-primary">
+                  ₹
+                </Text>
+              }
+              inputStyle={{ fontVariant: ['tabular-nums'], fontWeight: '700', fontSize: 22 }}
+            />
           </View>
 
           <View className="gap-1.5">
             <Text size="l1" className="font-semibold text-foreground">
               Item Name
             </Text>
-            <TextInput
+            <Input
               value={name}
               onChangeText={setName}
               placeholder="e.g. Loose Sugar"
-              placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-              className="min-h-12 rounded-2xl border border-border bg-muted px-4 text-sm text-foreground"
             />
           </View>
 

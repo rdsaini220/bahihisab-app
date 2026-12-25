@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useRef, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,6 +7,7 @@ import { PRODUCT_BARCODE_TYPES } from '@/components/pos/BarcodeScannerModal';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { toast } from '@/components/primitives/toast';
 import { Button } from '@/components/ui/atoms/Button';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
@@ -332,23 +333,24 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
 
       {/* Manual Barcode Input */}
       <View className="flex-row items-center gap-2 border-b border-border bg-card px-4 py-2.5">
-        <TextInput
-          value={manualCode}
-          onChangeText={setManualCode}
-          placeholder="Enter barcode manually..."
-          placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-          className="min-h-10 flex-1 rounded-xl border border-border bg-muted px-3 text-sm text-foreground"
-          onSubmitEditing={() => {
-            void handleLookupAndAdd(manualCode);
-            setManualCode('');
-          }}
-        />
+        <View className="flex-1">
+          <Input
+            value={manualCode}
+            onChangeText={setManualCode}
+            placeholder="Enter barcode manually..."
+            className="min-h-11"
+            onSubmitEditing={() => {
+              void handleLookupAndAdd(manualCode);
+              setManualCode('');
+            }}
+          />
+        </View>
         <Pressable
           onPress={() => {
             void handleLookupAndAdd(manualCode);
             setManualCode('');
           }}
-          className="min-h-10 items-center justify-center rounded-xl bg-primary px-4 active:opacity-80">
+          className="min-h-11 items-center justify-center rounded-xl bg-primary px-4 active:opacity-80">
           <Text size="l1" className="font-bold text-white">
             Add
           </Text>

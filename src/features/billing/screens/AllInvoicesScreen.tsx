@@ -1,10 +1,10 @@
 import React, { memo, useCallback, useState } from 'react';
-import { Pressable, RefreshControl, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Pressable, RefreshControl, View } from 'react-native';
 import { FlashList, type FlashListProps } from '@shopify/flash-list';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -89,16 +89,15 @@ export const AllInvoicesScreen: React.FC<AllInvoicesScreenProps> = ({ onSelectIn
       <Header title="All Bills" showBackButton />
 
       <AppContainer className="pb-3 pt-2">
-        <View className="flex-row items-center rounded-2xl border border-border bg-muted px-3.5 py-2">
-          <Ionicons name="search-outline" size={18} color={colors.mutedForeground} />
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Search invoice # or customer..."
-            placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-            className="ml-2 min-h-8 flex-1 text-sm text-foreground"
-          />
-        </View>
+        <Input
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Search invoice # or customer..."
+          leftIcon="search-outline"
+          rightIcon={search.length > 0 ? 'close-circle' : undefined}
+          onRightIconPress={search.length > 0 ? () => setSearch('') : undefined}
+          className="min-h-12 rounded-full"
+        />
       </AppContainer>
 
       {query.isLoading && !query.isRefetching ? (

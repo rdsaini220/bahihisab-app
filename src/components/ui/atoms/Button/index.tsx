@@ -11,13 +11,13 @@ import {
 } from 'react-native';
 import { Text } from '@/components/ui/atoms/Text';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors } from '@/core/theme/colors';
+import { useTheme } from '@/core/hooks/useTheme';
 import { cn } from '@/utils/cn';
 
 export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> {
   label?: string;
   onPress?: (event?: GestureResponderEvent) => void | Promise<void>;
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'highlight' | 'outline' | 'ghost' | 'danger';
   className?: string;
   labelClassName?: string;
   loading?: boolean;
@@ -38,7 +38,8 @@ const GRADIENT_COLORS: Record<'primary' | 'danger', [string, string]> = {
 
 const VARIANT_CONTAINER_STYLES: Record<NonNullable<ButtonProps['variant']>, string> = {
   primary: 'bg-primary',
-  secondary: 'bg-muted border border-border/70',
+  secondary: 'bg-secondary',
+  highlight: 'bg-highlight',
   outline: 'bg-transparent border-[1.5px] border-border',
   ghost: 'bg-transparent',
   danger: 'bg-error',
@@ -46,17 +47,11 @@ const VARIANT_CONTAINER_STYLES: Record<NonNullable<ButtonProps['variant']>, stri
 
 const LABEL_STYLES: Record<NonNullable<ButtonProps['variant']>, string> = {
   primary: 'text-white',
-  secondary: 'text-foreground',
+  secondary: 'text-white',
+  highlight: 'text-highlight-foreground',
   outline: 'text-foreground',
   ghost: 'text-muted-foreground',
   danger: 'text-white',
-};
-
-const getSpinnerColor = (variant: NonNullable<ButtonProps['variant']>) => {
-  if (variant === 'outline' || variant === 'ghost') {
-    return colors.gray[600];
-  }
-  return 'white';
 };
 
 const ButtonComponent: React.FC<ButtonProps> = ({
@@ -76,6 +71,7 @@ const ButtonComponent: React.FC<ButtonProps> = ({
   accessibilityLabel,
   ...props
 }) => {
+  const { colors } = useTheme();
   const isInteractive = !disabled && !loading;
 
   const handlePress = (e: GestureResponderEvent) => {
@@ -86,7 +82,14 @@ const ButtonComponent: React.FC<ButtonProps> = ({
 
   const contentText = typeof children === 'string' ? children : label;
   const isGradient = variant === 'primary' || variant === 'danger';
-  const isDarkVariant = variant === 'outline' || variant === 'ghost' || variant === 'secondary';
+  const isLightSurfaceVariant =
+    variant === 'outline' || variant === 'ghost' || variant === 'highlight';
+  const spinnerColor =
+    variant === 'highlight'
+      ? colors.highlightForeground
+      : variant === 'outline' || variant === 'ghost'
+        ? colors.foreground
+        : colors.white;
 
   return (
     <Pressable
@@ -99,7 +102,7 @@ const ButtonComponent: React.FC<ButtonProps> = ({
       android_ripple={
         isInteractive
           ? {
-              color: isDarkVariant ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.2)',
+              color: isLightSurfaceVariant ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.2)',
               borderless: false,
             }
           : undefined
@@ -108,7 +111,7 @@ const ButtonComponent: React.FC<ButtonProps> = ({
       disabled={!isInteractive}
       style={style}
       className={cn(
-        'relative h-14 flex-row items-center justify-center overflow-hidden rounded-2xl px-6',
+        'relative min-h-13 flex-row items-center justify-center overflow-hidden rounded-2xl px-5',
         VARIANT_CONTAINER_STYLES[variant],
         !isInteractive && 'opacity-60',
         className
@@ -134,13 +137,13 @@ const ButtonComponent: React.FC<ButtonProps> = ({
               <View
                 pointerEvents="none"
                 style={StyleSheet.absoluteFill}
-                className={isDarkVariant ? 'bg-black/[0.04]' : 'bg-white/15'}
+                className={isLightSurfaceVariant ? 'bg-black/5' : 'bg-white/15'}
               />
             )}
 
             <View className="flex-row items-center justify-center">
               {loading ? (
-                <ActivityIndicator color={getSpinnerColor(variant)} className="mr-2" />
+                <ActivityIndicator color={spinnerColor} className="mr-2" />
               ) : (
                 (leftIcon || icon) && <View className="mr-2">{leftIcon || icon}</View>
               )}
@@ -149,8 +152,9 @@ const ButtonComponent: React.FC<ButtonProps> = ({
                 children
               ) : contentText ? (
                 <Text
+                  size="p1"
                   className={cn(
-                    'text-center text-base font-bold tracking-tight',
+                    'text-center font-bold tracking-tight',
                     LABEL_STYLES[variant],
                     labelClassName
                   )}>

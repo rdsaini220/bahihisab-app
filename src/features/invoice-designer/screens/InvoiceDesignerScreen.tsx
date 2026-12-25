@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Button } from '@/components/ui/atoms/Button';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -200,28 +202,23 @@ export const InvoiceDesignerScreen: React.FC<InvoiceDesignerScreenProps> = ({ on
             <Text size="l1" className="font-semibold text-foreground">
               Footer Message
             </Text>
-            <TextInput
+            <Input
               value={footerMessage}
               onChangeText={setFooterMessage}
               placeholder="Thank you for visiting!"
-              placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-              className="min-h-12 rounded-2xl border border-border bg-muted px-4 text-sm text-foreground"
             />
           </View>
         </AppContainer>
       </ScrollView>
 
       <ScreenFooter variant="card">
-        <Pressable
-          onPress={() => void handleSave()}
+        <Button
+          variant="highlight"
+          label={updateConfig.isPending ? 'Saving...' : 'Save Invoice Design'}
+          loading={updateConfig.isPending}
           disabled={updateConfig.isPending}
-          className={`min-h-14 items-center justify-center rounded-2xl bg-highlight px-6 active:opacity-80 ${
-            updateConfig.isPending ? 'opacity-60' : ''
-          }`}>
-          <Text size="p1" className="font-bold text-highlight-foreground">
-            {updateConfig.isPending ? 'Saving...' : 'Save Invoice Design'}
-          </Text>
-        </Pressable>
+          onPress={() => void handleSave()}
+        />
       </ScreenFooter>
     </ScreenContainer>
   );

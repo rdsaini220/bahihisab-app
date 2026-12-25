@@ -89,9 +89,13 @@ export const Input: React.FC<InputProps> = ({
 
   return (
     <View
+      style={{
+        paddingHorizontal: 16,
+        paddingVertical: multiline ? 12 : 0,
+      }}
       className={cn(
-        'w-full flex-row items-center gap-2.5 overflow-hidden rounded-2xl border bg-muted px-4',
-        multiline ? 'min-h-24 items-start py-3' : 'min-h-14',
+        'w-full flex-row items-center gap-2.5 overflow-hidden rounded-2xl border bg-muted',
+        multiline ? 'min-h-24 items-start' : 'min-h-13',
         error ? 'border-error' : isFocused ? 'border-primary' : 'border-border',
         !editable && 'opacity-60',
         className
@@ -134,12 +138,14 @@ export const Input: React.FC<InputProps> = ({
           onBlur?.();
         }}
         className={cn(
-          'min-w-0 flex-1 bg-transparent px-0 font-sans text-base text-foreground',
-          multiline ? 'min-h-18 py-0' : 'py-3',
+          'min-w-0 flex-1 bg-transparent font-sans text-base text-foreground',
+          multiline ? 'min-h-18' : '',
           inputClassName
         )}
         style={[
           {
+            paddingHorizontal: 0,
+            paddingVertical: multiline ? 0 : 12,
             textAlignVertical: multiline ? 'top' : 'center',
             includeFontPadding: false,
           },

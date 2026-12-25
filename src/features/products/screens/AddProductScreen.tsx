@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { BarcodeScannerModal } from '@/components/pos/BarcodeScannerModal';
 import { toast } from '@/components/primitives/toast';
 import { LoadingState } from '@/components/feedback/LoadingState';
+import { Button } from '@/components/ui/atoms/Button';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -34,7 +36,7 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
   initialBarcode = '',
   onSaved,
 }) => {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
   const activeShop = useShopStore((s) => s.activeShop);
   const isEditing = Boolean(productId);
@@ -147,9 +149,6 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
     );
   }
 
-  const inputClass = 'min-h-12 rounded-2xl border border-border bg-muted px-4 text-sm text-foreground';
-  const placeholderColor = isDark ? colors.dark.mutedForeground : colors.mutedForeground;
-
   return (
     <ScreenContainer>
       <Header title={isEditing ? 'Edit Product' : 'Add Product'} showBackButton />
@@ -167,19 +166,15 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
               Barcode (Optional)
             </Text>
             <View className="flex-row items-center gap-2">
-              <TextInput
-                value={barcode}
-                onChangeText={setBarcode}
-                placeholder="8901234567890"
-                placeholderTextColor={placeholderColor}
-                className={`${inputClass} flex-1`}
-              />
-              <Pressable
-                onPress={() => setScannerOpen(true)}
-                className="h-12 w-12 items-center justify-center rounded-2xl bg-highlight active:opacity-80"
-                accessibilityLabel="Scan product barcode">
-                <Ionicons name="barcode-outline" size={22} color={colors.highlightForeground} />
-              </Pressable>
+              <View className="flex-1">
+                <Input
+                  value={barcode}
+                  onChangeText={setBarcode}
+                  placeholder="8901234567890"
+                  rightIcon="barcode-outline"
+                  onRightIconPress={() => setScannerOpen(true)}
+                />
+              </View>
               {!isEditing && (
                 <Pressable
                   onPress={() => {
@@ -191,7 +186,7 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
                     setCatalogHitLabel(null);
                     setLookupTrigger(clean);
                   }}
-                  className="min-h-12 flex-row items-center gap-1 rounded-2xl bg-secondary px-3.5 active:opacity-80">
+                  className="min-h-13 flex-row items-center gap-1 rounded-2xl bg-secondary px-4 active:opacity-80">
                   <Ionicons name="search-outline" size={16} color={colors.highlight} />
                   <Text size="c1" className="font-bold text-white">
                     {barcodeLookup.isFetching ? '...' : 'Auto'}
@@ -212,12 +207,10 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
             <Text size="l1" className="font-semibold text-foreground">
               Product Name *
             </Text>
-            <TextInput
+            <Input
               value={name}
               onChangeText={setName}
               placeholder="e.g. Aashirvaad Atta 5kg"
-              placeholderTextColor={placeholderColor}
-              className={inputClass}
             />
           </View>
 
@@ -226,39 +219,33 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
               <Text size="l1" className="font-semibold text-foreground">
                 Buy Price (₹)
               </Text>
-              <TextInput
+              <Input
                 value={purchasePrice}
                 onChangeText={setPurchasePrice}
                 keyboardType="decimal-pad"
                 placeholder="0.00"
-                placeholderTextColor={placeholderColor}
-                className={inputClass}
               />
             </View>
             <View className="flex-1 gap-1.5">
               <Text size="l1" className="font-semibold text-foreground">
                 Sell Price (₹) *
               </Text>
-              <TextInput
+              <Input
                 value={sellingPrice}
                 onChangeText={setSellingPrice}
                 keyboardType="decimal-pad"
                 placeholder="0.00"
-                placeholderTextColor={placeholderColor}
-                className={inputClass}
               />
             </View>
             <View className="flex-1 gap-1.5">
               <Text size="l1" className="font-semibold text-foreground">
                 MRP (₹)
               </Text>
-              <TextInput
+              <Input
                 value={mrp}
                 onChangeText={setMrp}
                 keyboardType="decimal-pad"
                 placeholder="0.00"
-                placeholderTextColor={placeholderColor}
-                className={inputClass}
               />
             </View>
           </View>
@@ -267,13 +254,11 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
             <Text size="l1" className="font-semibold text-foreground">
               Wholesale Price (₹) <Text size="c1" variant="muted">(Optional — 2-Tier Pricing)</Text>
             </Text>
-            <TextInput
+            <Input
               value={wholesalePrice}
               onChangeText={setWholesalePrice}
               keyboardType="decimal-pad"
               placeholder="Auto-used when Wholesale toggle is ON"
-              placeholderTextColor={placeholderColor}
-              className={inputClass}
             />
           </View>
 
@@ -310,13 +295,11 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
                 <Text size="l1" className="font-semibold text-foreground">
                   Opening Stock
                 </Text>
-                <TextInput
+                <Input
                   value={openingStock}
                   onChangeText={setOpeningStock}
                   keyboardType="decimal-pad"
                   placeholder="0"
-                  placeholderTextColor={placeholderColor}
-                  className={inputClass}
                 />
               </View>
             )}
@@ -324,13 +307,11 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
               <Text size="l1" className="font-semibold text-foreground">
                 Low Stock Alert
               </Text>
-              <TextInput
+              <Input
                 value={lowStockAlert}
                 onChangeText={setLowStockAlert}
                 keyboardType="decimal-pad"
                 placeholder="5"
-                placeholderTextColor={placeholderColor}
-                className={inputClass}
               />
             </View>
           </View>
@@ -357,16 +338,13 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
       </ScrollView>
 
       <ScreenFooter variant="card">
-        <Pressable
-          onPress={handleSave}
+        <Button
+          variant="highlight"
+          label={isSaving ? 'Saving...' : isEditing ? 'Update Product' : 'Save Product'}
+          loading={isSaving}
           disabled={!canSave || isSaving}
-          className={`min-h-14 items-center justify-center rounded-2xl bg-highlight px-6 active:opacity-80 ${
-            !canSave || isSaving ? 'opacity-60' : ''
-          }`}>
-          <Text size="p1" className="font-bold text-highlight-foreground">
-            {isSaving ? 'Saving...' : isEditing ? 'Update Product' : 'Save Product'}
-          </Text>
-        </Pressable>
+          onPress={handleSave}
+        />
       </ScreenFooter>
 
       <BarcodeScannerModal
