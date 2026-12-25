@@ -223,8 +223,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       [
         '@sentry/react-native/expo',
         {
-          organization: 'bahihisab',
-          project: 'bahihisab-app',
+          organization: process.env.SENTRY_ORG || 'bahipen',
+          project: process.env.SENTRY_PROJECT || 'bahihisab-app',
           disableAutoUpload: appVariant === 'development',
           environment: flavor.sentryEnv
         }
