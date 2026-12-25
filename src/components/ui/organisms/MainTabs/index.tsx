@@ -43,7 +43,7 @@ interface MainTabsProps extends BottomTabBarProps {
   onFabPress?: () => void;
 }
 
-// --- BahiHisab 5-Slot POS Navigation: Home, Stock, [Scan FAB], Reports, Settings ---
+// --- BahiHisab v2 5-Slot POS Navigation: Home, Stock, [Scan FAB], Udhar, More ---
 const LEFT_TABS: TabConfig[] = [
   { name: 'home', label: 'Home', iconActive: 'home', iconInactive: 'home-outline' },
   { name: 'stock', label: 'Stock', iconActive: 'cube', iconInactive: 'cube-outline' },
@@ -51,16 +51,16 @@ const LEFT_TABS: TabConfig[] = [
 
 const RIGHT_TABS: TabConfig[] = [
   {
-    name: 'reports',
-    label: 'Reports',
-    iconActive: 'stats-chart',
-    iconInactive: 'stats-chart-outline',
+    name: 'udhar',
+    label: 'Udhar',
+    iconActive: 'wallet',
+    iconInactive: 'wallet-outline',
   },
   {
     name: 'settings',
-    label: 'Settings',
-    iconActive: 'settings',
-    iconInactive: 'settings-outline',
+    label: 'More',
+    iconActive: 'ellipsis-horizontal-circle',
+    iconInactive: 'ellipsis-horizontal-circle-outline',
   },
 ];
 
@@ -68,6 +68,19 @@ interface CachedAlertsPayload {
   expiring_soon?: unknown[];
   out_of_stock?: unknown[];
   low_stock?: unknown[];
+}
+
+interface CachedPartiesPayload {
+  summary?: {
+    due_today_count?: number;
+  };
+}
+
+function checkCachedUdharDueToday(queryClient: ReturnType<typeof useQueryClient>): boolean {
+  const queries = queryClient.getQueriesData<CachedPartiesPayload>({
+    queryKey: posQueryKeys.parties.all,
+  });
+  return queries.some(([, data]) => (data?.summary?.due_today_count ?? 0) > 0);
 }
 
 function checkCachedInventoryAlerts(queryClient: ReturnType<typeof useQueryClient>): boolean {
@@ -194,6 +207,9 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
   const [hasStockAlerts, setHasStockAlerts] = useState(() =>
     checkCachedInventoryAlerts(queryClient)
   );
+  const [hasUdharDue, setHasUdharDue] = useState(() =>
+    checkCachedUdharDueToday(queryClient)
+  );
 
   const { width: windowWidth } = useWindowDimensions();
   const [measuredLayout, setMeasuredLayout] = useState<{
@@ -249,6 +265,13 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
           if (!isActive) return;
           const next = checkCachedInventoryAlerts(queryClient);
           setHasStockAlerts((prev) => (prev === next ? prev : next));
+        });
+      }
+      if (Array.isArray(key) && key[0] === 'pos' && key[1] === 'parties') {
+        queueMicrotask(() => {
+          if (!isActive) return;
+          const next = checkCachedUdharDueToday(queryClient);
+          setHasUdharDue((prev) => (prev === next ? prev : next));
         });
       }
     });
@@ -399,6 +422,8 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
                 activeColor={activeColor}
                 inactiveColor={inactiveColor}
                 tabActiveBg={tabActiveBg}
+                showBadgeDot={tab.name === 'udhar' && hasUdharDue}
+                badgeColor={colors.warning}
               />
             ))}
           </View>

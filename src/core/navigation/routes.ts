@@ -26,6 +26,7 @@ export const ROUTES = {
   APP: {
     DASHBOARD: PATHS.TABS.HOME,
     STOCK: PATHS.TABS.STOCK,
+    UDHAR: PATHS.TABS.UDHAR,
     REPORTS: PATHS.TABS.REPORTS,
     SETTINGS: PATHS.TABS.SETTINGS,
   },
@@ -48,9 +49,44 @@ export const routes = {
   tabs: {
     home: PATHS.TABS.HOME,
     stock: PATHS.TABS.STOCK,
+    udhar: PATHS.TABS.UDHAR,
     reports: PATHS.TABS.REPORTS,
     settings: PATHS.TABS.SETTINGS,
     error: PATHS.TABS.ERROR,
+  },
+
+  udhar: {
+    hub: PATHS.TABS.UDHAR,
+    detail: (partyId: string) => {
+      assertValidId(partyId, 'PartyId');
+      return {
+        pathname: PATHS.UDHAR.DETAIL,
+        params: { partyId },
+      };
+    },
+    recordPayment: (params: {
+      partyId: string;
+      partyName?: string;
+      direction?: 'in' | 'out';
+      currentDue?: string;
+      phone?: string;
+      invoiceId?: string;
+      purchaseId?: string;
+    }) => {
+      assertValidId(params.partyId, 'PartyId');
+      return {
+        pathname: PATHS.UDHAR.RECORD_PAYMENT,
+        params,
+      };
+    },
+  },
+
+  expenses: {
+    hub: PATHS.EXPENSES,
+  },
+
+  reports: {
+    insights: PATHS.REPORTS.INSIGHTS,
   },
 
   billing: {

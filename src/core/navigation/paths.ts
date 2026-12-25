@@ -15,9 +15,18 @@ export const PATHS = {
   TABS: {
     HOME: '/(protected)/(tabs)/home' as const,
     STOCK: '/(protected)/(tabs)/stock' as const,
+    UDHAR: '/(protected)/(tabs)/udhar' as const,
     REPORTS: '/(protected)/(tabs)/reports' as const,
     SETTINGS: '/(protected)/(tabs)/settings' as const,
     ERROR: '/(protected)/(tabs)/error' as const,
+  },
+  UDHAR: {
+    DETAIL: '/(protected)/udhar/[partyId]' as const,
+    RECORD_PAYMENT: '/(protected)/udhar/record-payment' as const,
+  },
+  EXPENSES: '/(protected)/expenses' as const,
+  REPORTS: {
+    INSIGHTS: '/(protected)/reports/insights' as const,
   },
   BILLING: {
     SCAN: '/(protected)/billing/scan' as const,

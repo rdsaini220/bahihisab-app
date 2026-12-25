@@ -20,6 +20,7 @@ export const linking: LinkingOptions<any> = {
             screens: {
               home: 'home',
               stock: 'stock',
+              udhar: 'udhar',
               reports: 'reports',
               settings: 'settings',
             },

@@ -10,9 +10,27 @@ export default function SettingsTabRoute() {
   const logout = useAuthStore((s) => s.logout);
 
   const handleNavigate = (
-    target: 'shop_profile' | 'team' | 'invoice_designer' | 'printer' | 'subscription' | 'alerts'
+    target:
+      | 'reports'
+      | 'insights'
+      | 'expenses'
+      | 'shop_profile'
+      | 'team'
+      | 'invoice_designer'
+      | 'printer'
+      | 'subscription'
+      | 'alerts'
   ) => {
     switch (target) {
+      case 'reports':
+        router.navigate(routes.tabs.reports);
+        break;
+      case 'insights':
+        router.push(routes.reports.insights);
+        break;
+      case 'expenses':
+        router.push(routes.expenses.hub);
+        break;
       case 'shop_profile':
         router.push(routes.settings.shopProfile);
         break;

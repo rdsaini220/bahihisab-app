@@ -229,6 +229,12 @@ export interface SalesSummary {
   udhar_pending: string;
   gross_profit?: string | null;
   waste_loss: string;
+  // V2 P&L Waterfall & due KPIs
+  cogs?: string | null;
+  total_expenses?: string;
+  net_profit_or_loss?: string | null;
+  udhar_due_today?: string;
+  supplier_due_total?: string;
   payment_mode_split: Record<string, string>;
   daily_sales?: Array<{
     date: string;

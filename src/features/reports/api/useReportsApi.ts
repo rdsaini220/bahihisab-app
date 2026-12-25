@@ -29,11 +29,53 @@ export function useTopProducts(range: ReportRange = 'month') {
   });
 }
 
+export interface InsightTopSellingItem {
+  product_id?: string | null;
+  name: string;
+  qty_sold: string;
+  revenue: string;
+  profit: string;
+  margin_pct: string;
+}
+
+export interface InsightLowDemandItem {
+  product_id: string;
+  name: string;
+  qty_sold_30d: string;
+  stock_qty: string;
+  stuck_stock_value: string;
+}
+
+export interface AgingBucketBreakdown {
+  bucket_0_7: string;
+  bucket_8_30: string;
+  bucket_31_60: string;
+  bucket_60_plus: string;
+}
+
+export interface SmartInsightsResponse {
+  generated_at: string;
+  top_selling: InsightTopSellingItem[];
+  low_demand: InsightLowDemandItem[];
+  aging_buckets: {
+    customers: AgingBucketBreakdown;
+    suppliers: AgingBucketBreakdown;
+  };
+}
+
 export function useGstSummary(range: ReportRange = 'month') {
   return useAppQuery<GstSummary>({
     queryKey: posQueryKeys.reports.gstSummary(range),
     endpoint: '/reports/gst-summary',
     apiOptions: { params: { range } },
     policy: 'list',
+  });
+}
+
+export function useSmartInsights() {
+  return useAppQuery<SmartInsightsResponse>({
+    queryKey: posQueryKeys.reports.insights,
+    endpoint: '/reports/insights',
+    policy: 'realtime',
   });
 }

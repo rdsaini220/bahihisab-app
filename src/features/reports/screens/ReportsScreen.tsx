@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { BarChart } from 'react-native-gifted-charts';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -11,6 +13,7 @@ import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
+import { routes } from '@/core/navigation/routes';
 import { httpClient } from '@/core/lib/axios';
 import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
@@ -32,6 +35,7 @@ const PERIODS: Array<{ key: ReportRange; label: string }> = [
 const WEEK_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export const ReportsScreen: React.FC = () => {
+  const router = useRouter();
   const { colors, isDark } = useTheme();
   const { tabScrollStyle } = useSafeAreaPadding();
   const canViewProfit = useShopStore((s) => s.hasPermission('can_view_profit'));
@@ -197,6 +201,116 @@ export const ReportsScreen: React.FC = () => {
                   />
                 </View>
               </View>
+
+              {/* V2 Quick Links: Expenses & Galla + Smart Insights */}
+              <View className="flex-row gap-3">
+                <Pressable
+                  onPress={() => router.push(routes.expenses.hub)}
+                  className="flex-1 flex-row items-center gap-2.5 rounded-2xl border border-border bg-card p-3.5 active:opacity-80">
+                  <View className="h-9 w-9 items-center justify-center rounded-xl bg-emerald-soft">
+                    <Ionicons name="wallet-outline" size={18} color={colors.primary} />
+                  </View>
+                  <View className="flex-1">
+                    <Text size="c1" className="font-bold text-foreground">
+                      Expenses & Galla
+                    </Text>
+                    <Text size="c1" variant="muted">
+                      Cash match
+                    </Text>
+                  </View>
+                </Pressable>
+                <Pressable
+                  onPress={() => router.push(routes.reports.insights)}
+                  className="flex-1 flex-row items-center gap-2.5 rounded-2xl border border-border bg-card p-3.5 active:opacity-80">
+                  <View className="h-9 w-9 items-center justify-center rounded-xl bg-warning-soft">
+                    <Ionicons name="bulb-outline" size={18} color={colors.warningDark} />
+                  </View>
+                  <View className="flex-1">
+                    <Text size="c1" className="font-bold text-foreground">
+                      Smart Insights
+                    </Text>
+                    <Text size="c1" variant="muted">
+                      Aging & margins
+                    </Text>
+                  </View>
+                </Pressable>
+              </View>
+
+              {/* V2 Full P&L Waterfall Card */}
+              {canViewProfit && (
+                <View className="rounded-2xl border border-border bg-card p-4">
+                  <Text size="p2" className="mb-3 font-bold text-foreground">
+                    Profit & Loss Waterfall
+                  </Text>
+                  <View className="gap-2">
+                    <View className="flex-row items-center justify-between">
+                      <Text size="c1" variant="muted">
+                        Net Sales
+                      </Text>
+                      <MoneyText
+                        amount={summary?.net_sales ?? '0.00'}
+                        size="c1"
+                        className="font-bold text-foreground"
+                      />
+                    </View>
+                    <View className="flex-row items-center justify-between">
+                      <Text size="c1" variant="muted">
+                        (−) Cost of Goods (COGS)
+                      </Text>
+                      <MoneyText
+                        amount={summary?.cogs ?? '0.00'}
+                        size="c1"
+                        className="font-semibold text-error"
+                      />
+                    </View>
+                    <View className="flex-row items-center justify-between border-t border-border/50 pt-1.5">
+                      <Text size="c1" className="font-bold text-foreground">
+                        Gross Profit
+                      </Text>
+                      <MoneyText
+                        amount={summary?.gross_profit ?? '0.00'}
+                        size="c1"
+                        className="font-bold text-primary"
+                      />
+                    </View>
+                    <View className="flex-row items-center justify-between">
+                      <Text size="c1" variant="muted">
+                        (−) Shop Expenses
+                      </Text>
+                      <MoneyText
+                        amount={summary?.total_expenses ?? '0.00'}
+                        size="c1"
+                        className="font-semibold text-error"
+                      />
+                    </View>
+                    <View className="flex-row items-center justify-between">
+                      <Text size="c1" variant="muted">
+                        (−) Waste Loss
+                      </Text>
+                      <MoneyText
+                        amount={summary?.waste_loss ?? '0.00'}
+                        size="c1"
+                        className="font-semibold text-error"
+                      />
+                    </View>
+                    <View className="mt-1 flex-row items-center justify-between rounded-xl bg-emerald-soft px-3 py-2.5">
+                      <Text size="p2" className="font-bold text-secondary dark:text-primary">
+                        Net Profit / Loss
+                      </Text>
+                      <MoneyText
+                        amount={summary?.net_profit_or_loss ?? summary?.gross_profit ?? '0.00'}
+                        size="p1"
+                        className={cn(
+                          'font-bold',
+                          Number(summary?.net_profit_or_loss ?? 0) < 0
+                            ? 'text-error'
+                            : 'text-secondary dark:text-primary'
+                        )}
+                      />
+                    </View>
+                  </View>
+                </View>
+              )}
 
               {/* Sales Trend Bar Chart (Emerald bars, Today in #A3E635) */}
               <View className="rounded-2xl border border-border bg-card p-4">

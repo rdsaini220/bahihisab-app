@@ -22,15 +22,22 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="reports"
+        name="udhar"
         options={{
-          title: 'Reports',
+          title: 'Udhar',
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
-          title: 'Settings',
+          title: 'More',
+        }}
+      />
+      <Tabs.Screen
+        name="reports"
+        options={{
+          href: null,
+          title: 'Reports',
         }}
       />
       <Tabs.Screen

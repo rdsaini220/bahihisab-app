@@ -110,6 +110,10 @@ export default function ProtectedLayout() {
   return (
     <Stack screenOptions={STACK_SCREEN_OPTIONS}>
       <Stack.Screen name="billing/quick-add" options={{ presentation: 'modal' }} />
+      <Stack.Screen
+        name="udhar/record-payment"
+        options={{ presentation: 'transparentModal', animation: 'fade' }}
+      />
       <Stack.Screen name="modal/search" options={{ presentation: 'modal' }} />
       <Stack.Screen name="modal/filters" options={{ presentation: 'modal' }} />
     </Stack>

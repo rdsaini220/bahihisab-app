@@ -10,19 +10,31 @@ import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
 
+type SettingsMenuTarget =
+  | 'reports'
+  | 'insights'
+  | 'expenses'
+  | 'shop_profile'
+  | 'team'
+  | 'invoice_designer'
+  | 'printer'
+  | 'subscription'
+  | 'alerts';
+
 interface SettingsHubScreenProps {
-  onNavigate: (
-    route: 'shop_profile' | 'team' | 'invoice_designer' | 'printer' | 'subscription' | 'alerts'
-  ) => void;
+  onNavigate: (route: SettingsMenuTarget) => void;
   onLogout: () => void;
 }
 
 const MENU_ITEMS: Array<{
-  key: 'shop_profile' | 'team' | 'invoice_designer' | 'printer' | 'subscription' | 'alerts';
+  key: SettingsMenuTarget;
   title: string;
   subtitle: string;
   icon: keyof typeof Ionicons.glyphMap;
 }> = [
+  { key: 'reports', title: 'Reports & P&L', subtitle: 'Sales, waterfall profit, GST & chart', icon: 'stats-chart-outline' },
+  { key: 'insights', title: 'Smart Insights & Aging', subtitle: 'Top items, slow stock & Udhar aging', icon: 'bulb-outline' },
+  { key: 'expenses', title: 'Expenses & Galla Match', subtitle: 'Daily shop kharch & cash drawer close', icon: 'wallet-outline' },
   { key: 'shop_profile', title: 'Shop Profile & UPI', subtitle: 'Name, GSTIN, UPI ID & vertical', icon: 'storefront-outline' },
   { key: 'team', title: 'Team & Roles', subtitle: 'Add cashiers & manage permissions', icon: 'people-outline' },
   { key: 'invoice_designer', title: 'Invoice Designer', subtitle: '58mm / 80mm / A4 / Minimal', icon: 'color-palette-outline' },
@@ -44,7 +56,7 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
 
   return (
     <ScreenContainer>
-      <Header title="Settings" />
+      <Header title="More" />
 
       <ScrollView contentContainerStyle={tabScrollStyle}>
         <AppContainer className="gap-4 pt-2">

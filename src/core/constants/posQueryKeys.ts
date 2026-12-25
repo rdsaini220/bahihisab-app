@@ -35,10 +35,25 @@ export const posQueryKeys = {
     list: (filters?: Record<string, unknown>) => ['pos', 'purchases', 'list', filters ?? {}] as const,
     detail: (id: string) => ['pos', 'purchases', 'detail', id] as const,
   },
+  parties: {
+    all: ['pos', 'parties'] as const,
+    list: (filters?: Record<string, unknown>) => ['pos', 'parties', 'list', filters ?? {}] as const,
+    detail: (id: string) => ['pos', 'parties', 'detail', id] as const,
+    statement: (id: string) => ['pos', 'parties', 'statement', id] as const,
+  },
+  expenses: {
+    all: ['pos', 'expenses'] as const,
+    list: (filters?: Record<string, unknown>) => ['pos', 'expenses', 'list', filters ?? {}] as const,
+  },
+  galla: {
+    today: ['pos', 'galla', 'today'] as const,
+    history: ['pos', 'galla', 'history'] as const,
+  },
   reports: {
     summary: (range: string) => ['pos', 'reports', 'summary', range] as const,
     topProducts: (range: string) => ['pos', 'reports', 'top-products', range] as const,
     gstSummary: (range: string) => ['pos', 'reports', 'gst-summary', range] as const,
+    insights: ['pos', 'reports', 'insights'] as const,
   },
   subscriptions: {
     plans: ['pos', 'subscriptions', 'plans'] as const,
