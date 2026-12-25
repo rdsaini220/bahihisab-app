@@ -71,13 +71,23 @@ export function useCreateInvoice() {
 }
 
 export function useUpdatePaymentStatus() {
-  return useAppMutation<Invoice, { invoiceId: string; payment_status: PaymentStatus }>({
+  return useAppMutation<
+    Invoice,
+    {
+      invoiceId: string;
+      payment_status: PaymentStatus;
+      payment_mode?: PaymentMode;
+      customer_name?: string | null;
+      customer_phone?: string | null;
+      paid_amount?: string;
+    }
+  >({
     endpoint: (vars) => `/invoices/${vars.invoiceId}/payment-status`,
     method: 'PATCH',
-    invalidateKeys: [posQueryKeys.invoices.all, ['pos', 'reports']],
+    invalidateKeys: [posQueryKeys.invoices.all, posQueryKeys.parties.all, ['pos', 'reports']],
     showSuccessToast: true,
     showErrorToast: true,
-    successMessage: 'Payment status updated',
+    successMessage: 'Bill updated',
   });
 }
 

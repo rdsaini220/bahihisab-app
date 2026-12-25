@@ -45,10 +45,17 @@ export const AddPartyModal: React.FC<AddPartyModalProps> = ({
     onClose();
   };
 
+  const isCustomerMode = partyType === 'customer' || partyType === 'both';
+
   const handleSave = async () => {
     const cleanName = name.trim();
+    const phoneDigits = phone.replace(/\D/g, '');
     if (!cleanName) {
       toast.error('Please enter party name.');
+      return;
+    }
+    if (isCustomerMode && phoneDigits.length < 10) {
+      toast.error('Customer Udhar ke liye 10-digit mobile number zaroori hai.');
       return;
     }
     try {
@@ -125,12 +132,12 @@ export const AddPartyModal: React.FC<AddPartyModalProps> = ({
 
             <View>
               <Text size="c1" variant="muted" className="mb-1.5 font-semibold">
-                Mobile Number (for WhatsApp reminders)
+                {isCustomerMode ? 'Mobile Number * (Required for Udhar)' : 'Mobile Number (Optional)'}
               </Text>
               <Input
                 value={phone}
                 onChangeText={setPhone}
-                placeholder="98765 43210"
+                placeholder={isCustomerMode ? '10-digit mobile *' : '98765 43210'}
                 keyboardType="phone-pad"
                 maxLength={14}
                 leftIcon="call-outline"

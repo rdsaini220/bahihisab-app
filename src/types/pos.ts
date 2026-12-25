@@ -14,7 +14,7 @@ export type WasteReason = 'expired' | 'damaged' | 'leaked' | 'theft' | 'other';
 
 export type OcrStatus = 'manual' | 'processing' | 'extracted' | 'confirmed' | 'failed';
 
-export type InvoiceTemplateType = '58mm' | '80mm' | 'a4' | 'minimal';
+export type InvoiceTemplateType = 'bahikhata' | '58mm' | '80mm' | 'a4' | 'minimal';
 
 export interface ShopPermissions {
   can_create_bill?: boolean;
@@ -36,9 +36,12 @@ export interface InvoiceConfig {
   show_logo?: boolean;
   show_gstin?: boolean;
   show_customer_phone?: boolean;
+  show_auspicious_header?: boolean;
+  auspicious_text?: string;
   show_smart_qr?: boolean;
   show_upi_qr?: boolean;
   accent_color?: string;
+  footer_note?: string;
   footer_message?: string;
 }
 
