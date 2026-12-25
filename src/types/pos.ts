@@ -2,7 +2,29 @@
  * Strict domain types aligned 1:1 with `bahihisab-monorepo/apps/api-app` schemas.
  */
 
-export type BusinessType = 'kirana' | 'medical' | 'garments' | 'hardware' | 'general';
+export type BusinessType = 'kirana' | 'garments' | 'autoparts' | 'mechanic' | 'general';
+
+export type ItemType = 'product' | 'service';
+
+export type VehicleType = 'bike' | 'auto' | 'car' | 'bus' | 'truck' | 'tractor' | 'other';
+
+export interface VehicleInfo {
+  vehicle_type?: VehicleType | null;
+  vehicle_number?: string | null;
+  driver_name?: string | null;
+  driver_phone?: string | null;
+  odometer_km?: string | null;
+  note?: string | null;
+}
+
+export interface VehicleSuggestion {
+  vehicle_number: string;
+  vehicle_type?: VehicleType | null;
+  driver_name?: string | null;
+  driver_phone?: string | null;
+  last_odometer_km?: string | null;
+  last_bill_date?: string | null;
+}
 
 export type ShopRole = 'owner' | 'manager' | 'cashier' | 'stock_manager' | 'accountant';
 
@@ -88,6 +110,7 @@ export interface BusinessTypeTemplate {
 export interface Product {
   id: string;
   shop_id: string;
+  item_type?: ItemType;
   barcode?: string | null;
   sku?: string | null;
   name: string;
@@ -166,6 +189,8 @@ export interface Invoice {
   due_date?: string | null;
   promised_date?: string | null;
   valid_until?: string | null;
+  vehicle_number?: string | null;
+  vehicle_info?: VehicleInfo | null;
   upi_uri?: string | null;
   qr?: InvoiceQRInfo | null;
   items: InvoiceItem[];

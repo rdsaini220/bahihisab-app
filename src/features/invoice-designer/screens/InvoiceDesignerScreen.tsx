@@ -10,6 +10,7 @@ import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useAuthStore } from '@/core/store/auth.store';
+import { useVerticalConfig } from '@/core/config/verticalConfig';
 import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useUpdateInvoiceConfig } from '@/features/invoice-designer/api/useInvoiceDesignerApi';
@@ -35,6 +36,7 @@ export const InvoiceDesignerScreen: React.FC<InvoiceDesignerScreenProps> = ({ on
   const { colors } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
   const activeShop = useShopStore((s) => s.activeShop);
+  const vertical = useVerticalConfig();
   const authEmail = useAuthStore((s) => s.user?.email);
   const updateShop = useShopStore((s) => s.updateShop);
   const updateConfig = useUpdateInvoiceConfig();
@@ -112,6 +114,7 @@ export const InvoiceDesignerScreen: React.FC<InvoiceDesignerScreenProps> = ({ on
             showCustomerPhone={showCustomerPhone}
             showSmartQr={showSmartQr}
             showUpiQr={showUpiQr}
+            showVehicleSample={vertical.supportsVehicleDetails}
             footerNote={footerNote}
           />
 

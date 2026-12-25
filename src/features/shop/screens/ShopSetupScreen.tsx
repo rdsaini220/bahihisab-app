@@ -10,6 +10,7 @@ import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { BRAND_CONFIG } from '@/core/config/brand';
+import { VERTICAL_LIST } from '@/core/config/verticalConfig';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useAuthStore } from '@/core/store/auth.store';
@@ -19,18 +20,7 @@ import type { BusinessType, ShopRole } from '@/types/pos';
 import { cn } from '@/utils/cn';
 import { isValidUpiId } from '@/utils/upi';
 
-const VERTICALS: Array<{
-  key: BusinessType;
-  label: string;
-  subtitle: string;
-  icon: keyof typeof Ionicons.glyphMap;
-}> = [
-  { key: 'kirana', label: 'Kirana / Grocery', subtitle: 'Loose items, kg/g & expiry', icon: 'basket-outline' },
-  { key: 'medical', label: 'Medical / Pharmacy', subtitle: 'Batch, expiry & composition', icon: 'medkit-outline' },
-  { key: 'garments', label: 'Garments / Apparel', subtitle: 'Size, color & variants', icon: 'shirt-outline' },
-  { key: 'hardware', label: 'Hardware / Electrical', subtitle: 'Box, meter & bulk units', icon: 'construct-outline' },
-  { key: 'general', label: 'General Store', subtitle: 'Fast scan & standard billing', icon: 'storefront-outline' },
-];
+const VERTICALS = VERTICAL_LIST;
 
 interface ShopSetupScreenProps {
   onComplete: () => void;

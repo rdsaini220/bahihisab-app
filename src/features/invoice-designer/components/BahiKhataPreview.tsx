@@ -23,6 +23,7 @@ interface BahiKhataPreviewProps {
   showCustomerPhone: boolean;
   showSmartQr: boolean;
   showUpiQr: boolean;
+  showVehicleSample?: boolean;
   footerNote: string;
 }
 
@@ -48,6 +49,7 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
   showCustomerPhone,
   showSmartQr,
   showUpiQr,
+  showVehicleSample = false,
   footerNote,
 }) => {
   const { isDark } = useTheme();
@@ -215,6 +217,19 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
             Paid
           </Text>
         </View>
+
+        {showVehicleSample ? (
+          <View
+            style={{ backgroundColor: softTint }}
+            className="-mt-1 mb-2 rounded-lg px-2 py-1">
+            <Text size="c1" style={{ color: textMuted, fontVariant: ['tabular-nums'] }}>
+              <Text size="c1" className="font-bold" style={{ color: textPrimary }}>
+                Vehicle:{' '}
+              </Text>
+              Bus • [RJ14 PA 4421] • 42,500 km
+            </Text>
+          </View>
+        ) : null}
 
         {/* Ruled Ledger Table */}
         <View

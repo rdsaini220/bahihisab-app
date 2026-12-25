@@ -1,6 +1,6 @@
 import { posQueryKeys } from '@/core/constants/posQueryKeys';
 import { useAppMutation, useAppQuery } from '@/core/hooks/useAppQuery';
-import type { Product } from '@/types/pos';
+import type { ItemType, Product } from '@/types/pos';
 
 export interface ProductListResponse {
   items: Product[];
@@ -23,6 +23,7 @@ export interface BarcodeLookupResponse {
 }
 
 export interface ProductCreatePayload {
+  item_type?: ItemType;
   name: string;
   barcode?: string | null;
   sku?: string | null;
@@ -40,7 +41,7 @@ export interface ProductCreatePayload {
   metadata_json?: Record<string, unknown>;
 }
 
-export function useProducts(filters?: { search?: string; filter?: string }) {
+export function useProducts(filters?: { search?: string; filter?: string; item_type?: ItemType }) {
   return useAppQuery<ProductListResponse>({
     queryKey: posQueryKeys.products.list(filters),
     endpoint: '/products',

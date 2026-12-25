@@ -11,8 +11,8 @@ import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
+import { useVerticalConfig } from '@/core/config/verticalConfig';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
-import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
 import {
   useBarcodeLookup,
@@ -20,6 +20,7 @@ import {
   useProduct,
   useUpdateProduct,
 } from '@/features/products/api/useProductsApi';
+import type { ItemType } from '@/types/pos';
 import { normalizeBarcode } from '@/utils/barcode';
 import { cn } from '@/utils/cn';
 
@@ -38,20 +39,21 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
 }) => {
   const { colors } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
-  const activeShop = useShopStore((s) => s.activeShop);
+  const vertical = useVerticalConfig();
   const isEditing = Boolean(productId);
 
   const productQuery = useProduct(productId);
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct(productId ?? '');
 
+  const [itemType, setItemType] = useState<ItemType>('product');
   const [name, setName] = useState('');
   const [category, setCategory] = useState('');
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [barcode, setBarcode] = useState(initialBarcode);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [lookupTrigger, setLookupTrigger] = useState(normalizeBarcode(initialBarcode) ?? '');
-  const [unit, setUnit] = useState(activeShop?.business_type === 'kirana' ? 'kg' : 'pcs');
+  const [unit, setUnit] = useState<string>(vertical.defaultUnits[0] ?? 'pcs');
   const [isLoose, setIsLoose] = useState(false);
   const [purchasePrice, setPurchasePrice] = useState('');
   const [sellingPrice, setSellingPrice] = useState('');
@@ -60,14 +62,16 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
   const [taxRate, setTaxRate] = useState('0');
   const [openingStock, setOpeningStock] = useState('0');
   const [lowStockAlert, setLowStockAlert] = useState('5');
+  const [metadata, setMetadata] = useState<Record<string, string>>({});
   const [catalogHitLabel, setCatalogHitLabel] = useState<string | null>(null);
 
-  const barcodeLookup = useBarcodeLookup(!isEditing && lookupTrigger.length >= 4 ? lookupTrigger : '');
+  const isService = itemType === 'service';
+  const barcodeLookup = useBarcodeLookup(!isEditing && !isService && lookupTrigger.length >= 4 ? lookupTrigger : '');
 
-  // Prefill fields in Edit Mode
   useEffect(() => {
     const p = productQuery.data;
     if (!p || !isEditing) return;
+    setItemType(p.item_type === 'service' ? 'service' : 'product');
     setName(p.name);
     setCategory(p.category ?? '');
     setImageUrl(p.image_url ?? null);
@@ -80,9 +84,13 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
     setMrp(p.mrp ?? '');
     setTaxRate(String(Number(p.tax_rate ?? 0)));
     setLowStockAlert(p.low_stock_threshold ?? '5');
+    const metaStrings: Record<string, string> = {};
+    Object.entries(p.metadata_json ?? {}).forEach(([k, v]) => {
+      if (v != null && String(v).trim()) metaStrings[k] = String(v);
+    });
+    setMetadata(metaStrings);
   }, [isEditing, productQuery.data]);
 
-  // Auto-fill from global catalog lookup when adding a new product
   useEffect(() => {
     const res = barcodeLookup.data;
     if (!res || isEditing) return;
@@ -106,24 +114,35 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
     }
   }, [barcodeLookup.data, category, imageUrl, isEditing, mrp, name, sellingPrice]);
 
+  const visibleCustomFields = vertical.customFields.filter(
+    (f) => !f.forItemType || f.forItemType === 'both' || f.forItemType === itemType
+  );
+
   const canSave = name.trim().length > 0 && Number(sellingPrice) >= 0 && sellingPrice.trim() !== '';
   const isSaving = createProduct.isPending || updateProduct.isPending;
 
   const handleSave = async () => {
     if (!canSave) return;
+    const cleanMeta: Record<string, string> = {};
+    Object.entries(metadata).forEach(([k, v]) => {
+      const s = v.trim();
+      if (s) cleanMeta[k] = s;
+    });
     const payload = {
+      item_type: itemType,
       name: name.trim(),
       category: category.trim() || null,
       image_url: imageUrl,
-      barcode: normalizeBarcode(barcode) || null,
-      unit: unit.trim() || 'pcs',
-      is_loose_item: isLoose,
-      purchase_price: purchasePrice.trim() || '0.00',
+      barcode: isService ? null : normalizeBarcode(barcode) || null,
+      unit: unit.trim() || (isService ? 'job' : 'pcs'),
+      is_loose_item: isService ? false : isLoose,
+      purchase_price: isService ? '0.00' : purchasePrice.trim() || '0.00',
       selling_price: sellingPrice.trim(),
       wholesale_price: wholesalePrice.trim() || null,
-      mrp: mrp.trim() || null,
+      mrp: isService ? null : mrp.trim() || null,
       tax_rate: taxRate,
-      low_stock_threshold: lowStockAlert.trim() || '5.000',
+      low_stock_threshold: isService ? '0.000' : lowStockAlert.trim() || '5.000',
+      metadata_json: cleanMeta,
     };
     try {
       if (isEditing && productId) {
@@ -131,7 +150,7 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
       } else {
         await createProduct.mutateAsync({
           ...payload,
-          opening_stock: openingStock.trim() || '0.000',
+          opening_stock: isService ? '0.000' : openingStock.trim() || '0.000',
         });
       }
       onSaved();
@@ -143,92 +162,142 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
   if (isEditing && productQuery.isLoading) {
     return (
       <ScreenContainer>
-        <Header title="Edit Product" showBackButton />
+        <Header title="Edit Item" showBackButton />
         <LoadingState />
       </ScreenContainer>
     );
   }
 
+  const headerTitle = isEditing
+    ? isService ? 'Edit Service' : 'Edit Item'
+    : vertical.addItemCta;
+
   return (
     <ScreenContainer>
-      <Header title={isEditing ? 'Edit Product' : 'Add Product'} showBackButton />
+      <Header title={headerTitle} subtitle={`${vertical.label} mode`} showBackButton />
 
-      <ScrollView contentContainerStyle={normalScrollStyle}>
+      <ScrollView contentContainerStyle={normalScrollStyle} keyboardShouldPersistTaps="handled">
         <AppContainer className="gap-4 pt-4">
-          <View className="self-start rounded-full bg-emerald-soft px-3 py-1">
-            <Text size="c1" variant="primary" className="font-bold capitalize">
-              {activeShop?.business_type ?? 'general'} mode
-            </Text>
-          </View>
+          {/* Product / Part vs Service / Labor Toggle */}
+          {vertical.supportsServices ? (
+            <View className="flex-row rounded-full border border-border bg-muted p-1">
+              {([
+                { key: 'product' as ItemType, label: vertical.key === 'mechanic' ? 'Spare Part / Item' : 'Product / Part', icon: 'cube-outline' as const },
+                { key: 'service' as ItemType, label: 'Service / Labor', icon: 'build-outline' as const },
+              ]).map((t) => {
+                const active = itemType === t.key;
+                return (
+                  <Pressable
+                    key={t.key}
+                    onPress={() => {
+                      setItemType(t.key);
+                      setUnit(t.key === 'service' ? 'job' : vertical.defaultUnits.find((u) => u !== 'job' && u !== 'service') ?? 'pcs');
+                    }}
+                    className={cn(
+                      'min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-full',
+                      active ? 'bg-secondary' : 'bg-transparent'
+                    )}>
+                    <Ionicons
+                      name={t.icon}
+                      size={15}
+                      color={active ? colors.highlight : colors.mutedForeground}
+                    />
+                    <Text size="c1" className={cn('font-bold', active ? 'text-white' : 'text-muted-foreground')}>
+                      {t.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
 
-          <View className="gap-1.5">
-            <Text size="l1" className="font-semibold text-foreground">
-              Barcode (Optional)
-            </Text>
-            <View className="flex-row items-center gap-2">
-              <View className="flex-1">
-                <Input
-                  value={barcode}
-                  onChangeText={setBarcode}
-                  placeholder="8901234567890"
-                  rightIcon="barcode-outline"
-                  onRightIconPress={() => setScannerOpen(true)}
-                />
+          {isService ? (
+            <View className="flex-row items-center gap-2 rounded-xl bg-info-soft px-3.5 py-2.5">
+              <Ionicons name="information-circle-outline" size={18} color={colors.infoDark} />
+              <Text size="c1" className="flex-1 text-foreground">
+                Service/Labor items stock se minus nahi hote aur low-stock alert nahi dikhate.
+              </Text>
+            </View>
+          ) : (
+            <View className="gap-1.5">
+              <Text size="l1" className="font-semibold text-foreground">
+                Barcode (Optional)
+              </Text>
+              <View className="flex-row items-center gap-2">
+                <View className="flex-1">
+                  <Input
+                    value={barcode}
+                    onChangeText={setBarcode}
+                    placeholder="8901234567890"
+                    rightIcon="barcode-outline"
+                    onRightIconPress={() => setScannerOpen(true)}
+                  />
+                </View>
+                {!isEditing && (
+                  <Pressable
+                    onPress={() => {
+                      const clean = normalizeBarcode(barcode);
+                      if (!clean || clean.length < 4) {
+                        toast.info('Enter at least 4 digits to search catalog.');
+                        return;
+                      }
+                      setCatalogHitLabel(null);
+                      setLookupTrigger(clean);
+                    }}
+                    className="min-h-13 flex-row items-center gap-1 rounded-2xl bg-secondary px-4 active:opacity-80">
+                    <Ionicons name="search-outline" size={16} color={colors.highlight} />
+                    <Text size="c1" className="font-bold text-white">
+                      {barcodeLookup.isFetching ? '...' : 'Auto'}
+                    </Text>
+                  </Pressable>
+                )}
               </View>
-              {!isEditing && (
-                <Pressable
-                  onPress={() => {
-                    const clean = normalizeBarcode(barcode);
-                    if (!clean || clean.length < 4) {
-                      toast.info('Enter at least 4 digits to search catalog.');
-                      return;
-                    }
-                    setCatalogHitLabel(null);
-                    setLookupTrigger(clean);
-                  }}
-                  className="min-h-13 flex-row items-center gap-1 rounded-2xl bg-secondary px-4 active:opacity-80">
-                  <Ionicons name="search-outline" size={16} color={colors.highlight} />
-                  <Text size="c1" className="font-bold text-white">
-                    {barcodeLookup.isFetching ? '...' : 'Auto'}
+              {catalogHitLabel && (
+                <View className="mt-1 self-start rounded-lg bg-emerald-soft px-2.5 py-1">
+                  <Text size="c1" className="font-semibold text-success-dark">
+                    {catalogHitLabel}
                   </Text>
-                </Pressable>
+                </View>
               )}
             </View>
-            {catalogHitLabel && (
-              <View className="mt-1 self-start rounded-lg bg-emerald-soft px-2.5 py-1">
-                <Text size="c1" className="font-semibold text-success-dark">
-                  {catalogHitLabel}
-                </Text>
-              </View>
-            )}
-          </View>
+          )}
 
           <View className="gap-1.5">
             <Text size="l1" className="font-semibold text-foreground">
-              Product Name *
+              {isService ? 'Service Name *' : vertical.key === 'autoparts' ? 'Part Name *' : 'Item Name *'}
             </Text>
             <Input
               value={name}
               onChangeText={setName}
-              placeholder="e.g. Aashirvaad Atta 5kg"
+              placeholder={
+                isService
+                  ? 'e.g. Engine Oil Change / Full Service'
+                  : vertical.key === 'autoparts'
+                    ? 'e.g. Brake Shoe Set (Hero)'
+                    : vertical.key === 'garments'
+                      ? 'e.g. Cotton Slim Shirt'
+                      : 'e.g. Aashirvaad Atta 5kg'
+              }
             />
           </View>
 
           <View className="flex-row gap-3">
+            {!isService && (
+              <View className="flex-1 gap-1.5">
+                <Text size="l1" className="font-semibold text-foreground">
+                  Buy Price (₹)
+                </Text>
+                <Input
+                  value={purchasePrice}
+                  onChangeText={setPurchasePrice}
+                  keyboardType="decimal-pad"
+                  placeholder="0.00"
+                />
+              </View>
+            )}
             <View className="flex-1 gap-1.5">
               <Text size="l1" className="font-semibold text-foreground">
-                Buy Price (₹)
-              </Text>
-              <Input
-                value={purchasePrice}
-                onChangeText={setPurchasePrice}
-                keyboardType="decimal-pad"
-                placeholder="0.00"
-              />
-            </View>
-            <View className="flex-1 gap-1.5">
-              <Text size="l1" className="font-semibold text-foreground">
-                Sell Price (₹) *
+                {isService ? 'Service Charge (₹) *' : 'Sell Price (₹) *'}
               </Text>
               <Input
                 value={sellingPrice}
@@ -237,30 +306,81 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
                 placeholder="0.00"
               />
             </View>
-            <View className="flex-1 gap-1.5">
-              <Text size="l1" className="font-semibold text-foreground">
-                MRP (₹)
-              </Text>
-              <Input
-                value={mrp}
-                onChangeText={setMrp}
-                keyboardType="decimal-pad"
-                placeholder="0.00"
-              />
+            {!isService && (
+              <View className="flex-1 gap-1.5">
+                <Text size="l1" className="font-semibold text-foreground">
+                  MRP (₹)
+                </Text>
+                <Input
+                  value={mrp}
+                  onChangeText={setMrp}
+                  keyboardType="decimal-pad"
+                  placeholder="0.00"
+                />
+              </View>
+            )}
+          </View>
+
+          {/* Dynamic Unit Chips */}
+          <View className="gap-1.5">
+            <Text size="l1" className="font-semibold text-foreground">
+              Unit
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {vertical.defaultUnits.map((u) => {
+                const active = unit === u;
+                return (
+                  <Pressable
+                    key={u}
+                    onPress={() => setUnit(u)}
+                    className={cn(
+                      'min-h-10 items-center justify-center rounded-full border px-3.5 active:opacity-75',
+                      active ? 'border-secondary bg-secondary' : 'border-border bg-card'
+                    )}>
+                    <Text size="c1" className={cn('font-bold uppercase', active ? 'text-white' : 'text-foreground')}>
+                      {u}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
           </View>
 
-          <View className="gap-1.5">
-            <Text size="l1" className="font-semibold text-foreground">
-              Wholesale Price (₹) <Text size="c1" variant="muted">(Optional — 2-Tier Pricing)</Text>
-            </Text>
-            <Input
-              value={wholesalePrice}
-              onChangeText={setWholesalePrice}
-              keyboardType="decimal-pad"
-              placeholder="Wholesale rate (optional)"
-            />
-          </View>
+          {!isService && (
+            <View className="gap-1.5">
+              <Text size="l1" className="font-semibold text-foreground">
+                Wholesale Price (₹) <Text size="c1" variant="muted">(Optional)</Text>
+              </Text>
+              <Input
+                value={wholesalePrice}
+                onChangeText={setWholesalePrice}
+                keyboardType="decimal-pad"
+                placeholder="Wholesale rate (optional)"
+              />
+            </View>
+          )}
+
+          {/* Vertical-Specific Custom Fields (Garments / Auto Parts / Mechanic / Kirana) */}
+          {visibleCustomFields.length > 0 && (
+            <View className="gap-3 rounded-2xl border border-border bg-card p-3.5">
+              <Text size="c1" className="font-bold uppercase text-primary">
+                {vertical.shortLabel} Details
+              </Text>
+              {visibleCustomFields.map((field) => (
+                <View key={field.key} className="gap-1">
+                  <Text size="c1" variant="muted" className="font-semibold">
+                    {field.label}
+                  </Text>
+                  <Input
+                    value={metadata[field.key] ?? ''}
+                    onChangeText={(txt) => setMetadata((prev) => ({ ...prev, [field.key]: txt }))}
+                    placeholder={field.placeholder}
+                    keyboardType={field.type === 'number' ? 'decimal-pad' : 'default'}
+                  />
+                </View>
+              ))}
+            </View>
+          )}
 
           <View className="gap-1.5">
             <Text size="l1" className="font-semibold text-foreground">
@@ -289,58 +409,64 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
             </View>
           </View>
 
-          <View className="flex-row gap-3">
-            {!isEditing && (
-              <View className="flex-1 gap-1.5">
-                <Text size="l1" className="font-semibold text-foreground">
-                  Opening Stock
-                </Text>
-                <Input
-                  value={openingStock}
-                  onChangeText={setOpeningStock}
-                  keyboardType="decimal-pad"
-                  placeholder="0"
-                />
+          {!isService && (
+            <>
+              <View className="flex-row gap-3">
+                {!isEditing && (
+                  <View className="flex-1 gap-1.5">
+                    <Text size="l1" className="font-semibold text-foreground">
+                      Opening Stock
+                    </Text>
+                    <Input
+                      value={openingStock}
+                      onChangeText={setOpeningStock}
+                      keyboardType="decimal-pad"
+                      placeholder="0"
+                    />
+                  </View>
+                )}
+                <View className="flex-1 gap-1.5">
+                  <Text size="l1" className="font-semibold text-foreground">
+                    Low Stock Alert
+                  </Text>
+                  <Input
+                    value={lowStockAlert}
+                    onChangeText={setLowStockAlert}
+                    keyboardType="decimal-pad"
+                    placeholder="5"
+                  />
+                </View>
               </View>
-            )}
-            <View className="flex-1 gap-1.5">
-              <Text size="l1" className="font-semibold text-foreground">
-                Low Stock Alert
-              </Text>
-              <Input
-                value={lowStockAlert}
-                onChangeText={setLowStockAlert}
-                keyboardType="decimal-pad"
-                placeholder="5"
-              />
-            </View>
-          </View>
 
-          <View className="flex-row items-center justify-between rounded-2xl border border-border bg-card p-3.5">
-            <View>
-              <Text size="p2" className="font-semibold text-foreground">
-                Loose / Weight Item
-              </Text>
-              <Text size="c1" variant="muted">
-                Allows decimal quantities (e.g. 0.500 kg)
-              </Text>
-            </View>
-            <Switch
-              value={isLoose}
-              onValueChange={(v) => {
-                setIsLoose(v);
-                setUnit(v ? 'kg' : 'pcs');
-              }}
-              trackColor={{ false: colors.muted, true: colors.primary }}
-            />
-          </View>
+              {vertical.supportsLooseItems && (
+                <View className="flex-row items-center justify-between rounded-2xl border border-border bg-card p-3.5">
+                  <View className="flex-1 pr-3">
+                    <Text size="p2" className="font-semibold text-foreground">
+                      Loose / Weight Item
+                    </Text>
+                    <Text size="c1" variant="muted">
+                      Allows decimal quantities (e.g. 0.500 kg)
+                    </Text>
+                  </View>
+                  <Switch
+                    value={isLoose}
+                    onValueChange={(v) => {
+                      setIsLoose(v);
+                      setUnit(v ? 'kg' : 'pcs');
+                    }}
+                    trackColor={{ false: colors.muted, true: colors.primary }}
+                  />
+                </View>
+              )}
+            </>
+          )}
         </AppContainer>
       </ScrollView>
 
       <ScreenFooter variant="card">
         <Button
           variant="highlight"
-          label={isSaving ? 'Saving...' : isEditing ? 'Update Product' : 'Save Product'}
+          label={isSaving ? 'Saving...' : isEditing ? 'Update' : isService ? 'Save Service' : 'Save Item'}
           loading={isSaving}
           disabled={!canSave || isSaving}
           onPress={handleSave}

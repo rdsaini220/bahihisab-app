@@ -15,8 +15,10 @@ import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { BRAND_CONFIG } from '@/core/config/brand';
+import { useVerticalConfig } from '@/core/config/verticalConfig';
 import { useInvoice, useUpdatePaymentStatus } from '@/features/billing/api/useBillingApi';
-import type { PaymentMode } from '@/types/pos';
+import { VehicleDetailsSheet } from '@/features/billing/components/VehicleDetailsSheet';
+import type { PaymentMode, VehicleInfo } from '@/types/pos';
 import { cn } from '@/utils/cn';
 
 type QrTab = 'upi' | 'smart_qr';
@@ -43,12 +45,15 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
   onDoneNewBill,
 }) => {
   const { colors } = useTheme();
+  const vertical = useVerticalConfig();
   const { normalScrollStyle } = useSafeAreaPadding();
   const [qrTab, setQrTab] = useState<QrTab>('upi');
   const [selectedMode, setSelectedMode] = useState<PaymentMode>('upi');
   const [checkoutStatus, setCheckoutStatus] = useState<'paid' | 'partial' | 'pending'>('paid');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [vehicleInfo, setVehicleInfo] = useState<VehicleInfo | null>(null);
+  const [vehicleSheetOpen, setVehicleSheetOpen] = useState(false);
   const [customerError, setCustomerError] = useState<string | null>(null);
 
   const query = useInvoice(invoiceId);
@@ -59,6 +64,7 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
     if (!invoice) return;
     if (invoice.customer_name) setCustomerName(invoice.customer_name);
     if (invoice.customer_phone) setCustomerPhone(invoice.customer_phone);
+    if (invoice.vehicle_info) setVehicleInfo(invoice.vehicle_info);
     if (invoice.payment_mode === 'udhar') {
       setSelectedMode('udhar');
       setCheckoutStatus('pending');
@@ -99,6 +105,7 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
         payment_mode: selectedMode,
         customer_name: cleanName || null,
         customer_phone: cleanPhone || null,
+        vehicle_info: vehicleInfo ?? undefined,
       });
       onDoneNewBill();
     } catch {
@@ -111,7 +118,18 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
       <ScreenContainer>
         <Header title="Checkout" showBackButton />
         <LoadingState />
-      </ScreenContainer>
+        <VehicleDetailsSheet
+        visible={vehicleSheetOpen}
+        initial={vehicleInfo}
+        isMechanic={vertical.key === 'mechanic'}
+        onClose={() => setVehicleSheetOpen(false)}
+        onSave={(info) => {
+          setVehicleInfo(info);
+          if (info?.driver_name && !customerName.trim()) setCustomerName(info.driver_name);
+          if (info?.driver_phone && !customerPhone.trim()) setCustomerPhone(info.driver_phone);
+        }}
+      />
+    </ScreenContainer>
     );
   }
 
@@ -128,7 +146,18 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
             onAction={() => query.refetch()}
           />
         </AppContainer>
-      </ScreenContainer>
+        <VehicleDetailsSheet
+        visible={vehicleSheetOpen}
+        initial={vehicleInfo}
+        isMechanic={vertical.key === 'mechanic'}
+        onClose={() => setVehicleSheetOpen(false)}
+        onSave={(info) => {
+          setVehicleInfo(info);
+          if (info?.driver_name && !customerName.trim()) setCustomerName(info.driver_name);
+          if (info?.driver_phone && !customerPhone.trim()) setCustomerPhone(info.driver_phone);
+        }}
+      />
+    </ScreenContainer>
     );
   }
 
@@ -142,7 +171,7 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
 
   return (
     <ScreenContainer>
-      <Header title="Cash Memo Ready" showBackButton />
+      <Header title={`${vertical.billTitle} Ready`} showBackButton />
 
       <ScrollView contentContainerStyle={normalScrollStyle} keyboardShouldPersistTaps="handled">
         <AppContainer className="gap-4 pt-4">
@@ -284,6 +313,24 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
               leftIcon="call-outline"
               error={Boolean(customerError && customerPhone.replace(/\D/g, '').length < 10)}
             />
+
+            {vertical.supportsVehicleDetails ? (
+              <Pressable
+                onPress={() => setVehicleSheetOpen(true)}
+                className="flex-row items-center justify-between rounded-xl border border-primary/30 bg-emerald-soft px-3.5 py-2.5 active:opacity-80">
+                <View className="min-w-0 flex-1 flex-row items-center gap-2 pr-2">
+                  <Ionicons name="bus-outline" size={16} color={colors.primary} />
+                  <Text size="c1" numberOfLines={1} className="font-bold text-primary">
+                    {vehicleInfo?.vehicle_number
+                      ? `${vehicleInfo.vehicle_number}${vehicleInfo.odometer_km ? ` • ${vehicleInfo.odometer_km} km` : ''}`
+                      : '+ Add Vehicle / Bus Details'}
+                  </Text>
+                </View>
+                <Text size="c1" className="font-bold text-primary">
+                  {vehicleInfo ? 'Edit' : 'Add'}
+                </Text>
+              </Pressable>
+            ) : null}
           </View>
 
           {/* Dual QR Tabs */}
@@ -391,6 +438,17 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
           onPress={() => void handleMarkPaidAndNewBill()}
         />
       </ScreenFooter>
+      <VehicleDetailsSheet
+        visible={vehicleSheetOpen}
+        initial={vehicleInfo}
+        isMechanic={vertical.key === 'mechanic'}
+        onClose={() => setVehicleSheetOpen(false)}
+        onSave={(info) => {
+          setVehicleInfo(info);
+          if (info?.driver_name && !customerName.trim()) setCustomerName(info.driver_name);
+          if (info?.driver_phone && !customerPhone.trim()) setCustomerPhone(info.driver_phone);
+        }}
+      />
     </ScreenContainer>
   );
 };

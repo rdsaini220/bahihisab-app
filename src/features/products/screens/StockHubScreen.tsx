@@ -10,6 +10,7 @@ import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { useVerticalConfig } from '@/core/config/verticalConfig';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useProducts } from '@/features/products/api/useProductsApi';
@@ -18,9 +19,9 @@ import type { Product } from '@/types/pos';
 import { cn } from '@/utils/cn';
 import { formatQty } from '@/utils/money';
 
-type StockFilter = 'all' | 'low_stock' | 'out_of_stock' | 'expiring';
+type StockFilter = 'all' | 'service' | 'product' | 'low_stock' | 'out_of_stock' | 'expiring';
 
-const FILTERS: Array<{ key: StockFilter; label: string }> = [
+const BASE_FILTERS: Array<{ key: StockFilter; label: string }> = [
   { key: 'all', label: 'All' },
   { key: 'low_stock', label: 'Low Stock' },
   { key: 'out_of_stock', label: 'Out of Stock' },
@@ -31,10 +32,11 @@ const SafeFlashList = FlashList as unknown as React.ComponentType<FlashListProps
 
 const ProductRow = memo<{ product: Product; iconColor: string; onPress: (id: string) => void }>(
   ({ product, iconColor, onPress }) => {
+    const isService = product.item_type === 'service';
     const qty = Number(product.stock_qty);
     const threshold = Number(product.low_stock_threshold);
-    const isOut = qty <= 0;
-    const isLow = !isOut && qty <= threshold;
+    const isOut = !isService && qty <= 0;
+    const isLow = !isService && !isOut && qty <= threshold;
 
     return (
       <Pressable
@@ -42,7 +44,7 @@ const ProductRow = memo<{ product: Product; iconColor: string; onPress: (id: str
         className="mx-4 mb-2.5 flex-row items-center gap-3 rounded-xl border border-border bg-card p-3 active:opacity-75">
         <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background">
           <Ionicons
-            name={product.is_loose_item ? 'scale-outline' : 'cube-outline'}
+            name={isService ? 'build-outline' : product.is_loose_item ? 'scale-outline' : 'cube-outline'}
             size={20}
             color={iconColor}
           />
@@ -63,16 +65,28 @@ const ProductRow = memo<{ product: Product; iconColor: string; onPress: (id: str
         <View
           className={cn(
             'rounded-full px-2.5 py-1',
-            isOut ? 'bg-error-soft' : isLow ? 'bg-warning-soft' : 'bg-emerald-soft'
+            isService
+              ? 'bg-info-soft'
+              : isOut
+                ? 'bg-error-soft'
+                : isLow
+                  ? 'bg-warning-soft'
+                  : 'bg-emerald-soft'
           )}>
           <Text
             size="c1"
             className={cn(
               'font-bold',
-              isOut ? 'text-error-dark' : isLow ? 'text-warning-dark' : 'text-primary'
+              isService
+                ? 'text-info-dark dark:text-primary'
+                : isOut
+                  ? 'text-error-dark'
+                  : isLow
+                    ? 'text-warning-dark'
+                    : 'text-primary'
             )}
             style={{ fontVariant: ['tabular-nums'] }}>
-            {isOut ? 'Out' : `${formatQty(product.stock_qty)} left`}
+            {isService ? 'Service' : isOut ? 'Out' : `${formatQty(product.stock_qty)} left`}
           </Text>
         </View>
       </Pressable>
@@ -95,13 +109,26 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
 }) => {
   const { colors, isDark } = useTheme();
   const { tabScrollStyle } = useSafeAreaPadding();
+  const vertical = useVerticalConfig();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<StockFilter>('all');
   const [importOpen, setImportOpen] = useState(false);
 
+  const filters = vertical.supportsServices
+    ? [
+        { key: 'all' as StockFilter, label: 'All' },
+        { key: 'product' as StockFilter, label: vertical.key === 'mechanic' ? 'Parts' : 'Items' },
+        { key: 'service' as StockFilter, label: 'Services' },
+        { key: 'low_stock' as StockFilter, label: 'Low Stock' },
+      ]
+    : vertical.supportsExpiry
+      ? BASE_FILTERS
+      : BASE_FILTERS.filter((f) => f.key !== 'expiring');
+
   const query = useProducts({
     search: search.trim() || undefined,
-    filter: filter === 'all' ? undefined : filter,
+    item_type: filter === 'service' || filter === 'product' ? filter : undefined,
+    filter: filter === 'low_stock' || filter === 'out_of_stock' || filter === 'expiring' ? filter : undefined,
   });
 
   const renderItem = useCallback(
@@ -120,7 +147,7 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
   return (
     <ScreenContainer>
       <Header
-        title={`Inventory (${query.data?.total ?? query.data?.items?.length ?? 0})`}
+        title={`${vertical.stockTabTitle} (${query.data?.total ?? query.data?.items?.length ?? 0})`}
         showBackButton={false}
         rightActions={
           <View className="flex-row items-center gap-2">
@@ -154,7 +181,7 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
         />
 
         <View className="flex-row flex-wrap gap-2">
-          {FILTERS.map((f) => {
+          {filters.map((f) => {
             const active = filter === f.key;
             return (
               <Pressable

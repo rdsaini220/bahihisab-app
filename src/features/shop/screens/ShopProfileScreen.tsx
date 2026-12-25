@@ -9,6 +9,7 @@ import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
+import { VERTICAL_LIST } from '@/core/config/verticalConfig';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
@@ -17,13 +18,10 @@ import type { BusinessType } from '@/types/pos';
 import { cn } from '@/utils/cn';
 import { isValidUpiId } from '@/utils/upi';
 
-const VERTICALS: Array<{ key: BusinessType; label: string }> = [
-  { key: 'kirana', label: 'Kirana' },
-  { key: 'medical', label: 'Medical' },
-  { key: 'garments', label: 'Garments' },
-  { key: 'hardware', label: 'Hardware' },
-  { key: 'general', label: 'General' },
-];
+const VERTICALS: Array<{ key: BusinessType; label: string }> = VERTICAL_LIST.map((v) => ({
+  key: v.key,
+  label: v.shortLabel,
+}));
 
 const MODULE_OPTIONS = [
   { key: 'expiry_tracking', label: 'Batch & Expiry Tracking', subtitle: 'Track expiring stock & FEFO' },

@@ -13,12 +13,12 @@ export type UserId = string;
 // 🔀 Strict Search Param Union Types
 export type BusinessTypeUnion =
   | 'kirana'
-  | 'medical'
-  | 'hardware'
   | 'garments'
+  | 'autoparts'
+  | 'mechanic'
   | 'general';
 export type ShopRoleUnion = 'owner' | 'manager' | 'cashier' | 'stock_keeper' | 'accountant';
-export type InvoiceTemplateUnion = '58mm' | '80mm' | 'a4' | 'minimal';
+export type InvoiceTemplateUnion = 'bahikhata' | '58mm' | '80mm' | 'a4' | 'minimal';
 
 export interface RouteMetadata {
   requiresAuth: boolean;

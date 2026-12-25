@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { CartItem, PaymentMode, Product } from '@/types/pos';
+import type { CartItem, PaymentMode, Product, VehicleInfo } from '@/types/pos';
 import {
   calculateInvoiceSummary,
   type InvoiceSummaryResult,
@@ -13,6 +13,7 @@ interface CartStoreState {
   priceTier: 'retail' | 'wholesale';
   customerName: string;
   customerPhone: string;
+  vehicleInfo: VehicleInfo | null;
 
   addProduct: (product: Product, qty?: number) => void;
   addQuickItem: (item: {
@@ -32,6 +33,7 @@ interface CartStoreState {
   setPaymentMode: (mode: PaymentMode) => void;
   setPriceTier: (tier: 'retail' | 'wholesale') => void;
   setCustomer: (name: string, phone: string) => void;
+  setVehicleInfo: (info: VehicleInfo | null) => void;
   getSummary: () => InvoiceSummaryResult;
   getItemCount: () => number;
   clearCart: () => void;
@@ -45,6 +47,7 @@ export const useCartStore = create<CartStoreState>((set, get) => ({
   priceTier: 'retail',
   customerName: '',
   customerPhone: '',
+  vehicleInfo: null,
 
   addProduct: (product, qty = 1) => {
     const key = `prod:${product.id}`;
@@ -163,6 +166,8 @@ export const useCartStore = create<CartStoreState>((set, get) => ({
 
   setCustomer: (customerName, customerPhone) => set({ customerName, customerPhone }),
 
+  setVehicleInfo: (vehicleInfo) => set({ vehicleInfo }),
+
   getSummary: () => {
     const { items, billDiscountAmount, roundToRupee } = get();
     return calculateInvoiceSummary(
@@ -188,6 +193,7 @@ export const useCartStore = create<CartStoreState>((set, get) => ({
       priceTier: 'retail',
       customerName: '',
       customerPhone: '',
+      vehicleInfo: null,
     });
   },
 }));

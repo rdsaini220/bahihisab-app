@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { useVerticalConfig } from '@/core/config/verticalConfig';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useInvoices } from '@/features/billing/api/useBillingApi';
@@ -31,6 +32,7 @@ const InvoiceListRow = memo<{ invoice: Invoice; onPress: (id: string) => void }>
         </Text>
         <Text size="c1" variant="muted" className="mt-0.5 capitalize">
           {invoice.customer_name || 'Walk-in'} • {invoice.payment_mode}
+          {invoice.vehicle_number ? ` • ${invoice.vehicle_number}` : ''}
         </Text>
       </View>
       <View className="items-end">
@@ -71,6 +73,7 @@ interface AllInvoicesScreenProps {
 export const AllInvoicesScreen: React.FC<AllInvoicesScreenProps> = ({ onSelectInvoice }) => {
   const { colors, isDark } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
+  const vertical = useVerticalConfig();
   const [search, setSearch] = useState('');
 
   const query = useInvoices({ search: search.trim() || undefined, limit: 50 });
@@ -92,7 +95,11 @@ export const AllInvoicesScreen: React.FC<AllInvoicesScreenProps> = ({ onSelectIn
         <Input
           value={search}
           onChangeText={setSearch}
-          placeholder="Search invoice # or customer..."
+          placeholder={
+            vertical.supportsVehicleDetails
+              ? 'Search bill #, name, or vehicle no...'
+              : 'Search invoice # or customer...'
+          }
           leftIcon="search-outline"
           rightIcon={search.length > 0 ? 'close-circle' : undefined}
           onRightIconPress={search.length > 0 ? () => setSearch('') : undefined}

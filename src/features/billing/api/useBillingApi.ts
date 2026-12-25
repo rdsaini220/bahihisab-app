@@ -1,6 +1,6 @@
 import { posQueryKeys } from '@/core/constants/posQueryKeys';
 import { useAppMutation, useAppQuery } from '@/core/hooks/useAppQuery';
-import type { Invoice, PaymentMode, PaymentStatus } from '@/types/pos';
+import type { Invoice, PaymentMode, PaymentStatus, VehicleInfo, VehicleSuggestion } from '@/types/pos';
 
 export interface InvoiceListResponse {
   items: Invoice[];
@@ -23,6 +23,7 @@ export interface CreateInvoicePayload {
   due_date?: string | null;
   promised_date?: string | null;
   valid_until?: string | null;
+  vehicle_info?: VehicleInfo | null;
   items: Array<{
     product_id?: string | null;
     batch_id?: string | null;
@@ -80,6 +81,7 @@ export function useUpdatePaymentStatus() {
       customer_name?: string | null;
       customer_phone?: string | null;
       paid_amount?: string;
+      vehicle_info?: VehicleInfo | null;
     }
   >({
     endpoint: (vars) => `/invoices/${vars.invoiceId}/payment-status`,
@@ -105,6 +107,17 @@ export function useConvertEstimateToBill() {
     showSuccessToast: true,
     showErrorToast: true,
     successMessage: 'Estimate converted to Cash Memo!',
+  });
+}
+
+export function useVehicleLookup(query: string) {
+  const clean = query.trim();
+  return useAppQuery<VehicleSuggestion[]>({
+    queryKey: ['pos', 'vehicles', 'lookup', clean],
+    endpoint: '/invoices/vehicles/lookup',
+    apiOptions: { params: { q: clean, limit: 5 } },
+    policy: 'realtime',
+    queryOptions: { enabled: clean.length >= 3 },
   });
 }
 

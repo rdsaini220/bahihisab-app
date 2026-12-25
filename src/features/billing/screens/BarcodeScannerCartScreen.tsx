@@ -12,11 +12,13 @@ import { Text } from '@/components/ui/atoms/Text';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { httpClient } from '@/core/lib/axios';
+import { useVerticalConfig } from '@/core/config/verticalConfig';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useCartStore } from '@/core/store/cart.store';
 import { useOfflineQueueStore } from '@/core/store/offlineQueue.store';
 import { useShopStore } from '@/core/store/shop.store';
 import { useCreateInvoice } from '@/features/billing/api/useBillingApi';
+import { VehicleDetailsSheet } from '@/features/billing/components/VehicleDetailsSheet';
 import type { ApiResponse } from '@/types/common';
 import type { CartItem, Product } from '@/types/pos';
 import { formatQty } from '@/utils/money';
@@ -96,8 +98,10 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
   onOpenSupplierQr,
 }) => {
   const { colors, isDark } = useTheme();
+  const vertical = useVerticalConfig();
   const [permission, requestPermission] = useCameraPermissions();
   const [torch, setTorch] = useState(false);
+  const [vehicleSheetOpen, setVehicleSheetOpen] = useState(false);
   const [manualCode, setManualCode] = useState('');
   const [lastToast, setLastToast] = useState<string | null>(null);
   const [missingBarcode, setMissingBarcode] = useState<{
@@ -111,6 +115,8 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
   const paymentMode = useCartStore((s) => s.paymentMode);
   const priceTier = useCartStore((s) => s.priceTier);
   const billDiscountAmount = useCartStore((s) => s.billDiscountAmount);
+  const vehicleInfo = useCartStore((s) => s.vehicleInfo);
+  const setVehicleInfo = useCartStore((s) => s.setVehicleInfo);
   const addProduct = useCartStore((s) => s.addProduct);
   const incrementQty = useCartStore((s) => s.incrementQty);
   const decrementQty = useCartStore((s) => s.decrementQty);
@@ -206,6 +212,7 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
       doc_type: docType,
       price_tier: priceTier,
       bill_discount_amount: billDiscountAmount,
+      vehicle_info: vehicleInfo ?? undefined,
       items: items.map((it) => ({
         product_id: it.productId,
         batch_id: it.batchId ?? null,
@@ -359,6 +366,22 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
 
       {/* Live Cart */}
       <View className="flex-1 bg-background px-4 pt-3">
+        {vertical.supportsVehicleDetails ? (
+          <Pressable
+            onPress={() => setVehicleSheetOpen(true)}
+            className="mb-2.5 flex-row items-center justify-between rounded-xl border border-primary/30 bg-emerald-soft px-3.5 py-2 active:opacity-80">
+            <View className="min-w-0 flex-1 flex-row items-center gap-2 pr-2">
+              <Ionicons name="bus-outline" size={16} color={colors.primary} />
+              <Text size="c1" numberOfLines={1} className="font-bold text-primary">
+                {vehicleInfo?.vehicle_number
+                  ? `${vehicleInfo.vehicle_number}${vehicleInfo.driver_name ? ` • ${vehicleInfo.driver_name}` : ''}`
+                  : '+ Add Vehicle / Bus & Driver'}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={15} color={colors.primary} />
+          </Pressable>
+        ) : null}
+
         <View className="mb-3 flex-row items-center justify-between gap-2">
           <Text size="s2" className="font-bold text-foreground">
             Current Bill ({items.length})
@@ -445,6 +468,13 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
           </Pressable>
         </View>
       </ScreenFooter>
+      <VehicleDetailsSheet
+        visible={vehicleSheetOpen}
+        initial={vehicleInfo}
+        isMechanic={vertical.key === 'mechanic'}
+        onClose={() => setVehicleSheetOpen(false)}
+        onSave={setVehicleInfo}
+      />
     </ScreenContainer>
   );
 };
