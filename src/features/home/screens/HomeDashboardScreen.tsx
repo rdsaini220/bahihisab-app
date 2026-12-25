@@ -19,9 +19,21 @@ import { useInventoryAlerts } from '@/features/inventory/api/useInventoryApi';
 import type { Invoice } from '@/types/pos';
 import { cn } from '@/utils/cn';
 
+export type HomeQuickAction =
+  | 'ocr'
+  | 'add_product'
+  | 'estimate'
+  | 'expense'
+  | 'galla'
+  | 'reports'
+  | 'alerts'
+  | 'notifications'
+  | 'waste'
+  | 'designer';
+
 interface HomeDashboardScreenProps {
   onScanPress: () => void;
-  onQuickAction: (action: 'ocr' | 'add_product' | 'alerts' | 'waste' | 'reports' | 'designer') => void;
+  onQuickAction: (action: HomeQuickAction) => void;
   onInvoicePress: (invoiceId: string) => void;
   onViewAllInvoices: () => void;
 }
@@ -30,26 +42,42 @@ const RecentBillRow = memo<{ invoice: Invoice; onPress: (id: string) => void }>(
   ({ invoice, onPress }) => (
     <Pressable
       onPress={() => onPress(invoice.id)}
-      className="mb-2.5 min-h-14 flex-row items-center justify-between rounded-2xl border border-border bg-card p-3.5 active:opacity-70">
-      <View className="flex-1 pr-3">
-        <View className="flex-row items-center gap-2">
-          <Text
-            size="p2"
-            className="font-semibold text-foreground"
-            style={{ fontVariant: ['tabular-nums'] }}>
-            {invoice.invoice_number}
-          </Text>
-          <View className="rounded-full bg-emerald-soft px-2 py-0.5">
-            <Text size="c1" className="font-semibold uppercase text-primary">
-              {invoice.payment_mode}
-            </Text>
-          </View>
-        </View>
+      className="mb-2.5 min-h-14 flex-row items-center justify-between rounded-xl border border-border bg-muted/60 px-3.5 py-3 active:opacity-75">
+      <View className="min-w-0 flex-1 pr-3">
+        <Text size="p2" numberOfLines={1} className="font-bold text-foreground">
+          {invoice.customer_name || 'Walk-in'} • {invoice.invoice_number}
+        </Text>
         <Text size="c1" variant="muted" className="mt-0.5 capitalize">
           {invoice.items?.length ?? 0} item(s) • {invoice.payment_status}
         </Text>
       </View>
-      <MoneyText amount={invoice.total_amount} size="p1" className="font-bold text-foreground" />
+      <View className="flex-row items-center gap-2">
+        <View
+          className={cn(
+            'rounded-full px-2.5 py-0.5',
+            invoice.payment_status === 'paid'
+              ? 'bg-emerald-soft'
+              : invoice.payment_mode === 'udhar'
+                ? 'bg-warning-soft'
+                : 'bg-card'
+          )}>
+          <Text
+            size="c1"
+            className={cn(
+              'font-bold uppercase',
+              invoice.payment_status === 'paid'
+                ? 'text-primary'
+                : invoice.payment_mode === 'udhar'
+                  ? 'text-warning-dark'
+                  : 'text-foreground'
+            )}>
+            {invoice.payment_mode === 'upi' && invoice.payment_status === 'paid'
+              ? 'UPI Paid'
+              : invoice.payment_mode}
+          </Text>
+        </View>
+        <MoneyText amount={invoice.total_amount} size="p2" className="font-bold text-foreground" />
+      </View>
     </Pressable>
   )
 );
@@ -57,16 +85,18 @@ const RecentBillRow = memo<{ invoice: Invoice; onPress: (id: string) => void }>(
 RecentBillRow.displayName = 'RecentBillRow';
 
 const QUICK_ACTIONS: Array<{
-  key: 'ocr' | 'add_product' | 'alerts' | 'waste' | 'reports' | 'designer';
+  key: HomeQuickAction;
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
+  tintClass: string;
+  iconColorKey: 'primary' | 'infoDark' | 'errorDark' | 'warningDark';
 }> = [
-  { key: 'ocr', label: 'Purchase Scan', icon: 'document-text-outline' },
-  { key: 'add_product', label: 'Add Product', icon: 'add-circle-outline' },
-  { key: 'alerts', label: 'Stock Alerts', icon: 'alert-circle-outline' },
-  { key: 'waste', label: 'Waste Log', icon: 'trash-outline' },
-  { key: 'reports', label: 'Reports', icon: 'bar-chart-outline' },
-  { key: 'designer', label: 'Design Bill', icon: 'color-palette-outline' },
+  { key: 'ocr', label: 'Purchase OCR', icon: 'scan-outline', tintClass: 'bg-emerald-soft', iconColorKey: 'primary' },
+  { key: 'add_product', label: 'Add Product', icon: 'add-circle-outline', tintClass: 'bg-emerald-soft', iconColorKey: 'primary' },
+  { key: 'estimate', label: 'Estimate / Quote', icon: 'document-text-outline', tintClass: 'bg-info-soft', iconColorKey: 'infoDark' },
+  { key: 'expense', label: 'Add Expense', icon: 'receipt-outline', tintClass: 'bg-error-soft', iconColorKey: 'errorDark' },
+  { key: 'galla', label: 'Galla Match', icon: 'wallet-outline', tintClass: 'bg-warning-soft', iconColorKey: 'warningDark' },
+  { key: 'reports', label: 'Reports', icon: 'bar-chart-outline', tintClass: 'bg-emerald-soft', iconColorKey: 'primary' },
 ];
 
 export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
@@ -151,22 +181,22 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
             <View className="flex-row items-center gap-2">
               <SyncStatusPill status={syncStatus} pendingCount={pendingCount} onPress={handleRefresh} />
               <Pressable
-                onPress={() => onQuickAction('alerts')}
+                onPress={() => onQuickAction('notifications')}
                 hitSlop={6}
-                className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card active:opacity-70"
-                accessibilityLabel="Stock alerts">
+                className="h-10 w-10 items-center justify-center rounded-full border border-border bg-muted active:opacity-70"
+                accessibilityLabel="Notifications">
                 <Ionicons name="notifications-outline" size={20} color={colors.foreground} />
               </Pressable>
             </View>
           </View>
 
-          {/* Hero Sales Card (#07382D + #A3E635 date accent) */}
-          <View className="rounded-3xl bg-secondary p-5">
+          {/* Hero Sales Card (#07382D + #A3E635 accents, crisp Stitch v2 radius) */}
+          <View className="rounded-2xl bg-secondary p-4">
             <View className="flex-row items-center justify-between">
-              <Text size="l1" className="font-medium text-white/80">
+              <Text size="c1" className="font-medium text-white/80">
                 {t.home.todaysSales}
               </Text>
-              <Text size="c1" className="font-semibold text-highlight">
+              <Text size="c1" className="font-bold text-highlight">
                 {todayLabel}
               </Text>
             </View>
@@ -176,40 +206,40 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
               className="mt-1 font-bold text-white"
             />
 
-            <View className="mt-4 flex-row items-center rounded-2xl bg-white/10 px-3 py-3">
-              <View className="flex-1 items-center">
+            <View className="mt-3.5 flex-row items-center border-t border-white/15 pt-3">
+              <View className="flex-1 flex-row items-center gap-1">
                 <Text size="c1" className="text-white/75">
-                  Bills
+                  Bills:
                 </Text>
                 <Text
-                  size="s2"
-                  className="mt-0.5 font-bold text-white"
+                  size="c1"
+                  className="font-bold text-highlight"
                   style={{ fontVariant: ['tabular-nums'] }}>
                   {summaryQuery.data?.bill_count ?? 0}
                 </Text>
               </View>
-              <View className="h-7 w-px bg-white/20" />
-              <View className="flex-1 items-center">
+              <View className="mx-2 h-3.5 w-px bg-white/20" />
+              <View className="flex-1 flex-row items-center justify-center gap-1">
                 <Text size="c1" className="text-white/75">
-                  UPI
+                  UPI:
                 </Text>
                 <MoneyText
                   amount={summaryQuery.data?.payment_mode_split?.upi ?? '0.00'}
-                  size="b1"
+                  size="c1"
                   decimals={0}
-                  className="mt-0.5 font-bold text-white"
+                  className="font-bold text-highlight"
                 />
               </View>
-              <View className="h-7 w-px bg-white/20" />
-              <View className="flex-1 items-center">
+              <View className="mx-2 h-3.5 w-px bg-white/20" />
+              <View className="flex-1 flex-row items-center justify-end gap-1">
                 <Text size="c1" className="text-white/75">
-                  Cash
+                  Cash:
                 </Text>
                 <MoneyText
                   amount={summaryQuery.data?.payment_mode_split?.cash ?? '0.00'}
-                  size="b1"
+                  size="c1"
                   decimals={0}
-                  className="mt-0.5 font-bold text-white"
+                  className="font-bold text-white"
                 />
               </View>
             </View>
@@ -251,23 +281,28 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
             </Text>
           </Pressable>
 
-          {/* 2x3 Quick Actions Grid */}
+          {/* 2-Column Quick Actions Grid (Matches Stitch v2 Home Dashboard 1:1) */}
           <View>
-            <Text size="s2" className="mb-3 font-bold text-foreground">
+            <Text size="s2" className="mb-2.5 font-bold text-foreground">
               {t.home.quickActions}
             </Text>
-            <View className="flex-row flex-wrap gap-3">
+            <View className="flex-row flex-wrap gap-2.5">
               {QUICK_ACTIONS.map((item) => (
                 <Pressable
                   key={item.key}
                   onPress={() => onQuickAction(item.key)}
-                  className={cn(
-                    'min-h-20 w-[30%] flex-grow items-center justify-center rounded-2xl border border-border bg-card p-3 active:opacity-70'
-                  )}>
-                  <View className="h-9 w-9 items-center justify-center rounded-xl bg-emerald-soft">
-                    <Ionicons name={item.icon} size={20} color={colors.primary} />
+                  className="min-h-16 w-[48%] flex-grow flex-row items-center gap-3 rounded-xl border border-border bg-muted/60 px-3 py-3 active:opacity-75">
+                  <View
+                    className={cn(
+                      'h-9 w-9 shrink-0 items-center justify-center rounded-lg',
+                      item.tintClass
+                    )}>
+                    <Ionicons name={item.icon} size={18} color={colors[item.iconColorKey]} />
                   </View>
-                  <Text size="c1" className="mt-2 text-center font-semibold text-foreground">
+                  <Text
+                    size="c1"
+                    numberOfLines={1}
+                    className="flex-1 font-bold text-foreground">
                     {item.label}
                   </Text>
                 </Pressable>

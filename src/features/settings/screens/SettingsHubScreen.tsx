@@ -62,7 +62,7 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
 
   return (
     <ScreenContainer>
-      <Header title="More" />
+      <Header title="More & Settings" showBackButton={false} />
 
       <ScrollView contentContainerStyle={tabScrollStyle}>
         <AppContainer className="gap-4 pt-2">

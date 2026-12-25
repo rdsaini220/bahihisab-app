@@ -373,7 +373,7 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
           </Svg>
         </View>
 
-        {/* Center Highlight Scan FAB (#A3E635 background + #07382D icon) */}
+        {/* Center Scan FAB (Stitch v2: #07382D circle + #A3E635 scan icon + halo ring) */}
         <TouchableOpacity
           activeOpacity={0.88}
           onPress={handleFabPress}
@@ -383,14 +383,16 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
             styles.fabButton,
             {
               left: layoutWidth / 2 - 28,
-              backgroundColor: colors.highlight,
+              backgroundColor: colors.secondary,
+              borderWidth: 2,
+              borderColor: barBg,
               shadowColor: colors.secondary,
             },
           ]}
           accessibilityRole="button"
           accessibilityLabel="Scan and create bill"
           accessibilityHint="Double tap to scan barcode, or press and hold for quick POS actions">
-          <Ionicons name="scan-outline" size={26} color={colors.highlightForeground} />
+          <Ionicons name="scan-outline" size={25} color={colors.highlight} />
         </TouchableOpacity>
 
         <View style={[styles.tabsRow, { paddingBottom: bottomPadding }]}>

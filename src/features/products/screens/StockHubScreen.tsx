@@ -1,10 +1,11 @@
 import React, { memo, useCallback, useState } from 'react';
-import { Pressable, RefreshControl, TextInput, View } from 'react-native';
+import { Pressable, RefreshControl, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { FlashList, type FlashListProps } from '@shopify/flash-list';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
+import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -27,8 +28,8 @@ const FILTERS: Array<{ key: StockFilter; label: string }> = [
 
 const SafeFlashList = FlashList as unknown as React.ComponentType<FlashListProps<Product>>;
 
-const ProductRow = memo<{ product: Product; onPress: (id: string) => void }>(
-  ({ product, onPress }) => {
+const ProductRow = memo<{ product: Product; iconColor: string; onPress: (id: string) => void }>(
+  ({ product, iconColor, onPress }) => {
     const qty = Number(product.stock_qty);
     const threshold = Number(product.low_stock_threshold);
     const isOut = qty <= 0;
@@ -37,32 +38,41 @@ const ProductRow = memo<{ product: Product; onPress: (id: string) => void }>(
     return (
       <Pressable
         onPress={() => onPress(product.id)}
-        className="mx-4 mb-2.5 flex-row items-center justify-between rounded-2xl border border-border/60 bg-card p-3.5 active:opacity-70">
-        <View className="min-w-0 flex-1 pr-3">
-          <Text size="p2" numberOfLines={1} className="font-semibold text-foreground">
+        className="mx-4 mb-2.5 flex-row items-center gap-3 rounded-xl border border-border bg-muted/60 p-3 active:opacity-75">
+        <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
+          <Ionicons
+            name={product.is_loose_item ? 'scale-outline' : 'cube-outline'}
+            size={20}
+            color={iconColor}
+          />
+        </View>
+        <View className="min-w-0 flex-1 pr-2">
+          <Text size="p2" numberOfLines={1} className="font-bold text-foreground">
             {product.name}
           </Text>
-          <Text size="c1" variant="muted" className="mt-0.5">
-            {product.barcode || 'No barcode'} • {product.unit}
-          </Text>
-        </View>
-        <View className="items-end">
-          <MoneyText amount={product.selling_price} size="p2" className="font-bold text-foreground" />
-          <View
-            className={cn(
-              'mt-1 rounded-full px-2 py-0.5',
-              isOut ? 'bg-error-soft' : isLow ? 'bg-warning-soft' : 'bg-success-soft'
-            )}>
-            <Text
-              size="c1"
-              className={cn(
-                'font-semibold',
-                isOut ? 'text-error-dark' : isLow ? 'text-warning-dark' : 'text-success-dark'
-              )}
-              style={{ fontVariant: ['tabular-nums'] }}>
-              {formatQty(product.stock_qty)} {product.unit}
-            </Text>
+          <View className="mt-0.5 flex-row items-center gap-2">
+            <MoneyText amount={product.selling_price} size="p2" className="font-bold text-foreground" />
+            {product.wholesale_price ? (
+              <Text size="c1" variant="muted" style={{ fontVariant: ['tabular-nums'] }}>
+                • Whl ₹{Number(product.wholesale_price).toFixed(0)}
+              </Text>
+            ) : null}
           </View>
+        </View>
+        <View
+          className={cn(
+            'rounded-full px-2.5 py-1',
+            isOut ? 'bg-error-soft' : isLow ? 'bg-warning-soft' : 'bg-emerald-soft'
+          )}>
+          <Text
+            size="c1"
+            className={cn(
+              'font-bold',
+              isOut ? 'text-error-dark' : isLow ? 'text-warning-dark' : 'text-primary'
+            )}
+            style={{ fontVariant: ['tabular-nums'] }}>
+            {isOut ? 'Out' : `${formatQty(product.stock_qty)} left`}
+          </Text>
         </View>
       </Pressable>
     );
@@ -93,8 +103,14 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
   });
 
   const renderItem = useCallback(
-    ({ item }: { item: Product }) => <ProductRow product={item} onPress={onSelectProduct} />,
-    [onSelectProduct]
+    ({ item }: { item: Product }) => (
+      <ProductRow
+        product={item}
+        iconColor={isDark ? colors.highlight : colors.secondary}
+        onPress={onSelectProduct}
+      />
+    ),
+    [colors.highlight, colors.secondary, isDark, onSelectProduct]
   );
 
   const keyExtractor = useCallback((item: Product) => item.id, []);
@@ -103,32 +119,29 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
     <ScreenContainer>
       <Header
         title={`Inventory (${query.data?.total ?? query.data?.items?.length ?? 0})`}
+        showBackButton={false}
         rightActions={
           <Pressable
             onPress={onAddProduct}
-            className="min-h-10 flex-row items-center gap-1 rounded-full bg-primary px-3.5 py-2 active:opacity-70">
-            <Ionicons name="add" size={18} color={colors.white} />
-            <Text size="l1" className="font-bold text-white">
+            className="min-h-9 flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-80">
+            <Ionicons name="add" size={16} color={colors.highlight} />
+            <Text size="c1" className="font-bold text-white">
               Add
             </Text>
           </Pressable>
         }
       />
 
-      <AppContainer className="gap-3 pb-3 pt-2">
-        <View className="flex-row items-center rounded-2xl border border-border bg-muted px-3.5 py-2">
-          <Ionicons name="search-outline" size={18} color={colors.mutedForeground} />
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Search products or barcode..."
-            placeholderTextColor={isDark ? colors.dark.mutedForeground : colors.mutedForeground}
-            className="ml-2 flex-1 text-sm text-foreground"
-          />
-          <Pressable onPress={onScanBarcode} hitSlop={8} className="active:opacity-70">
-            <Ionicons name="barcode-outline" size={20} color={colors.primary} />
-          </Pressable>
-        </View>
+      <AppContainer className="gap-3 pb-3 pt-3">
+        <Input
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Search name or scan barcode"
+          leftIcon="search-outline"
+          rightIcon="barcode-outline"
+          onRightIconPress={onScanBarcode}
+          className="min-h-12 rounded-full"
+        />
 
         <View className="flex-row flex-wrap gap-2">
           {FILTERS.map((f) => {
@@ -138,12 +151,12 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
                 key={f.key}
                 onPress={() => setFilter(f.key)}
                 className={cn(
-                  'rounded-full border px-3 py-1.5 active:opacity-70',
-                  active ? 'border-primary bg-emerald-soft' : 'border-border bg-card'
+                  'rounded-full border px-3.5 py-1.5 active:opacity-75',
+                  active ? 'border-secondary bg-secondary' : 'border-border bg-card'
                 )}>
                 <Text
                   size="c1"
-                  className={cn('font-semibold', active ? 'text-primary' : 'text-muted-foreground')}>
+                  className={cn('font-bold', active ? 'text-white' : 'text-muted-foreground')}>
                   {f.label}
                 </Text>
               </Pressable>

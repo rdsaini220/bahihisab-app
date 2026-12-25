@@ -70,17 +70,17 @@
   --color-tab-active-bg: var(--color-tab-active-bg);
 
   /* =========================
-   RADIUS
+   RADIUS (Matched 1:1 to Stitch v2 Design System)
   ========================== */
-  --radius-xxs: 4px;
-  --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
-  --radius-3xl: 28px;
-  --radius-4xl: 32px;
+  --radius-xxs: 3px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
   --radius-full: 9999px;
 
   /* =========================
