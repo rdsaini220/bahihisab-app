@@ -1,1 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#FFFFFF" stroke-width="3"/></svg>
+<svg width="96" height="96" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Pure White Silhouette for Android Status Bar & Monochrome Adaptive Icon -->
+  <path d="M188 334 V266 C188 222.922 222.922 188 266 188 H334" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round"/>
+  <path d="M690 188 H758 C801.078 188 836 222.922 836 266 V334" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round"/>
+  <path d="M836 690 V758 C836 801.078 801.078 836 758 836 H690" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round"/>
+  <path d="M334 836 H266 C222.922 836 188 801.078 188 758 V690" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round"/>
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M366 280
+       C316 364 300 492 318 620
+       C332 714 362 770 390 798
+       C410 762 426 704 430 618
+       C436 516 424 388 396 292
+       C390 272 374 268 366 280 Z
+       M374 416
+       C356 478 352 558 364 640
+       C370 684 380 714 388 728
+       C396 704 402 664 402 612
+       C402 536 392 464 374 416 Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M398 338
+       C464 274 592 272 652 332
+       C696 376 690 448 632 490
+       C586 524 510 532 440 518
+       C512 504 584 484 610 442
+       C632 406 620 364 580 348
+       C526 326 452 350 404 398 Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M422 504
+       C502 458 626 458 692 520
+       C754 578 752 678 682 742
+       C618 800 510 812 414 786
+       C506 774 600 744 644 686
+       C684 632 676 566 626 534
+       C566 496 488 514 422 558 Z"
+    fill="#FFFFFF"
+  />
+  <rect x="614" y="250" width="44" height="44" rx="12" fill="#FFFFFF"/>
+  <path d="M402 272 C410 232 436 202 476 186 C462 232 442 264 412 288 Z" fill="#FFFFFF"/>
+</svg>
