@@ -1,5 +1,5 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Image, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { Ionicons } from '@expo/vector-icons';
 import LogoSVG from '@/assets/logo/logo.svg';
@@ -9,6 +9,7 @@ import type { InvoiceTemplateType } from '@/types/pos';
 
 interface BahiKhataPreviewProps {
   shopName: string;
+  shopLogoUrl?: string | null;
   shopGstin?: string | null;
   shopPhone?: string | null;
   shopEmail?: string | null;
@@ -35,6 +36,7 @@ const SAMPLE_ITEMS = [
 
 export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
   shopName,
+  shopLogoUrl,
   shopGstin,
   shopPhone,
   shopEmail,
@@ -53,6 +55,11 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
   footerNote,
 }) => {
   const { isDark } = useTheme();
+  const [logoError, setLogoError] = useState(false);
+  useEffect(() => {
+    setLogoError(false);
+  }, [shopLogoUrl]);
+  const hasCustomLogo = Boolean(shopLogoUrl) && !logoError;
   const isKhata = template === 'bahikhata';
   const isMinimal = template === 'minimal';
   const paperBg = isDark ? '#1A1D21' : '#FFFFFF';
@@ -115,8 +122,17 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
 
               <View className="flex-row items-center gap-1.5">
                 {showLogo ? (
-                  <View className="h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-white p-0.5">
-                    <LogoSVG width={20} height={20} />
+                  <View className="h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-white p-0.5">
+                    {hasCustomLogo ? (
+                      <Image
+                        source={{ uri: shopLogoUrl as string }}
+                        style={{ width: 24, height: 24, borderRadius: 4 }}
+                        resizeMode="cover"
+                        onError={() => setLogoError(true)}
+                      />
+                    ) : (
+                      <LogoSVG width={20} height={20} />
+                    )}
                   </View>
                 ) : null}
                 <Text

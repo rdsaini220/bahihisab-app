@@ -23,6 +23,7 @@ interface OfflineQueueState {
   enqueueInvoice: (shopId: string, clientSyncId: string, payload: Record<string, unknown>) => void;
   markInvoiceStatus: (clientSyncId: string, status: QueuedMutationStatus, error?: string | null) => void;
   removeInvoice: (clientSyncId: string) => void;
+  removeByShop: (shopId: string) => void;
   setSyncing: (syncing: boolean) => void;
   setLastSyncedAt: (iso: string) => void;
   getPendingCount: (shopId?: string) => number;
@@ -76,6 +77,12 @@ export const useOfflineQueueStore = create<OfflineQueueState>()(
       removeInvoice: (clientSyncId) => {
         set((state) => ({
           invoices: state.invoices.filter((it) => it.clientSyncId !== clientSyncId),
+        }));
+      },
+
+      removeByShop: (shopId) => {
+        set((state) => ({
+          invoices: state.invoices.filter((it) => it.shopId !== shopId),
         }));
       },
 

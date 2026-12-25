@@ -10,6 +10,7 @@ import { ToastProvider } from '@/components/primitives/toast/ToastProvider';
 import { UpdateProvider } from '@/features/app-update';
 import { SentryProvider } from '../sentry/SentryProvider';
 import { AuthProvider } from '@/features/auth/providers/AuthProvider';
+import { ShopProvider } from './ShopProvider';
 import { FirebaseProvider } from './FirebaseProvider';
 import { GlobalImageViewer } from '@/components/ui/modals/GlobalImageViewer';
 import { AppAlertDialog } from '../alert-dialog/AppAlertDialog';
@@ -36,10 +37,12 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
                       <SentryProvider>
                         <FirebaseProvider>
                           <AuthProvider>
-                            {children}
-                            <GlobalImageViewer />
-                            <AppAlertDialog />
-                            <ConfettiBurst />
+                            <ShopProvider>
+                              {children}
+                              <GlobalImageViewer />
+                              <AppAlertDialog />
+                              <ConfettiBurst />
+                            </ShopProvider>
                           </AuthProvider>
                         </FirebaseProvider>
                       </SentryProvider>

@@ -11,7 +11,9 @@ import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { getMessages } from '@/core/i18n/messages';
 import { useOfflineQueueStore } from '@/core/store/offlineQueue.store';
+import { useShopSession } from '@/core/providers/ShopProvider';
 import { useShopStore } from '@/core/store/shop.store';
+import { ShopLogoAvatar } from '@/features/shop/components/ShopLogoAvatar';
 import { runPosSync } from '@/core/sync/syncEngine';
 import { useInvoices } from '@/features/billing/api/useBillingApi';
 import { useSalesSummary } from '@/features/reports/api/useReportsApi';
@@ -108,6 +110,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
   const { colors, isDark } = useTheme();
   const { tabScrollStyle } = useSafeAreaPadding();
   const activeShop = useShopStore((s) => s.activeShop);
+  const { openSwitcher, shops } = useShopSession();
   const locale = useShopStore((s) => s.locale);
   const t = useMemo(() => getMessages(locale), [locale]);
 
@@ -158,25 +161,40 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
           />
         }>
         <AppContainer className="gap-4 pt-3">
-          {/* Header — Store tile + Shop Name + Vertical Pill + Sync */}
+          {/* Header — Tappable Store Logo + Shop Name Switcher + Vertical Pill + Sync */}
           <View className="flex-row items-center justify-between gap-2">
-            <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
-              <View className="h-10 w-10 items-center justify-center rounded-xl bg-secondary">
-                <Ionicons name="storefront" size={20} color={colors.highlight} />
-              </View>
+            <Pressable
+              onPress={openSwitcher}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel="Switch or manage shops"
+              className="min-w-0 flex-1 flex-row items-center gap-2.5 active:opacity-75">
+              <ShopLogoAvatar
+                name={activeShop?.name ?? 'My Shop'}
+                logoUrl={activeShop?.logo_url}
+                size={40}
+              />
               <View className="min-w-0 flex-1">
-                <Text size="s2" numberOfLines={1} className="font-bold text-foreground">
-                  {activeShop?.name ?? 'My Shop'}
-                </Text>
+                <View className="flex-row items-center gap-1">
+                  <Text size="s2" numberOfLines={1} className="shrink font-bold text-foreground">
+                    {activeShop?.name ?? 'My Shop'}
+                  </Text>
+                  <Ionicons name="chevron-down" size={16} color={colors.mutedForeground} />
+                </View>
                 <View className="mt-0.5 flex-row items-center gap-1.5">
                   <View className="rounded-full bg-emerald-soft px-2 py-0.5">
                     <Text size="c1" className="font-semibold capitalize text-primary">
                       {activeShop?.business_type ?? 'general'}
                     </Text>
                   </View>
+                  {shops.length > 1 ? (
+                    <Text size="c1" variant="muted">
+                      {shops.length} shops
+                    </Text>
+                  ) : null}
                 </View>
               </View>
-            </View>
+            </Pressable>
 
             <View className="flex-row items-center gap-2">
               <SyncStatusPill status={syncStatus} pendingCount={pendingCount} onPress={handleRefresh} />

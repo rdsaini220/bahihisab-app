@@ -67,6 +67,53 @@ export interface InvoiceConfig {
   footer_message?: string;
 }
 
+export interface ShopQuotaSummary {
+  effective_plan_code: string;
+  shops_owned_count: number;
+  max_shops_limit: number | null;
+  can_create_shop: boolean;
+}
+
+export interface ShopSummaryItem {
+  id: string;
+  shop_id: string;
+  name: string;
+  business_type: BusinessType;
+  role: ShopRole;
+  owner_id: string;
+  is_owner: boolean;
+  logo_url?: string | null;
+  is_business_type_locked: boolean;
+  total_data_records: number;
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
+  upi_id?: string | null;
+}
+
+export interface ShopListResponse {
+  shops: ShopSummaryItem[];
+  quota: ShopQuotaSummary;
+}
+
+export interface ShopDeleteResponse {
+  deleted_shop_id: string;
+  message: string;
+  remaining_shops: ShopSummaryItem[];
+  active_shop_id: string | null;
+  active_shop_role: ShopRole | null;
+  needs_shop_setup: boolean;
+  accessToken: string;
+  refreshToken: string;
+  quota: ShopQuotaSummary;
+}
+
+export interface LocalImageAsset {
+  uri: string;
+  fileName?: string;
+  mimeType?: string;
+}
+
 export interface Shop {
   id: string;
   owner_id: string;
@@ -75,11 +122,15 @@ export interface Shop {
   gstin?: string | null;
   upi_id?: string | null;
   phone?: string | null;
+  email?: string | null;
   address?: string | null;
+  logo_url?: string | null;
   invoice_prefix: string;
   next_invoice_seq: number;
   invoice_config_json: InvoiceConfig;
   modules_config_json: Record<string, boolean>;
+  is_business_type_locked?: boolean;
+  data_counts?: Record<string, number>;
   version_number: number;
   created_at?: string | null;
   updated_at?: string | null;

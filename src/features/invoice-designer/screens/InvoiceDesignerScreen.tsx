@@ -100,9 +100,10 @@ export const InvoiceDesignerScreen: React.FC<InvoiceDesignerScreenProps> = ({ on
         <AppContainer className="gap-5 pt-4">
           <BahiKhataPreview
             shopName={activeShop?.name ?? 'Your Shop Name'}
+            shopLogoUrl={activeShop?.logo_url}
             shopGstin={activeShop?.gstin}
             shopPhone={activeShop?.phone}
-            shopEmail={authEmail}
+            shopEmail={activeShop?.email || authEmail}
             shopUpiId={activeShop?.upi_id}
             shopAddress={activeShop?.address}
             template={template}

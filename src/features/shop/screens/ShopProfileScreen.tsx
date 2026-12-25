@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { toast } from '@/components/primitives/toast';
@@ -11,12 +11,17 @@ import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { VERTICAL_LIST } from '@/core/config/verticalConfig';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
-import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
-import { useUpdateShop, useUpdateShopModules } from '@/features/shop/api/useShopApi';
+import { useShopSession } from '@/core/providers/ShopProvider';
+import { useShopStore } from '@/core/store/shop.store';
+import { useMyShop, useUpdateShop, useUpdateShopModules } from '@/features/shop/api/useShopApi';
+import { DeleteShopSheet } from '@/features/shop/components/DeleteShopSheet';
+import { ShopLogoAvatar } from '@/features/shop/components/ShopLogoAvatar';
+import { pickShopLogo } from '@/features/shop/utils/pickShopLogo';
 import type { BusinessType } from '@/types/pos';
 import { cn } from '@/utils/cn';
 import { isValidUpiId } from '@/utils/upi';
+import { isValidEmail } from '@/utils/validation';
 
 const VERTICALS: Array<{ key: BusinessType; label: string }> = VERTICAL_LIST.map((v) => ({
   key: v.key,
@@ -38,28 +43,95 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
   const { colors } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
   const activeShop = useShopStore((s) => s.activeShop);
+  const activeShopRole = useShopStore((s) => s.activeShopRole);
   const updateShopStore = useShopStore((s) => s.updateShop);
+  const {
+    uploadShopLogo,
+    removeShopLogo,
+    deleteActiveShop,
+    openCreateShop,
+    isBusinessTypeLocked,
+  } = useShopSession();
+
+  const shopQuery = useMyShop(Boolean(activeShop?.id));
   const updateShop = useUpdateShop();
   const updateModules = useUpdateShopModules();
 
-  const [name, setName] = useState(activeShop?.name ?? '');
+  const liveShop = shopQuery.data ?? activeShop;
+  const isOwner = activeShopRole === 'owner';
+  const locked = Boolean(liveShop?.is_business_type_locked ?? isBusinessTypeLocked);
+
+  const [name, setName] = useState(liveShop?.name ?? '');
   const [businessType, setBusinessType] = useState<BusinessType>(
-    (activeShop?.business_type as BusinessType) ?? 'general'
+    (liveShop?.business_type as BusinessType) ?? 'general'
   );
-  const [gstin, setGstin] = useState(activeShop?.gstin ?? '');
-  const [upiId, setUpiId] = useState(activeShop?.upi_id ?? '');
-  const [phone, setPhone] = useState(activeShop?.phone ?? '');
-  const [address, setAddress] = useState(activeShop?.address ?? '');
-  const [invoicePrefix, setInvoicePrefix] = useState(activeShop?.invoice_prefix ?? 'INV');
+  const [gstin, setGstin] = useState(liveShop?.gstin ?? '');
+  const [upiId, setUpiId] = useState(liveShop?.upi_id ?? '');
+  const [phone, setPhone] = useState(liveShop?.phone ?? '');
+  const [email, setEmail] = useState(liveShop?.email ?? '');
+  const [address, setAddress] = useState(liveShop?.address ?? '');
+  const [invoicePrefix, setInvoicePrefix] = useState(liveShop?.invoice_prefix ?? 'INV');
   const [modules, setModules] = useState<Record<string, boolean>>(() => ({
     expiry_tracking: true,
     loose_items: true,
     gst_billing: true,
     smart_qr: true,
-    ...(activeShop?.modules_config_json ?? {}),
+    ...(liveShop?.modules_config_json ?? {}),
   }));
+  const [isLogoBusy, setIsLogoBusy] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const syncedShopStampRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!shopQuery.data) return;
+    const s = shopQuery.data;
+    updateShopStore(s);
+    const stamp = `${s.id}:${s.version_number ?? 1}`;
+    if (syncedShopStampRef.current === stamp) return;
+    syncedShopStampRef.current = stamp;
+    setName(s.name ?? '');
+    setBusinessType((s.business_type as BusinessType) ?? 'general');
+    setGstin(s.gstin ?? '');
+    setUpiId(s.upi_id ?? '');
+    setPhone(s.phone ?? '');
+    setEmail(s.email ?? '');
+    setAddress(s.address ?? '');
+    setInvoicePrefix(s.invoice_prefix ?? 'INV');
+    setModules((prev) => ({ ...prev, ...(s.modules_config_json ?? {}) }));
+  }, [shopQuery.data, updateShopStore]);
 
   const isSaving = updateShop.isPending || updateModules.isPending;
+
+  const handleUploadLogo = async (source: 'gallery' | 'camera') => {
+    const asset = await pickShopLogo(source);
+    if (!asset) return;
+    setIsLogoBusy(true);
+    try {
+      await uploadShopLogo(asset);
+    } catch {
+      toast.error('Could not upload shop logo. Try PNG/JPG under 2 MB.');
+    } finally {
+      setIsLogoBusy(false);
+    }
+  };
+
+  const handleRemoveLogo = async () => {
+    setIsLogoBusy(true);
+    try {
+      await removeShopLogo();
+    } finally {
+      setIsLogoBusy(false);
+    }
+  };
+
+  const handleSelectVertical = (key: BusinessType) => {
+    if (locked && key !== businessType) {
+      toast.warning('Data exists — create a new shop or delete this shop to change category.');
+      return;
+    }
+    setBusinessType(key);
+  };
 
   const handleSave = async () => {
     const cleanName = name.trim();
@@ -72,17 +144,26 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
       toast.error('Please enter a valid UPI ID (e.g. shopname@okaxis).');
       return;
     }
+    const cleanEmail = email.trim().toLowerCase();
+    if (cleanEmail && !isValidEmail(cleanEmail)) {
+      toast.error('Please enter a valid email address.');
+      return;
+    }
 
     try {
-      const updated = await updateShop.mutateAsync({
+      const payload: Record<string, unknown> = {
         name: cleanName,
-        business_type: businessType,
         gstin: gstin.trim().toUpperCase() || null,
         upi_id: cleanUpi || null,
         phone: phone.trim() || null,
+        email: cleanEmail || null,
         address: address.trim() || null,
         invoice_prefix: invoicePrefix.trim().toUpperCase() || 'INV',
-      });
+      };
+      if (!locked) {
+        payload.business_type = businessType;
+      }
+      const updated = await updateShop.mutateAsync(payload);
       await updateModules.mutateAsync({ enabled_modules: modules });
       updateShopStore({
         ...updated,
@@ -94,39 +175,108 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
     }
   };
 
+  const handleConfirmDelete = async (confirmName: string) => {
+    setIsDeleting(true);
+    try {
+      const ok = await deleteActiveShop(confirmName);
+      if (ok) setIsDeleteOpen(false);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <ScreenContainer>
       <Header title="Shop Profile & UPI" showBackButton />
 
       <ScrollView contentContainerStyle={normalScrollStyle}>
         <AppContainer className="gap-4 pt-4">
+          {/* Per-Shop Logo Card */}
+          <View className="flex-row items-center gap-3.5 rounded-2xl border border-border bg-card p-4">
+            <ShopLogoAvatar
+              name={name || liveShop?.name}
+              logoUrl={liveShop?.logo_url}
+              size={68}
+              showCameraBadge
+            />
+            <View className="min-w-0 flex-1 gap-2">
+              <View>
+                <Text size="p2" className="font-bold text-foreground">
+                  Shop Logo
+                </Text>
+                <Text size="c1" variant="muted">
+                  Shown on bills, PDFs & shop switcher (max 2 MB)
+                </Text>
+              </View>
+              <View className="flex-row flex-wrap gap-2">
+                <Pressable
+                  disabled={isLogoBusy}
+                  onPress={() => void handleUploadLogo('gallery')}
+                  className="min-h-8 items-center justify-center rounded-full bg-secondary px-3 active:opacity-80">
+                  <Text size="c1" className="font-bold text-white">
+                    {isLogoBusy ? 'Uploading...' : liveShop?.logo_url ? 'Change Logo' : 'Upload Logo'}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  disabled={isLogoBusy}
+                  onPress={() => void handleUploadLogo('camera')}
+                  className="min-h-8 items-center justify-center rounded-full border border-border bg-background px-3 active:opacity-80">
+                  <Text size="c1" className="font-semibold text-foreground">
+                    Camera
+                  </Text>
+                </Pressable>
+                {liveShop?.logo_url ? (
+                  <Pressable
+                    disabled={isLogoBusy}
+                    onPress={() => void handleRemoveLogo()}
+                    className="min-h-8 items-center justify-center rounded-full bg-error-soft px-3 active:opacity-80">
+                    <Text size="c1" variant="error" className="font-bold">
+                      Remove
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            </View>
+          </View>
+
           {/* Shop Identity */}
           <View className="gap-3.5 rounded-2xl border border-border bg-card p-4">
             <View className="gap-1.5">
               <Text size="l1" className="font-semibold text-foreground">
                 Shop Name *
               </Text>
-              <Input
-                value={name}
-                onChangeText={setName}
-                placeholder="Shop name"
-              />
+              <Input value={name} onChangeText={setName} placeholder="Shop name" />
             </View>
 
-            <View className="gap-1.5">
-              <Text size="l1" className="font-semibold text-foreground">
-                Business Type
-              </Text>
+            <View className="gap-2">
+              <View className="flex-row items-center justify-between">
+                <Text size="l1" className="font-semibold text-foreground">
+                  Business Type
+                </Text>
+                {locked ? (
+                  <View className="flex-row items-center gap-1 rounded-full bg-warning-soft px-2.5 py-0.5">
+                    <Ionicons name="lock-closed" size={11} color={colors.warningDark} />
+                    <Text size="c1" className="font-bold text-warning-dark">
+                      Locked
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
               <View className="flex-row flex-wrap gap-2">
                 {VERTICALS.map((v) => {
                   const active = businessType === v.key;
+                  const disabled = locked && !active;
                   return (
                     <Pressable
                       key={v.key}
-                      onPress={() => setBusinessType(v.key)}
+                      onPress={() => handleSelectVertical(v.key)}
                       className={cn(
                         'min-h-10 items-center justify-center rounded-full border px-3.5 active:opacity-75',
-                        active ? 'border-secondary bg-secondary' : 'border-border bg-background'
+                        active
+                          ? 'border-secondary bg-secondary'
+                          : disabled
+                            ? 'border-border/50 bg-muted opacity-45'
+                            : 'border-border bg-background'
                       )}>
                       <Text
                         size="c1"
@@ -137,6 +287,31 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
                   );
                 })}
               </View>
+              {locked ? (
+                <View className="gap-2 rounded-xl border border-warning/30 bg-warning-soft p-3">
+                  <Text size="c1" className="text-foreground">
+                    Is dukaan mein data save hai, isliye category change nahi ho sakti. Nayi category ke liye alag shop banayein.
+                  </Text>
+                  <View className="flex-row gap-2">
+                    <Pressable
+                      onPress={openCreateShop}
+                      className="rounded-full bg-secondary px-3 py-1.5 active:opacity-80">
+                      <Text size="c1" className="font-bold text-white">
+                        + Create New Shop
+                      </Text>
+                    </Pressable>
+                    {isOwner ? (
+                      <Pressable
+                        onPress={() => setIsDeleteOpen(true)}
+                        className="rounded-full border border-error/40 bg-card px-3 py-1.5 active:opacity-80">
+                        <Text size="c1" variant="error" className="font-bold">
+                          Delete Shop
+                        </Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                </View>
+              ) : null}
             </View>
 
             <View className="gap-1.5">
@@ -191,7 +366,20 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
 
             <View className="gap-1.5">
               <Text size="l1" className="font-semibold text-foreground">
-                Address
+                Email (Optional)
+              </Text>
+              <Input
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                placeholder="shop@example.com"
+              />
+            </View>
+
+            <View className="gap-1.5">
+              <Text size="l1" className="font-semibold text-foreground">
+                Address (Optional)
               </Text>
               <Input
                 value={address}
@@ -234,6 +422,26 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
               </View>
             ))}
           </View>
+
+          {/* Owner-Only Danger Zone: Delete Shop Only (Never Deletes User Account) */}
+          {isOwner ? (
+            <View className="gap-3 rounded-2xl border border-error/30 bg-error-soft p-4">
+              <View className="flex-row items-center gap-2">
+                <Ionicons name="trash-outline" size={18} color={colors.error} />
+                <Text size="p2" variant="error" className="font-bold">
+                  Danger Zone — Delete This Shop
+                </Text>
+              </View>
+              <Text size="c1" variant="muted">
+                Deletes only &ldquo;{liveShop?.name}&rdquo; and its records. Your BahiHisab account and other shops remain completely safe.
+              </Text>
+              <Button
+                variant="danger"
+                label="Delete Shop Only"
+                onPress={() => setIsDeleteOpen(true)}
+              />
+            </View>
+          ) : null}
         </AppContainer>
       </ScrollView>
 
@@ -243,9 +451,17 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
           label={isSaving ? 'Saving...' : 'Save Shop Settings'}
           loading={isSaving}
           disabled={isSaving}
-          onPress={handleSave}
+          onPress={() => void handleSave()}
         />
       </ScreenFooter>
+
+      <DeleteShopSheet
+        visible={isDeleteOpen}
+        shop={liveShop}
+        isDeleting={isDeleting}
+        onClose={() => setIsDeleteOpen(false)}
+        onConfirmDelete={handleConfirmDelete}
+      />
     </ScreenContainer>
   );
 };

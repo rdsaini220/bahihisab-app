@@ -4,6 +4,7 @@
  */
 export const posQueryKeys = {
   shop: {
+    list: ['pos', 'shop', 'list'] as const,
     me: ['pos', 'shop', 'me'] as const,
     templates: ['pos', 'shop', 'templates'] as const,
     modules: ['pos', 'shop', 'modules'] as const,

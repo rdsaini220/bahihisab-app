@@ -7,8 +7,10 @@ import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { BRAND_CONFIG } from '@/core/config/brand';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
+import { useShopSession } from '@/core/providers/ShopProvider';
 import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
+import { ShopLogoAvatar } from '@/features/shop/components/ShopLogoAvatar';
 
 type SettingsMenuTarget =
   | 'reports'
@@ -59,6 +61,10 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
   const role = useShopStore((s) => s.activeShopRole);
   const locale = useShopStore((s) => s.locale);
   const setLocale = useShopStore((s) => s.setLocale);
+  const { openSwitcher, quota } = useShopSession();
+  const quotaText = quota
+    ? `${quota.shops_owned_count}/${quota.max_shops_limit ?? '∞'} shops`
+    : null;
 
   return (
     <ScreenContainer>
@@ -66,26 +72,30 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
 
       <ScrollView contentContainerStyle={tabScrollStyle}>
         <AppContainer className="gap-4 pt-4">
-          {/* Active Shop Card */}
+          {/* Active Shop Card with 1-tap Switcher & Profile Edit */}
           <Pressable
-            onPress={() => onNavigate('shop_profile')}
+            onPress={openSwitcher}
             className="flex-row items-center gap-3 rounded-2xl border border-border bg-card p-4 active:opacity-80">
-            <View className="h-12 w-12 items-center justify-center rounded-xl bg-secondary">
-              <Ionicons name="storefront" size={22} color={colors.highlight} />
-            </View>
+            <ShopLogoAvatar name={activeShop?.name ?? BRAND_CONFIG.name} logoUrl={activeShop?.logo_url} size={48} />
             <View className="min-w-0 flex-1">
-              <Text size="s2" numberOfLines={1} className="font-bold text-foreground">
-                {activeShop?.name ?? BRAND_CONFIG.name}
-              </Text>
+              <View className="flex-row items-center gap-1">
+                <Text size="s2" numberOfLines={1} className="shrink font-bold text-foreground">
+                  {activeShop?.name ?? BRAND_CONFIG.name}
+                </Text>
+                <Ionicons name="chevron-down" size={16} color={colors.mutedForeground} />
+              </View>
               <Text size="c1" variant="muted" className="mt-0.5 capitalize">
-                {activeShop?.business_type ?? 'general'} • {role ?? 'owner'} • v{BRAND_CONFIG.version}
+                {activeShop?.business_type ?? 'general'} • {role ?? 'owner'}{quotaText ? ` • ${quotaText}` : ''}
               </Text>
             </View>
-            <View className="rounded-full bg-emerald-soft px-3 py-1">
+            <Pressable
+              onPress={() => onNavigate('shop_profile')}
+              hitSlop={6}
+              className="rounded-full bg-emerald-soft px-3 py-1.5 active:opacity-70">
               <Text size="c1" variant="primary" className="font-bold">
                 Edit
               </Text>
-            </View>
+            </Pressable>
           </Pressable>
 
           {/* Menu List */}
