@@ -11,6 +11,8 @@ import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { httpClient } from '@/core/lib/axios';
+import { isUpgradeRequiredError, useUpgradePromptStore } from '@/core/store/upgradePrompt.store';
+import { getApiErrorMessage } from '@/core/utils/apiError';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useConfirmPurchase } from '@/features/purchases/api/usePurchasesApi';
@@ -45,8 +47,14 @@ export const PurchaseOcrScreen: React.FC<PurchaseOcrScreenProps> = ({ onConfirme
       });
       setPurchase(res.data.data);
       toast.success('Bill extracted — please review before saving stock.');
-    } catch {
-      toast.error('OCR extraction failed. Check your plan or retake a clearer photo.');
+    } catch (err) {
+      const msg = getApiErrorMessage(err, 'OCR extraction failed. Please retake a clearer photo.');
+      const upgradeCheck = isUpgradeRequiredError(err);
+      if (upgradeCheck.isUpgrade) {
+        useUpgradePromptStore.getState().open(msg, upgradeCheck.code);
+      } else {
+        toast.error(msg);
+      }
     } finally {
       setUploading(false);
     }

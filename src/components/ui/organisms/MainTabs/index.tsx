@@ -496,10 +496,9 @@ const styles = StyleSheet.create({
   },
   tabLabel: {
     fontSize: 11,
-    lineHeight: 14,
+    lineHeight: 16,
     marginTop: 2,
     textAlign: 'center',
-    includeFontPadding: false,
   },
   fabButton: {
     position: 'absolute',

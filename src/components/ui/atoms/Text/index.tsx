@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { Text as RNText, StyleProp, TextStyle, Platform } from 'react-native';
 import { cn } from '@/utils/cn';
+import { useShopStore } from '@/core/store/shop.store';
 
 export type TextSize =
   | 'd1'
@@ -62,13 +63,15 @@ const VARIANT_STYLES: Record<TextVariant, string> = {
 
 /**
  * Android Text Layout Optimization:
- * Sets includeFontPadding: false on Android to eliminate vertical clipping
- * and align line heights with design specifications.
+ * Sets includeFontPadding: false for Latin scripts; preserves font padding
+ * for Devanagari ('hi') so tall matras never clip on Android.
  */
-function resolveAndroidTextStyles(style?: StyleProp<TextStyle>): StyleProp<TextStyle> {
+function resolveAndroidTextStyles(
+  style: StyleProp<TextStyle> | undefined,
+  isDevanagari: boolean
+): StyleProp<TextStyle> {
   if (Platform.OS !== 'android') return style;
-
-  return [{ includeFontPadding: false }, style];
+  return [{ includeFontPadding: isDevanagari }, style];
 }
 
 const TextComponent: React.FC<TextProps> = ({
@@ -81,7 +84,8 @@ const TextComponent: React.FC<TextProps> = ({
   onPress,
   maxFontSizeMultiplier = 1.2,
 }) => {
-  const resolvedStyle = resolveAndroidTextStyles(style);
+  const isDevanagari = useShopStore((s) => s.locale === 'hi');
+  const resolvedStyle = resolveAndroidTextStyles(style, isDevanagari);
 
   return (
     <RNText
