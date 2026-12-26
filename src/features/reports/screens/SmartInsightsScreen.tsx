@@ -20,7 +20,9 @@ interface SmartInsightsScreenProps {
 function fmtMoney(val?: string | number | null): string {
   const n = Number(val ?? 0);
   if (!Number.isFinite(n)) return '₹0';
-  return `₹${Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  const abs = Math.abs(n);
+  const digits = Number.isInteger(abs) ? 0 : 2;
+  return `₹${abs.toLocaleString('en-IN', { minimumFractionDigits: digits, maximumFractionDigits: 2 })}`;
 }
 
 function totalBuckets(b?: AgingBucketBreakdown): number {
