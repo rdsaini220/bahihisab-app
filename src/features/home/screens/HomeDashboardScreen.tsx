@@ -122,7 +122,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
 
   const summaryQuery = useSalesSummary('today');
   const alertsQuery = useInventoryAlerts();
-  const recentQuery = useInvoices({ limit: 5 });
+  const recentQuery = useInvoices({ doc_type: 'bill', limit: 5 });
 
   const syncStatus: SyncPillStatus = isSyncing
     ? 'syncing'

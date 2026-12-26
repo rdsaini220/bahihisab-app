@@ -40,7 +40,9 @@ interface UdharPartiesScreenProps {
 function formatRupee(raw?: string | number | null): string {
   const num = Number(raw ?? 0);
   if (!Number.isFinite(num)) return '₹0';
-  return `₹${Math.abs(num).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  const abs = Math.abs(num);
+  const digits = Number.isInteger(abs) ? 0 : 2;
+  return `₹${abs.toLocaleString('en-IN', { minimumFractionDigits: digits, maximumFractionDigits: 2 })}`;
 }
 
 export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({

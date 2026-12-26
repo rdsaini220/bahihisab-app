@@ -85,6 +85,7 @@ export const AllInvoicesScreen: React.FC<AllInvoicesScreenProps> = ({ onSelectIn
 
   const dateParams = resolveDateRange(datePreset);
   const query = useInvoices({
+    doc_type: 'bill',
     search: search.trim() || undefined,
     ...dateParams,
     limit: 50,
