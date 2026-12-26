@@ -53,6 +53,23 @@ interface PlanRow {
 
 const DURATION_OPTIONS = [1, 3, 6, 9, 12];
 
+const FEATURE_ORDER: Record<string, number> = {
+  monthly_bills_limit: 1,
+  monthly_purchases_limit: 2,
+  max_team_members: 3,
+  max_shops_limit: 4,
+  max_products_limit: 5,
+  max_parties_limit: 6,
+  ocr_purchase_scan: 7,
+  analytics_history_days: 8,
+  smart_json_qr: 9,
+  custom_invoice_designer: 10,
+  excel_bulk_import: 11,
+  expiry_alerts: 12,
+  csv_xlsx_export: 13,
+  audit_log_access: 14,
+};
+
 function formatFeatureLabel(f: PlanFeatureRow): { label: string; value: string } {
   if (!f.is_enabled) {
     return { label: f.name, value: 'Locked' };
@@ -240,13 +257,15 @@ export const SubscriptionScreen: React.FC = () => {
                       </Text>
                     </Text>
                     {hasCap ? (
-                      <View className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-border">
+                      <View
+                        className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full"
+                        style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.10)' }}>
                         <View
-                          className={cn(
-                            'h-full rounded-full',
-                            nearLimit ? 'bg-destructive' : 'bg-primary'
-                          )}
-                          style={{ width: `${pct}%` }}
+                          className="h-full rounded-full"
+                          style={{
+                            width: `${pct}%`,
+                            backgroundColor: nearLimit ? '#EF4444' : colors.primary,
+                          }}
                         />
                       </View>
                     ) : null}
@@ -352,9 +371,12 @@ export const SubscriptionScreen: React.FC = () => {
               const isBuying = Boolean(priceRow && checkout.isPending && selectedPriceId === priceRow.id);
               const discountPct = Number(priceRow?.discount_percent ?? 0);
               const gstNum = Number(priceRow?.gst_percent ?? 18);
-              const allFeatures = [...(plan.features ?? [])].sort((a, b) =>
-                a.is_enabled === b.is_enabled ? a.name.localeCompare(b.name) : a.is_enabled ? -1 : 1
-              );
+              const allFeatures = [...(plan.features ?? [])].sort((a, b) => {
+                if (a.is_enabled !== b.is_enabled) return a.is_enabled ? -1 : 1;
+                const oa = FEATURE_ORDER[a.code] ?? 99;
+                const ob = FEATURE_ORDER[b.code] ?? 99;
+                return oa !== ob ? oa - ob : a.name.localeCompare(b.name);
+              });
               const isExpanded = expandedPlanId === plan.id;
               const visibleFeatures = isExpanded ? allFeatures : allFeatures.slice(0, 6);
 
