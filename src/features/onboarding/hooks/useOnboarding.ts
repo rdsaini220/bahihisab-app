@@ -34,12 +34,23 @@ export const useOnboarding = () => {
     router.replace(routes.auth.register);
   };
 
+  const handleNext = (totalSlides: number) => {
+    const nextIndex = currentIndex + 1;
+    if (nextIndex >= totalSlides) {
+      handleLogin();
+      return;
+    }
+    flatListRef.current?.scrollToOffset({ offset: nextIndex * width, animated: true });
+    setCurrentIndex(nextIndex);
+  };
+
   return {
     flatListRef,
     currentIndex,
     scrollX,
     width,
     handleScroll,
+    handleNext,
     handleLogin,
     handleRegister,
   };
