@@ -293,17 +293,30 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
         showBackButton={false}
         className="border-0 bg-card"
         rightActions={
-          <Pressable
-            onPress={() => setTheme(isDark ? 'light' : 'dark')}
-            hitSlop={8}
-            accessibilityLabel={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="h-10 w-10 items-center justify-center rounded-full border border-border bg-background active:opacity-75">
-            <Ionicons
-              name={isDark ? 'sunny-outline' : 'moon-outline'}
-              size={18}
-              color={isDark ? colors.highlight : colors.secondary}
-            />
-          </Pressable>
+          <View className="flex-row items-center gap-2">
+            <Pressable
+              onPress={() => setLangOpen(true)}
+              hitSlop={8}
+              accessibilityLabel={t('settings.menu.language.title', { defaultValue: 'App Language' })}
+              className="h-10 w-10 items-center justify-center rounded-full border border-border bg-background active:opacity-75">
+              <Ionicons
+                name="language-outline"
+                size={18}
+                color={isDark ? colors.dark.foreground : colors.secondary}
+              />
+            </Pressable>
+            <Pressable
+              onPress={() => setTheme(isDark ? 'light' : 'dark')}
+              hitSlop={8}
+              accessibilityLabel={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="h-10 w-10 items-center justify-center rounded-full border border-border bg-background active:opacity-75">
+              <Ionicons
+                name={isDark ? 'sunny-outline' : 'moon-outline'}
+                size={18}
+                color={isDark ? colors.highlight : colors.secondary}
+              />
+            </Pressable>
+          </View>
         }
       />
 
