@@ -41,12 +41,21 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
   const { colors, isDark } = useTheme();
   const [logoError, setLogoError] = useState(false);
 
+  // Prefer frozen snapshot captured at bill issue time so old bills NEVER mutate
+  // when shop name, phone, logo, GSTIN, UPI, or Invoice Designer settings change.
+  const effectiveShop =
+    invoice.shop_snapshot?.name ? invoice.shop_snapshot : shop;
+  const effectiveLogoUrl = effectiveShop?.logo_url;
+
   useEffect(() => {
     setLogoError(false);
-  }, [shop?.logo_url]);
+  }, [effectiveLogoUrl]);
 
   const useDarkPaper = isDark && !forceLightPaper;
-  const cfg = shop?.invoice_config_json ?? {};
+  const cfg =
+    invoice.invoice_config_snapshot && Object.keys(invoice.invoice_config_snapshot).length > 0
+      ? invoice.invoice_config_snapshot
+      : shop?.invoice_config_json ?? {};
   const template = cfg.template ?? 'bahikhata';
   const isKhata = template === 'bahikhata';
   const isMinimal = template === 'minimal';
@@ -61,13 +70,13 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
   const showAuspicious = isKhata && (cfg.show_auspicious_header ?? true);
   const auspiciousText = cfg.auspicious_text?.trim() || '॥ श्री गणेशाय नमः ॥';
   const showLogo = cfg.show_logo ?? true;
-  const showGstin = (cfg.show_gstin ?? true) && Boolean(shop?.gstin);
+  const showGstin = (cfg.show_gstin ?? true) && Boolean(effectiveShop?.gstin);
   const showCustomerPhone = cfg.show_customer_phone ?? true;
   const showSmartQr = cfg.show_smart_qr ?? true;
-  const showUpiQr = (cfg.show_upi_qr ?? true) && Boolean(invoice.upi_uri || shop?.upi_id);
+  const showUpiQr = (cfg.show_upi_qr ?? true) && Boolean(invoice.upi_uri || effectiveShop?.upi_id);
   const footerNote =
     cfg.footer_note || cfg.footer_message || 'Thank you! Visit again.';
-  const hasCustomLogo = Boolean(shop?.logo_url) && !logoError;
+  const hasCustomLogo = Boolean(effectiveLogoUrl) && !logoError;
 
   const paperBg = useDarkPaper ? colors.card : '#FFFFFF';
   const textPrimary = useDarkPaper ? '#F9FAFB' : '#1A1A1A';
@@ -167,7 +176,7 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
                   <View className="h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-white p-0.5">
                     {hasCustomLogo ? (
                       <Image
-                        source={{ uri: shop!.logo_url as string }}
+                        source={{ uri: effectiveLogoUrl as string }}
                         style={{ width: 24, height: 24, borderRadius: 4 }}
                         resizeMode="cover"
                         onError={() => setLogoError(true)}
@@ -187,13 +196,13 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
                     letterSpacing: 0.2,
                     lineHeight: 19,
                   }}>
-                  {shop?.name || BRAND_CONFIG.name}
+                  {effectiveShop?.name || BRAND_CONFIG.name}
                 </Text>
               </View>
             </View>
 
             <View className="mt-1 gap-0.5">
-              {!isMinimal && shop?.phone ? (
+              {!isMinimal && effectiveShop?.phone ? (
                 <Text
                   numberOfLines={1}
                   style={{
@@ -202,15 +211,15 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
                     lineHeight: 13,
                     fontVariant: ['tabular-nums'],
                   }}>
-                  Mob: {shop.phone}
+                  Mob: {effectiveShop.phone}
                 </Text>
               ) : null}
-              {!isMinimal && shop?.email ? (
+              {!isMinimal && effectiveShop?.email ? (
                 <Text numberOfLines={1} style={{ color: textMuted, fontSize: 10, lineHeight: 13 }}>
-                  Email: {shop.email}
+                  Email: {effectiveShop.email}
                 </Text>
               ) : null}
-              {showGstin && shop?.gstin ? (
+              {showGstin && effectiveShop?.gstin ? (
                 <Text
                   numberOfLines={1}
                   style={{
@@ -219,7 +228,7 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
                     lineHeight: 13,
                     fontVariant: ['tabular-nums'],
                   }}>
-                  GSTIN: {shop.gstin}
+                  GSTIN: {effectiveShop.gstin}
                 </Text>
               ) : null}
             </View>
@@ -416,7 +425,7 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
           <View className="mt-3 flex-row items-center justify-center gap-3 px-2 py-1">
             <View className="shrink-0 rounded-lg bg-white p-1">
               <QRCode
-                value={invoice.upi_uri || `upi://pay?pa=${shop?.upi_id}&am=${invoice.total_amount}`}
+                value={invoice.upi_uri || `upi://pay?pa=${effectiveShop?.upi_id}&am=${invoice.total_amount}`}
                 size={52}
                 color={forceLightPaper ? rawAccent : colors.secondary}
                 backgroundColor="#FFFFFF"
@@ -428,11 +437,11 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
                 style={{ color: textPrimary, fontSize: 12, fontWeight: '700', lineHeight: 16 }}>
                 Scan to Pay via UPI
               </Text>
-              {shop?.upi_id ? (
+              {effectiveShop?.upi_id ? (
                 <Text
                   numberOfLines={1}
                   style={{ color: textMuted, fontSize: 10, fontWeight: '600', lineHeight: 14, marginTop: 1 }}>
-                  UPI ID: {shop.upi_id}
+                  UPI ID: {effectiveShop.upi_id}
                 </Text>
               ) : null}
               <Text style={{ color: textMuted, fontSize: 9.5, lineHeight: 13, marginTop: 1 }}>
@@ -445,9 +454,9 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
         <Text size="c1" className="mt-3 text-center font-semibold" style={{ color: textMuted }}>
           {footerNote}
         </Text>
-        {!isMinimal && shop?.address ? (
+        {!isMinimal && effectiveShop?.address ? (
           <Text size="c1" className="mt-0.5 text-center" style={{ color: textMuted }}>
-            {shop.address}
+            {effectiveShop.address}
           </Text>
         ) : null}
 

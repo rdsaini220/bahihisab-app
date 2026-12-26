@@ -145,6 +145,7 @@
       "invoice_designer": { "title": "Invoice Designer", "subtitle": "58mm / 80mm / A4 / Minimal" },
       "printer": { "title": "Bluetooth Printer", "subtitle": "Thermal ESC/POS printer connect karein" },
       "subscription": { "title": "Subscription & Plan", "subtitle": "Plan upgrade aur limits dekhein" },
+      "audit_logs": { "title": "Audit Log & Activity", "subtitle": "Har bill, edit, return aur setting history" },
       "alerts": { "title": "Stock Alerts", "subtitle": "Jald expire aur kam stock alerts" },
       "help_center": { "title": "Help Center", "subtitle": "FAQs aur support madad" },
       "about": { "title": "About {{name}}", "subtitle": "Hamare baare mein jaanein" },

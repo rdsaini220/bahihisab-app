@@ -56,6 +56,9 @@ export default function SettingsTabRoute() {
       case 'alerts':
         router.push(routes.products.alerts());
         break;
+      case 'audit_logs':
+        router.push(routes.settings.auditLogs);
+        break;
       case 'help_center':
         void openLegalLink(
           LEGAL_CONSTANTS.CONTACT_US_URL,

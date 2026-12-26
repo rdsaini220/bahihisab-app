@@ -55,6 +55,7 @@ export const PATHS = {
     TEAM: '/(protected)/settings/team' as const,
     SUBSCRIPTION: '/(protected)/settings/subscription' as const,
     SHOP_PROFILE: '/(protected)/settings/shop-profile' as const,
+    AUDIT_LOGS: '/(protected)/settings/audit-logs' as const,
   },
   PROFILE: {
     PERSONAL_INFO: '/(protected)/profile/personal-info' as const,

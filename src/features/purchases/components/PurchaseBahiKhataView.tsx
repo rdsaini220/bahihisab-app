@@ -25,6 +25,7 @@ export const PurchaseBahiKhataView: React.FC<PurchaseBahiKhataViewProps> = ({
   shopName,
 }) => {
   const { colors, isDark } = useTheme();
+  const effectiveShopName = purchase.shop_snapshot?.name || shopName || 'My Shop';
   const isReturn = purchase.doc_type === 'purchase_return';
   const due = Number(purchase.due_amount ?? 0);
   const paid = Number(purchase.paid_amount ?? 0);
@@ -214,7 +215,7 @@ export const PurchaseBahiKhataView: React.FC<PurchaseBahiKhataViewProps> = ({
             <Text size="c1" className="font-bold" style={{ color: textPrimary }}>
               Billed To:{' '}
             </Text>
-            {shopName || 'My Shop'}
+            {effectiveShopName}
           </Text>
           <Text size="c1" className="font-semibold" style={{ color: textMuted }}>
             {items.length} item(s)
@@ -367,7 +368,7 @@ export const PurchaseBahiKhataView: React.FC<PurchaseBahiKhataViewProps> = ({
         {/* Bottom Voucher Sign-off */}
         <View className="mt-3 flex-row items-center justify-between px-1">
           <Text size="c1" style={{ color: textMuted }}>
-            Received: <Text size="c1" className="font-semibold" style={{ color: textPrimary }}>{shopName || 'Shop'}</Text>
+            Received: <Text size="c1" className="font-semibold" style={{ color: textPrimary }}>{effectiveShopName}</Text>
           </Text>
           <Text size="c1" style={{ color: textMuted }}>
             Inward Record

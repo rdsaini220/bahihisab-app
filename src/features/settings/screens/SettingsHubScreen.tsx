@@ -33,6 +33,7 @@ export type SettingsMenuTarget =
   | 'printer'
   | 'subscription'
   | 'alerts'
+  | 'audit_logs'
   | 'help_center'
   | 'about'
   | 'privacy_policy'
@@ -167,6 +168,13 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
         subLabel: t('settings.menu.subscription.subtitle'),
         icon: 'card-outline',
         onPress: () => onNavigate('subscription'),
+      },
+      {
+        key: 'audit_logs',
+        label: t('settings.menu.audit_logs.title'),
+        subLabel: t('settings.menu.audit_logs.subtitle'),
+        icon: 'time-outline',
+        onPress: () => onNavigate('audit_logs'),
       },
     ],
     [onNavigate, t]

@@ -243,6 +243,11 @@ export interface Invoice {
   valid_until?: string | null;
   vehicle_number?: string | null;
   vehicle_info?: VehicleInfo | null;
+  mixed_cash_amount?: string;
+  mixed_upi_amount?: string;
+  round_off_amount?: string;
+  shop_snapshot?: Partial<Shop> | null;
+  invoice_config_snapshot?: InvoiceConfig | null;
   upi_uri?: string | null;
   qr?: InvoiceQRInfo | null;
   items: InvoiceItem[];
@@ -309,9 +314,12 @@ export interface Purchase {
   party_id?: string | null;
   paid_amount?: string;
   due_amount?: string;
+  payment_mode?: 'upi' | 'cash' | 'bank' | 'cheque' | string;
   payment_status?: 'paid' | 'partial' | 'pending';
   due_date?: string | null;
   planned_pay_date?: string | null;
+  shop_snapshot?: Partial<Shop> | null;
+  invoice_config_snapshot?: InvoiceConfig | null;
   items: PurchaseItem[];
   created_at?: string | null;
 }

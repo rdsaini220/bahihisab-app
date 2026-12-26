@@ -161,6 +161,7 @@ export const routes = {
     team: PATHS.SETTINGS.TEAM,
     subscription: PATHS.SETTINGS.SUBSCRIPTION,
     shopProfile: PATHS.SETTINGS.SHOP_PROFILE,
+    auditLogs: PATHS.SETTINGS.AUDIT_LOGS,
   },
 
   profile: {

@@ -145,6 +145,7 @@
       "invoice_designer": { "title": "Invoice Designer", "subtitle": "58mm / 80mm / A4 / Minimal" },
       "printer": { "title": "Bluetooth Thermal Printer", "subtitle": "Pair & test ESC/POS printer" },
       "subscription": { "title": "Subscription & Plan", "subtitle": "Upgrade & manage monthly limits" },
+      "audit_logs": { "title": "Audit Log & Activity", "subtitle": "Full history of bills, edits & settings" },
       "alerts": { "title": "Stock Alerts", "subtitle": "Expiring soon & low stock rules" },
       "help_center": { "title": "Help Center", "subtitle": "FAQs and support tickets" },
       "about": { "title": "About {{name}}", "subtitle": "Learn more about us" },
