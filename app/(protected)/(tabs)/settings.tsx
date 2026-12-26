@@ -1,30 +1,21 @@
 import React from 'react';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/primitives/toast';
 import { routes } from '@/core/navigation/routes';
 import { useAuthStore } from '@/core/store/auth.store';
-import { SettingsHubScreen } from '@/features/settings/screens/SettingsHubScreen';
+import { LEGAL_CONSTANTS, openLegalLink } from '@/features/profile/constants';
+import {
+  SettingsHubScreen,
+  type SettingsMenuTarget,
+} from '@/features/settings/screens/SettingsHubScreen';
 
 export default function SettingsTabRoute() {
   const router = useRouter();
+  const { t } = useTranslation();
   const logout = useAuthStore((s) => s.logout);
 
-  const handleNavigate = (
-    target:
-      | 'reports'
-      | 'insights'
-      | 'expenses'
-      | 'sales_invoices'
-      | 'estimates'
-      | 'purchases'
-      | 'notifications'
-      | 'shop_profile'
-      | 'team'
-      | 'invoice_designer'
-      | 'printer'
-      | 'subscription'
-      | 'alerts'
-  ) => {
+  const handleNavigate = (target: SettingsMenuTarget) => {
     switch (target) {
       case 'reports':
         router.navigate(routes.tabs.reports);
@@ -64,6 +55,43 @@ export default function SettingsTabRoute() {
         break;
       case 'alerts':
         router.push(routes.products.alerts());
+        break;
+      case 'help_center':
+        void openLegalLink(
+          LEGAL_CONSTANTS.CONTACT_US_URL,
+          t('settings.menu.help_center.title'),
+          t('settings.legalSoon', { title: t('settings.menu.help_center.title') })
+        );
+        break;
+      case 'about':
+        void openLegalLink(
+          LEGAL_CONSTANTS.ABOUT_URL,
+          t('settings.menu.about.title', { name: 'BahiHisab' }),
+          t('settings.legalSoon', { title: t('settings.menu.about.title', { name: 'BahiHisab' }) })
+        );
+        break;
+      case 'privacy_policy':
+        void openLegalLink(
+          LEGAL_CONSTANTS.PRIVACY_POLICY_URL,
+          t('settings.menu.privacy_policy.title'),
+          t('settings.legalSoon', { title: t('settings.menu.privacy_policy.title') })
+        );
+        break;
+      case 'terms':
+        void openLegalLink(
+          LEGAL_CONSTANTS.TERMS_URL,
+          t('settings.menu.terms.title'),
+          t('settings.legalSoon', { title: t('settings.menu.terms.title') })
+        );
+        break;
+      case 'grievance':
+        router.push(routes.profile.grievanceOfficer);
+        break;
+      case 'export_data':
+        router.push(routes.profile.exportData);
+        break;
+      case 'delete_account':
+        router.push(routes.profile.deleteAccount);
         break;
     }
   };

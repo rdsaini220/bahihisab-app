@@ -111,14 +111,27 @@
   "settings": {
     "title": "More & Settings",
     "languageTitle": "App Language",
-    "languageSubtitle": "{{name}} ({{preview}})",
+    "languageSubtitle": "Choose app language",
     "pickLanguage": "Choose Language",
     "pickLanguageSubtitle": "App labels and API messages will update immediately.",
     "darkModeTitle": "Dark Mode",
     "darkModeOn": "Dark theme is active",
     "darkModeOff": "Light theme is active",
-    "signOut": "Sign Out",
+    "signOut": "Log Out",
+    "logoutConfirmTitle": "Log Out",
+    "logoutConfirmDesc": "Are you sure you want to log out of {{name}}?",
     "comingSoon": "Coming Soon",
+    "legalSoon": "{{title}} page link will be added soon.",
+    "planBadge": "{{plan}} PLAN",
+    "shopsBadge": "{{count}}/{{limit}} SHOPS",
+    "activeStatus": "ACTIVE",
+    "futureLinkDesc": "Auto-sync shop bills and stock losses into your personal ledger.",
+    "groups": {
+      "business": "Business & Reports",
+      "shop": "Shop & Billing",
+      "preferences": "Preferences",
+      "support": "Support & About"
+    },
     "menu": {
       "reports": { "title": "Reports & P&L", "subtitle": "Sales, waterfall profit, GST & chart" },
       "insights": { "title": "Smart Insights & Aging", "subtitle": "Top items, slow stock & credit aging" },
@@ -132,7 +145,14 @@
       "invoice_designer": { "title": "Invoice Designer", "subtitle": "58mm / 80mm / A4 / Minimal" },
       "printer": { "title": "Bluetooth Thermal Printer", "subtitle": "Pair & test ESC/POS printer" },
       "subscription": { "title": "Subscription & Plan", "subtitle": "Upgrade & manage monthly limits" },
-      "alerts": { "title": "Stock Alerts", "subtitle": "Expiring soon & low stock rules" }
+      "alerts": { "title": "Stock Alerts", "subtitle": "Expiring soon & low stock rules" },
+      "help_center": { "title": "Help Center", "subtitle": "FAQs and support tickets" },
+      "about": { "title": "About {{name}}", "subtitle": "Learn more about us" },
+      "privacy_policy": { "title": "Privacy Policy", "subtitle": "How we handle your data" },
+      "terms": { "title": "Terms & Conditions", "subtitle": "Our rules and guidelines" },
+      "grievance": { "title": "Grievance", "subtitle": "Data Protection Officer & Statutory Rights" },
+      "export_data": { "title": "Export My Data", "subtitle": "Download personal data archive" },
+      "delete_account": { "title": "Delete Account", "subtitle": "Permanently remove account & data" }
     }
   },
   "auth": {

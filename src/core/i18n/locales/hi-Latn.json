@@ -111,14 +111,27 @@
   "settings": {
     "title": "More & Settings",
     "languageTitle": "App Language",
-    "languageSubtitle": "{{name}} ({{preview}})",
+    "languageSubtitle": "App ki bhasha chunein",
     "pickLanguage": "Bhasha Chunein",
     "pickLanguageSubtitle": "App ke labels aur API messages is bhasha mein dikhenge.",
     "darkModeTitle": "Dark Mode",
     "darkModeOn": "Dark theme active hai",
     "darkModeOff": "Light theme active hai",
-    "signOut": "Sign Out",
+    "signOut": "Log Out",
+    "logoutConfirmTitle": "Log Out Karein?",
+    "logoutConfirmDesc": "Kya aap {{name}} se log out karna chahte hain?",
     "comingSoon": "Jald Aa Raha",
+    "legalSoon": "{{title}} page jald hi yahan add hoga.",
+    "planBadge": "{{plan}} PLAN",
+    "shopsBadge": "{{count}}/{{limit}} SHOPS",
+    "activeStatus": "ACTIVE",
+    "futureLinkDesc": "Dukan ke bills aur stock nuksaan apne personal khate mein auto-sync karein.",
+    "groups": {
+      "business": "Business & Hisab",
+      "shop": "Shop & Billing",
+      "preferences": "Preferences",
+      "support": "Support & About"
+    },
     "menu": {
       "reports": { "title": "Reports & Hisab", "subtitle": "Bikri, profit, GST aur charts" },
       "insights": { "title": "Smart Insights & Aging", "subtitle": "Top items, slow stock aur Udhar aging" },
@@ -132,7 +145,14 @@
       "invoice_designer": { "title": "Invoice Designer", "subtitle": "58mm / 80mm / A4 / Minimal" },
       "printer": { "title": "Bluetooth Printer", "subtitle": "Thermal ESC/POS printer connect karein" },
       "subscription": { "title": "Subscription & Plan", "subtitle": "Plan upgrade aur limits dekhein" },
-      "alerts": { "title": "Stock Alerts", "subtitle": "Jald expire aur kam stock alerts" }
+      "alerts": { "title": "Stock Alerts", "subtitle": "Jald expire aur kam stock alerts" },
+      "help_center": { "title": "Help Center", "subtitle": "FAQs aur support madad" },
+      "about": { "title": "About {{name}}", "subtitle": "Hamare baare mein jaanein" },
+      "privacy_policy": { "title": "Privacy Policy", "subtitle": "Aapka data kaise safe rakhte hain" },
+      "terms": { "title": "Terms & Conditions", "subtitle": "App ke niyam aur shartein" },
+      "grievance": { "title": "Grievance", "subtitle": "Data Protection Officer & rights" },
+      "export_data": { "title": "Export My Data", "subtitle": "Apna data archive download karein" },
+      "delete_account": { "title": "Delete Account", "subtitle": "Account aur data permanently hatayein" }
     }
   },
   "auth": {

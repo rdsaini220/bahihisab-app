@@ -1,30 +1,58 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Ionicons } from '@expo/vector-icons';
-import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
-import { ScrollContainer } from '@/components/ui/templates/ScrollContainer';
-import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
-import { Header } from '@/components/ui/organisms/Header';
-import { Text } from '@/components/ui/atoms/Text';
-import { Button } from '@/components/ui/atoms/Button';
 import { FormInput } from '@/components/forms/FormInput';
-import { useAppMutation } from '@/core/hooks/useAppQuery';
-import { useAuthStore } from '@/core/store/auth.store';
-import { useTheme } from '@/core/hooks/useTheme';
 import { toast } from '@/components/primitives/toast';
-import { SimpleCard } from '../components/SimpleCard';
+import { Button } from '@/components/ui/atoms/Button';
+import { Text } from '@/components/ui/atoms/Text';
+import { Header } from '@/components/ui/organisms/Header';
+import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
+import { ScrollContainer } from '@/components/ui/templates/ScrollContainer';
+import { useAppMutation } from '@/core/hooks/useAppQuery';
+import { useTheme } from '@/core/hooks/useTheme';
+import { routes } from '@/core/navigation/routes';
+import { useAuthStore } from '@/core/store/auth.store';
+import { getApiErrorMessage } from '@/core/utils/apiError';
 import { deleteAccountSchema } from '../schemas';
-import { DeleteAccountFormValues, DeleteAccountResponse, DeleteAccountRequest } from '../types';
+import type {
+  DeleteAccountFormValues,
+  DeleteAccountRequest,
+  DeleteAccountResponse,
+} from '../types';
+
+const IMPACT_ITEMS: Array<{
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  title: string;
+  subtitle: string;
+  danger?: boolean;
+}> = [
+  {
+    icon: 'log-out-outline',
+    title: 'All sessions signed out',
+    subtitle: 'Active logins on every phone and device end immediately.',
+    danger: true,
+  },
+  {
+    icon: 'trash-outline',
+    title: 'Personal info permanently erased',
+    subtitle: 'Your profile, login credentials, and app preferences are wiped.',
+    danger: true,
+  },
+  {
+    icon: 'shield-checkmark-outline',
+    title: 'DPDP Act, 2023 compliant',
+    subtitle: 'Once deleted, your account cannot be recovered or restored.',
+  },
+];
 
 export const DeleteAccountScreen: React.FC = () => {
   const router = useRouter();
-  const { colors, isDark } = useTheme();
-  const foreground = isDark ? colors.white : colors.dark[1];
+  const { colors } = useTheme();
   const logout = useAuthStore((state) => state.logout);
-
   const [unsettledDebtPrompt, setUnsettledDebtPrompt] = useState(false);
 
   const { control, handleSubmit, watch } = useForm<DeleteAccountFormValues>({
@@ -38,7 +66,7 @@ export const DeleteAccountScreen: React.FC = () => {
   });
 
   const confirmationText = watch('confirmation_text');
-  const isConfirmed = confirmationText?.trim() === 'DELETE';
+  const isConfirmed = confirmationText?.trim().toUpperCase() === 'DELETE';
 
   const { mutate: deleteAccountMutate, isPending } = useAppMutation<
     DeleteAccountResponse,
@@ -53,16 +81,16 @@ export const DeleteAccountScreen: React.FC = () => {
         logout();
       },
       onError: (error: unknown) => {
-        const err = error as Error & {
+        const err = error as {
           response?: { data?: { error?: { code?: string }; message?: string } };
         };
         const errorCode = err.response?.data?.error?.code;
-        const msg = err.response?.data?.message || err.message;
+        const msg = getApiErrorMessage(error, 'Failed to delete account. Please try again.');
 
-        if (errorCode === 'UNSETTLED_BALANCES_EXIST' || msg?.toLowerCase().includes('unsettled')) {
+        if (errorCode === 'UNSETTLED_BALANCES_EXIST' || msg.toLowerCase().includes('unsettled')) {
           setUnsettledDebtPrompt(true);
         } else {
-          toast.error(msg || 'Failed to delete account. Please try again.');
+          toast.error(msg);
         }
       },
     },
@@ -71,7 +99,7 @@ export const DeleteAccountScreen: React.FC = () => {
   const onSubmit = (data: DeleteAccountFormValues) => {
     deleteAccountMutate({
       password: data.password?.trim() ? data.password.trim() : undefined,
-      confirmation_text: data.confirmation_text.trim(),
+      confirmation_text: data.confirmation_text.trim().toUpperCase(),
       reason: data.reason?.trim() ? data.reason.trim() : undefined,
       force: false,
     });
@@ -81,7 +109,7 @@ export const DeleteAccountScreen: React.FC = () => {
     const values = watch();
     deleteAccountMutate({
       password: values.password?.trim() ? values.password.trim() : undefined,
-      confirmation_text: values.confirmation_text?.trim() || 'DELETE',
+      confirmation_text: values.confirmation_text?.trim().toUpperCase() || 'DELETE',
       reason: values.reason?.trim() ? values.reason.trim() : undefined,
       force: true,
     });
@@ -91,82 +119,87 @@ export const DeleteAccountScreen: React.FC = () => {
     <ScreenContainer>
       <Header title="Delete Account" showBackButton />
 
-      <ScrollContainer className="py-4">
-        {/* Warning Banner */}
-        <SimpleCard variant="error">
-          <View className="mb-2 flex-row items-center">
-            <View className="mr-4 h-11 w-11 items-center justify-center rounded-sm bg-error/10 border border-error/20">
-              <Ionicons name="warning-outline" size={22} color={colors.error} />
-            </View>
-            <View className="flex-1">
-              <Text size="p1" className="text-error font-bold">
-                Irreversible Account Removal
-              </Text>
-              <Text size="p2" variant="muted" className="mt-0.5 text-xs">
-                DPDP Act, 2023 Statutory Notice
-              </Text>
-            </View>
+      <ScrollContainer showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 28 }}>
+        {/* Clean Open-Canvas Hero */}
+        <View className="items-center px-2 pb-6 pt-3">
+          <View className="mb-3.5 h-16 w-16 items-center justify-center rounded-2xl bg-error-soft">
+            <Ionicons name="trash-outline" size={28} color={colors.error} />
           </View>
-          <Text size="p2" variant="muted" className="mt-1 leading-relaxed">
-            In accordance with the Digital Personal Data Protection (DPDP) Act, 2023, deleting your
-            account will permanently erase your personal data. This cannot be undone.
+          <Text size="s1" className="text-center font-extrabold tracking-tight text-foreground">
+            Delete your account?
           </Text>
-        </SimpleCard>
+          <Text size="p2" variant="muted" className="mt-1.5 text-center leading-5">
+            This action is permanent and cannot be undone under the DPDP Act, 2023.
+          </Text>
+        </View>
 
-        {/* What Happens Next Card */}
-        <SimpleCard title="What Happens Next">
-          <View className="flex-row items-center py-2.5">
-            <View className="mr-4 h-11 w-11 items-center justify-center rounded-sm bg-error/10 border border-error/20">
-              <Ionicons name="log-out-outline" size={22} color={colors.error} />
+        {/* What Happens — Open-canvas grouped rows matching More & Settings */}
+        <View className="mb-5">
+          <Text
+            variant="muted"
+            size="l2"
+            className="mb-2.5 ml-1 text-xs font-bold uppercase tracking-wider">
+            What Happens Next
+          </Text>
+          <View className="gap-3">
+            {IMPACT_ITEMS.map((item) => (
+              <View key={item.title} className="flex-row items-center gap-3.5 py-0.5">
+                <View
+                  className={
+                    item.danger
+                      ? 'h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-error-soft'
+                      : 'h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border/50 bg-muted/45'
+                  }>
+                  <Ionicons
+                    name={item.icon}
+                    size={20}
+                    color={item.danger ? colors.error : colors.foreground}
+                  />
+                </View>
+                <View className="min-w-0 flex-1">
+                  <Text size="p2" className="font-bold text-foreground">
+                    {item.title}
+                  </Text>
+                  <Text size="c1" variant="muted" className="mt-0.5 leading-4">
+                    {item.subtitle}
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {/* Subtle Backup Prompt */}
+        <Pressable
+          onPress={() => router.push(routes.profile.exportData)}
+          className="mb-6 flex-row items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-emerald-soft px-4 py-3.5 active:opacity-80">
+          <View className="min-w-0 flex-1 flex-row items-center gap-3">
+            <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-card">
+              <Ionicons name="cloud-download-outline" size={18} color={colors.primary} />
             </View>
-            <View className="flex-1">
-              <Text size="p2" className="text-foreground font-bold">
-                Sessions Terminated
+            <View className="min-w-0 flex-1">
+              <Text size="p2" className="font-bold text-foreground">
+                Save a backup first?
               </Text>
-              <Text size="p2" variant="muted" className="mt-0.5 text-xs leading-relaxed">
-                Active logins across all devices will be immediately signed out.
+              <Text size="c1" variant="muted" numberOfLines={1}>
+                Download a copy of your account data
               </Text>
             </View>
           </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+        </Pressable>
 
-          <View className="flex-row items-center py-2.5">
-            <View className="mr-4 h-11 w-11 items-center justify-center rounded-sm bg-error/10 border border-error/20">
-              <Ionicons name="trash-outline" size={22} color={colors.error} />
-            </View>
-            <View className="flex-1">
-              <Text size="p2" className="text-foreground font-bold">
-                Data Permanently Erased
-              </Text>
-              <Text size="p2" variant="muted" className="mt-0.5 text-xs leading-relaxed">
-                Profile credentials, preferences, and personal identifiers are wiped.
-              </Text>
-            </View>
-          </View>
-
-          <View className="flex-row items-center py-2.5">
-            <View className="mr-4 h-11 w-11 items-center justify-center rounded-sm bg-muted/40 border border-border/40">
-              <Ionicons name="people-outline" size={22} color={foreground} />
-            </View>
-            <View className="flex-1">
-              <Text size="p2" className="text-foreground font-bold">
-                Shared Balances Preserved
-              </Text>
-              <Text size="p2" variant="muted" className="mt-0.5 text-xs leading-relaxed">
-                Group split records remain so your friends&apos; balances stay accurate.
-              </Text>
-            </View>
-          </View>
-        </SimpleCard>
-
-        {/* Unsettled Balances Warning (Conditional) */}
-        {unsettledDebtPrompt && (
-          <SimpleCard variant="error" title="Unsettled Dues Detected">
-            <Text size="p2" variant="muted" className="mb-3 leading-relaxed">
-              You have unsettled balances with friends or groups. You can confirm forced deletion to
-              anonymize your account while keeping group split records intact.
+        {/* Conditional Unsettled Dues Warning */}
+        {unsettledDebtPrompt ? (
+          <View className="mb-6 rounded-2xl border border-error/30 bg-error-soft p-4">
+            <Text size="p2" className="font-bold text-error">
+              Pending dues found
             </Text>
-
-            <View className="flex-row gap-x-2">
+            <Text size="c1" variant="muted" className="mt-1 leading-4">
+              Pending balances were detected on this account. Confirm below if you still want to
+              permanently remove your personal profile.
+            </Text>
+            <View className="mt-3 flex-row gap-2.5">
               <Button
                 variant="outline"
                 label="Cancel"
@@ -174,7 +207,7 @@ export const DeleteAccountScreen: React.FC = () => {
                   setUnsettledDebtPrompt(false);
                   router.back();
                 }}
-                className="mr-2 flex-1 rounded-sm"
+                className="flex-1 rounded-full"
                 disabled={isPending}
               />
               <Button
@@ -182,75 +215,70 @@ export const DeleteAccountScreen: React.FC = () => {
                 label="Force Delete"
                 onPress={handleForceDelete}
                 loading={isPending}
-                className="flex-1 rounded-sm"
+                className="flex-1 rounded-full"
               />
             </View>
-          </SimpleCard>
-        )}
+          </View>
+        ) : null}
 
-        {/* Verification Form Card */}
-        <SimpleCard
-          title="Verification Required"
-          headerRight={
-            isConfirmed ? (
-              <View className="flex-row items-center">
+        {/* Open-Canvas Verification Form */}
+        <View>
+          <View className="mb-3 flex-row items-center justify-between px-1">
+            <Text variant="muted" size="l2" className="text-xs font-bold uppercase tracking-wider">
+              Confirm Deletion
+            </Text>
+            {isConfirmed ? (
+              <View className="flex-row items-center gap-1">
                 <Ionicons name="checkmark-circle" size={14} color={colors.primary} />
-                <Text size="l2" variant="primary" className="ml-1 font-bold">
+                <Text size="c1" variant="primary" className="font-bold">
                   Matched
                 </Text>
               </View>
-            ) : null
-          }>
-          <FormInput
-            control={control}
-            name="password"
-            label="Account Password"
-            placeholder="Enter your password"
-            secureTextEntry
-            leftIcon="lock-closed-outline"
-            autoCapitalize="none"
-          />
+            ) : null}
+          </View>
 
           <FormInput
             control={control}
             name="confirmation_text"
-            label='Confirm by typing "DELETE"'
-            placeholder='Type "DELETE"'
+            label='Type "DELETE" to confirm'
+            placeholder="DELETE"
             autoCapitalize="characters"
-            leftIcon="trash-outline"
+            leftIcon="shield-outline"
+            className="mb-4"
+          />
+
+          <FormInput
+            control={control}
+            name="password"
+            label="Account Password (if set)"
+            placeholder="Skip if you login with OTP"
+            secureTextEntry
+            leftIcon="lock-closed-outline"
+            autoCapitalize="none"
+            className="mb-4"
           />
 
           <FormInput
             control={control}
             name="reason"
-            label="Reason (Optional)"
-            placeholder="Tell us why you are leaving"
+            label="Reason for leaving (optional)"
+            placeholder="Share quick feedback..."
             maxLength={200}
+            leftIcon="chatbubble-outline"
             className="mb-1"
           />
-        </SimpleCard>
+        </View>
       </ScrollContainer>
 
-      {/* Fixed Bottom Action Bar */}
       <ScreenFooter>
-        {unsettledDebtPrompt ? (
-          <Button
-            variant="danger"
-            label="Confirm Force Deletion"
-            onPress={handleForceDelete}
-            loading={isPending}
-            className="w-full rounded-sm"
-          />
-        ) : (
-          <Button
-            variant="danger"
-            label="Delete My Account"
-            onPress={handleSubmit(onSubmit)}
-            loading={isPending}
-            disabled={!isConfirmed || isPending}
-            className="w-full rounded-sm"
-          />
-        )}
+        <Button
+          variant="danger"
+          label={unsettledDebtPrompt ? 'Confirm Force Deletion' : 'Delete My Account'}
+          onPress={unsettledDebtPrompt ? handleForceDelete : handleSubmit(onSubmit)}
+          loading={isPending}
+          disabled={!unsettledDebtPrompt && (!isConfirmed || isPending)}
+          className="w-full rounded-full"
+        />
       </ScreenFooter>
     </ScreenContainer>
   );

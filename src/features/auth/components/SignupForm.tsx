@@ -16,7 +16,7 @@ import { logger } from '@/core/lib/logger';
 import { RegisterResponse } from '../types';
 import { AuthDivider } from './AuthDivider';
 import { signupSchema, SignupFormValues } from '../schemas';
-import { LEGAL_CONSTANTS } from '@/features/profile/constants';
+import { LEGAL_CONSTANTS, openLegalLink } from '@/features/profile/constants';
 import { cn } from '@/utils/cn';
 
 export const SignupForm: React.FC = () => {
@@ -178,7 +178,7 @@ export const SignupForm: React.FC = () => {
                           variant="primary"
                           size="l1"
                           className="font-bold underline"
-                          onPress={() => Linking.openURL(LEGAL_CONSTANTS.TERMS_URL)}>
+                          onPress={() => void openLegalLink(LEGAL_CONSTANTS.TERMS_URL, 'Terms & Conditions')}>
                           Terms and Conditions
                         </Text>{' '}
                         and{' '}
@@ -186,7 +186,7 @@ export const SignupForm: React.FC = () => {
                           variant="primary"
                           size="l1"
                           className="font-bold underline"
-                          onPress={() => Linking.openURL(LEGAL_CONSTANTS.PRIVACY_POLICY_URL)}>
+                          onPress={() => void openLegalLink(LEGAL_CONSTANTS.PRIVACY_POLICY_URL, 'Privacy Policy')}>
                           Privacy Policy
                         </Text>
                         .

@@ -1,10 +1,11 @@
 import React from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Text } from '@/components/ui/atoms/Text';
 import { BRAND_CONFIG } from '@/core/config/brand';
 import { useTheme } from '@/core/hooks/useTheme';
+import { LEGAL_CONSTANTS, openLegalLink } from '@/features/profile/constants';
 import { cn } from '@/utils/cn';
 
 interface TermsConsentCheckboxProps {
@@ -53,7 +54,7 @@ export const TermsConsentCheckbox: React.FC<TermsConsentCheckboxProps> = ({
               size="c1"
               variant="primary"
               className="font-semibold underline"
-              onPress={() => void Linking.openURL(BRAND_CONFIG.termsUrl)}>
+              onPress={() => void openLegalLink(LEGAL_CONSTANTS.TERMS_URL, 'Terms & Conditions')}>
               Terms &amp; Conditions
             </Text>{' '}
             and{' '}
@@ -61,7 +62,7 @@ export const TermsConsentCheckbox: React.FC<TermsConsentCheckboxProps> = ({
               size="c1"
               variant="primary"
               className="font-semibold underline"
-              onPress={() => void Linking.openURL(BRAND_CONFIG.privacyUrl)}>
+              onPress={() => void openLegalLink(LEGAL_CONSTANTS.PRIVACY_POLICY_URL, 'Privacy Policy')}>
               Privacy Policy
             </Text>
             .

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useAppDialog } from '@/core/alert-dialog/useAppDialogStore';
@@ -19,7 +18,7 @@ import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { getAppVersion, getBuildVersion } from '@/features/app-update/utils/appVersion';
 import { routes } from '@/core/navigation/routes';
-import { LEGAL_CONSTANTS } from '../constants';
+import { LEGAL_CONSTANTS, openLegalLink } from '../constants';
 
 export const ProfileScreen: React.FC = () => {
   const router = useRouter();
@@ -105,25 +104,25 @@ export const ProfileScreen: React.FC = () => {
       label: 'Help Center',
       subLabel: 'FAQs and support tickets',
       icon: 'help-circle-outline' as const,
-      onPress: () => WebBrowser.openBrowserAsync(LEGAL_CONSTANTS.CONTACT_US_URL),
+      onPress: () => void openLegalLink(LEGAL_CONSTANTS.CONTACT_US_URL, 'Help Center'),
     },
     {
       label: 'About BahiHisab',
       subLabel: 'Learn more about us',
       icon: 'information-circle-outline' as const,
-      onPress: () => WebBrowser.openBrowserAsync(LEGAL_CONSTANTS.ABOUT_URL),
+      onPress: () => void openLegalLink(LEGAL_CONSTANTS.ABOUT_URL, 'About BahiHisab'),
     },
     {
       label: 'Privacy Policy',
       subLabel: 'How we handle your data',
       icon: 'shield-outline' as const,
-      onPress: () => WebBrowser.openBrowserAsync(LEGAL_CONSTANTS.PRIVACY_POLICY_URL),
+      onPress: () => void openLegalLink(LEGAL_CONSTANTS.PRIVACY_POLICY_URL, 'Privacy Policy'),
     },
     {
       label: 'Terms & Conditions',
       subLabel: 'Our rules and guidelines',
       icon: 'document-text-outline' as const,
-      onPress: () => WebBrowser.openBrowserAsync(LEGAL_CONSTANTS.TERMS_URL),
+      onPress: () => void openLegalLink(LEGAL_CONSTANTS.TERMS_URL, 'Terms & Conditions'),
     },
     {
       label: 'Grievance',

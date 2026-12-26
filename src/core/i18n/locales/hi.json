@@ -111,14 +111,27 @@
   "settings": {
     "title": "सेटिंग्स और मेनू",
     "languageTitle": "ऐप की भाषा",
-    "languageSubtitle": "{{name}} ({{preview}})",
+    "languageSubtitle": "ऐप की भाषा बदलें",
     "pickLanguage": "भाषा चुनें",
     "pickLanguageSubtitle": "ऐप और मैसेज तुरंत चुनी भाषा में दिखेंगे।",
     "darkModeTitle": "डार्क मोड",
     "darkModeOn": "डार्क थीम चालू है",
     "darkModeOff": "लाइट थीम चालू है",
     "signOut": "लॉग आउट",
+    "logoutConfirmTitle": "लॉग आउट करें?",
+    "logoutConfirmDesc": "क्या आप {{name}} से लॉग आउट करना चाहते हैं?",
     "comingSoon": "जल्द आ रहा है",
+    "legalSoon": "{{title}} पेज का लिंक जल्द जोड़ा जाएगा।",
+    "planBadge": "{{plan}} प्लान",
+    "shopsBadge": "{{count}}/{{limit}} दुकान",
+    "activeStatus": "चालू",
+    "futureLinkDesc": "दुकान के बिल और खराब माल का हिसाब अपने पर्सनल खाते में अपने-आप जोड़ें।",
+    "groups": {
+      "business": "दुकान का हिसाब",
+      "shop": "दुकान और बिलिंग",
+      "preferences": "पसंद और सेटिंग्स",
+      "support": "मदद और जानकारी"
+    },
     "menu": {
       "reports": { "title": "रिपोर्ट और हिसाब", "subtitle": "बिक्री, मुनाफ़ा, GST और चार्ट" },
       "insights": { "title": "काम की जानकारी", "subtitle": "ज्यादा बिकने वाला माल व पुराना उधार" },
@@ -132,7 +145,14 @@
       "invoice_designer": { "title": "बिल डिज़ाइन", "subtitle": "58mm / 80mm / A4 / सिंपल" },
       "printer": { "title": "ब्लूटूथ प्रिंटर", "subtitle": "थर्मल प्रिंटर जोड़ें और टेस्ट करें" },
       "subscription": { "title": "प्लान और सब्सक्रिप्शन", "subtitle": "प्लान अपग्रेड और लिमिट देखें" },
-      "alerts": { "title": "स्टॉक अलर्ट", "subtitle": "जल्दी एक्सपायर और कम स्टॉक की खबर" }
+      "alerts": { "title": "स्टॉक अलर्ट", "subtitle": "जल्दी एक्सपायर और कम स्टॉक की खबर" },
+      "help_center": { "title": "हेल्प सेंटर", "subtitle": "सवाल-जवाब और सपोर्ट मदद" },
+      "about": { "title": "{{name}} के बारे में", "subtitle": "हमारे बारे में जानें" },
+      "privacy_policy": { "title": "प्राइवेसी पॉलिसी", "subtitle": "हम आपका डेटा कैसे सुरक्षित रखते हैं" },
+      "terms": { "title": "नियम और शर्तें", "subtitle": "ऐप के नियम और ज़रूरी जानकारी" },
+      "grievance": { "title": "शिकायत और अधिकार", "subtitle": "डेटा ऑफिसर और आपके अधिकार" },
+      "export_data": { "title": "मेरा डेटा डाउनलोड करें", "subtitle": "अपना डेटा बैकअप डाउनलोड करें" },
+      "delete_account": { "title": "अकाउंट डिलीट करें", "subtitle": "अकाउंट और डेटा हमेशा के लिए हटाएं" }
     }
   },
   "auth": {

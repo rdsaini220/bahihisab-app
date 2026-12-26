@@ -1,22 +1,25 @@
-import React, { useState } from 'react';
-import { Pressable, ScrollView, Switch, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { ScrollView, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/atoms/Button';
 import { Text } from '@/components/ui/atoms/Text';
 import { LanguagePickerSheet } from '@/components/ui/modals/LanguagePickerSheet';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { useAppDialog } from '@/core/alert-dialog/useAppDialogStore';
 import { BRAND_CONFIG } from '@/core/config/brand';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
+import { useTheme } from '@/core/hooks/useTheme';
 import { getLocaleOption } from '@/core/i18n';
 import { useShopSession } from '@/core/providers/ShopProvider';
 import { useShopStore } from '@/core/store/shop.store';
-import { useTheme } from '@/core/hooks/useTheme';
-import { ShopLogoAvatar } from '@/features/shop/components/ShopLogoAvatar';
-import { AmbientLeafGradient } from '@/components/ui/decorations/AmbientLeafGradient';
+import { getAppVersion, getBuildVersion } from '@/features/app-update/utils/appVersion';
+import { SettingsHeroHeader } from '../components/SettingsHeroHeader';
+import { SettingsMenuGroup, type SettingsMenuItem } from '../components/SettingsMenuGroup';
 
-type SettingsMenuTarget =
+export type SettingsMenuTarget =
   | 'reports'
   | 'insights'
   | 'expenses'
@@ -29,33 +32,19 @@ type SettingsMenuTarget =
   | 'invoice_designer'
   | 'printer'
   | 'subscription'
-  | 'alerts';
+  | 'alerts'
+  | 'help_center'
+  | 'about'
+  | 'privacy_policy'
+  | 'terms'
+  | 'grievance'
+  | 'export_data'
+  | 'delete_account';
 
 interface SettingsHubScreenProps {
   onNavigate: (route: SettingsMenuTarget) => void;
   onLogout: () => void;
 }
-
-const MENU_ITEMS: Array<{
-  key: SettingsMenuTarget;
-  title: string;
-  subtitle: string;
-  icon: keyof typeof Ionicons.glyphMap;
-}> = [
-  { key: 'reports', title: 'Reports & P&L', subtitle: 'Sales, waterfall profit, GST & chart', icon: 'stats-chart-outline' },
-  { key: 'insights', title: 'Smart Insights & Aging', subtitle: 'Top items, slow stock & Udhar aging', icon: 'bulb-outline' },
-  { key: 'expenses', title: 'Expenses & Galla Match', subtitle: 'Daily shop kharch & cash drawer close', icon: 'wallet-outline' },
-  { key: 'sales_invoices', title: 'Sales Invoices (All Bills)', subtitle: 'All sell bills, date filter, QR & PDF', icon: 'documents-outline' },
-  { key: 'estimates', title: 'Estimates & Returns', subtitle: 'Quotes, convert to bill & returns', icon: 'document-text-outline' },
-  { key: 'purchases', title: 'Purchase History', subtitle: 'Supplier bills, dues & returns', icon: 'receipt-outline' },
-  { key: 'notifications', title: 'Notifications Center', subtitle: 'Udhar due, stock & system alerts', icon: 'notifications-outline' },
-  { key: 'shop_profile', title: 'Shop Profile & UPI', subtitle: 'Name, GSTIN, UPI ID & vertical', icon: 'storefront-outline' },
-  { key: 'team', title: 'Team & Roles', subtitle: 'Add cashiers & manage permissions', icon: 'people-outline' },
-  { key: 'invoice_designer', title: 'Invoice Designer', subtitle: '58mm / 80mm / A4 / Minimal', icon: 'color-palette-outline' },
-  { key: 'printer', title: 'Bluetooth Thermal Printer', subtitle: 'Pair & test ESC/POS printer', icon: 'print-outline' },
-  { key: 'subscription', title: 'Subscription & Plan', subtitle: 'Upgrade & manage monthly limits', icon: 'card-outline' },
-  { key: 'alerts', title: 'Stock Alerts', subtitle: 'Expiring soon & low stock rules', icon: 'warning-outline' },
-];
 
 export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
   onNavigate,
@@ -63,128 +52,262 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
 }) => {
   const { colors, isDark, setTheme } = useTheme();
   const { tabScrollStyle } = useSafeAreaPadding();
+  const { confirm } = useAppDialog();
+  const { t } = useTranslation();
+
   const activeShop = useShopStore((s) => s.activeShop);
   const role = useShopStore((s) => s.activeShopRole);
-  const { t } = useTranslation();
   const locale = useShopStore((s) => s.locale);
   const currentLang = getLocaleOption(locale);
   const [langOpen, setLangOpen] = useState(false);
   const { openSwitcher, quota } = useShopSession();
-  const quotaText = quota
-    ? `${quota.shops_owned_count}/${quota.max_shops_limit ?? '∞'} shops`
-    : null;
+
+  const handleLogoutPress = useCallback(() => {
+    confirm({
+      title: t('settings.logoutConfirmTitle', { defaultValue: 'Log Out' }),
+      description: t('settings.logoutConfirmDesc', {
+        name: BRAND_CONFIG.name,
+        defaultValue: `Are you sure you want to log out of ${BRAND_CONFIG.name}?`,
+      }),
+      confirmLabel: t('settings.signOut', { defaultValue: 'Log Out' }),
+      cancelLabel: t('common.cancel', { defaultValue: 'Cancel' }),
+      destructive: true,
+      onConfirm: onLogout,
+    });
+  }, [confirm, onLogout, t]);
+
+  const businessItems = useMemo<SettingsMenuItem[]>(
+    () => [
+      {
+        key: 'reports',
+        label: t('settings.menu.reports.title'),
+        subLabel: t('settings.menu.reports.subtitle'),
+        icon: 'stats-chart-outline',
+        onPress: () => onNavigate('reports'),
+      },
+      {
+        key: 'insights',
+        label: t('settings.menu.insights.title'),
+        subLabel: t('settings.menu.insights.subtitle'),
+        icon: 'bulb-outline',
+        onPress: () => onNavigate('insights'),
+      },
+      {
+        key: 'expenses',
+        label: t('settings.menu.expenses.title'),
+        subLabel: t('settings.menu.expenses.subtitle'),
+        icon: 'wallet-outline',
+        onPress: () => onNavigate('expenses'),
+      },
+      {
+        key: 'sales_invoices',
+        label: t('settings.menu.sales_invoices.title'),
+        subLabel: t('settings.menu.sales_invoices.subtitle'),
+        icon: 'documents-outline',
+        onPress: () => onNavigate('sales_invoices'),
+      },
+      {
+        key: 'estimates',
+        label: t('settings.menu.estimates.title'),
+        subLabel: t('settings.menu.estimates.subtitle'),
+        icon: 'document-text-outline',
+        onPress: () => onNavigate('estimates'),
+      },
+      {
+        key: 'purchases',
+        label: t('settings.menu.purchases.title'),
+        subLabel: t('settings.menu.purchases.subtitle'),
+        icon: 'receipt-outline',
+        onPress: () => onNavigate('purchases'),
+      },
+      {
+        key: 'alerts',
+        label: t('settings.menu.alerts.title'),
+        subLabel: t('settings.menu.alerts.subtitle'),
+        icon: 'warning-outline',
+        onPress: () => onNavigate('alerts'),
+      },
+    ],
+    [onNavigate, t]
+  );
+
+  const shopItems = useMemo<SettingsMenuItem[]>(
+    () => [
+      {
+        key: 'shop_profile',
+        label: t('settings.menu.shop_profile.title'),
+        subLabel: t('settings.menu.shop_profile.subtitle'),
+        icon: 'storefront-outline',
+        onPress: () => onNavigate('shop_profile'),
+      },
+      {
+        key: 'team',
+        label: t('settings.menu.team.title'),
+        subLabel: t('settings.menu.team.subtitle'),
+        icon: 'people-outline',
+        onPress: () => onNavigate('team'),
+      },
+      {
+        key: 'invoice_designer',
+        label: t('settings.menu.invoice_designer.title'),
+        subLabel: t('settings.menu.invoice_designer.subtitle'),
+        icon: 'color-palette-outline',
+        onPress: () => onNavigate('invoice_designer'),
+      },
+      {
+        key: 'printer',
+        label: t('settings.menu.printer.title'),
+        subLabel: t('settings.menu.printer.subtitle'),
+        icon: 'print-outline',
+        onPress: () => onNavigate('printer'),
+      },
+      {
+        key: 'subscription',
+        label: t('settings.menu.subscription.title'),
+        subLabel: t('settings.menu.subscription.subtitle'),
+        icon: 'card-outline',
+        onPress: () => onNavigate('subscription'),
+      },
+    ],
+    [onNavigate, t]
+  );
+
+  const preferenceItems = useMemo<SettingsMenuItem[]>(
+    () => [
+      {
+        key: 'language',
+        label: t('settings.languageTitle'),
+        subLabel: t('settings.languageSubtitle'),
+        icon: 'language-outline',
+        onPress: () => setLangOpen(true),
+        trailing: (
+          <View className="flex-row items-center gap-1">
+            <Text size="l1" variant="primary" className="font-bold">
+              {currentLang.nativeLabel}
+            </Text>
+            <Ionicons name="chevron-forward" size={16} color={colors.mutedForeground} />
+          </View>
+        ),
+      },
+      {
+        key: 'dark_mode',
+        label: t('settings.darkModeTitle'),
+        subLabel: isDark ? t('settings.darkModeOn') : t('settings.darkModeOff'),
+        icon: isDark ? 'moon-outline' : 'sunny-outline',
+        onPress: () => setTheme(isDark ? 'light' : 'dark'),
+        trailing: (
+          <Switch
+            value={isDark}
+            onValueChange={(next) => setTheme(next ? 'dark' : 'light')}
+            trackColor={{ false: colors.border, true: colors.primary }}
+            thumbColor={colors.white}
+          />
+        ),
+      },
+      {
+        key: 'notifications',
+        label: t('settings.menu.notifications.title'),
+        subLabel: t('settings.menu.notifications.subtitle'),
+        icon: 'notifications-outline',
+        onPress: () => onNavigate('notifications'),
+      },
+    ],
+    [colors.border, colors.mutedForeground, colors.primary, colors.white, currentLang, isDark, onNavigate, setTheme, t]
+  );
+
+  const supportItems = useMemo<SettingsMenuItem[]>(
+    () => [
+      {
+        key: 'help_center',
+        label: t('settings.menu.help_center.title'),
+        subLabel: t('settings.menu.help_center.subtitle'),
+        icon: 'help-circle-outline',
+        onPress: () => onNavigate('help_center'),
+      },
+      {
+        key: 'about',
+        label: t('settings.menu.about.title', { name: BRAND_CONFIG.name }),
+        subLabel: t('settings.menu.about.subtitle'),
+        icon: 'information-circle-outline',
+        onPress: () => onNavigate('about'),
+      },
+      {
+        key: 'privacy_policy',
+        label: t('settings.menu.privacy_policy.title'),
+        subLabel: t('settings.menu.privacy_policy.subtitle'),
+        icon: 'shield-outline',
+        onPress: () => onNavigate('privacy_policy'),
+      },
+      {
+        key: 'terms',
+        label: t('settings.menu.terms.title'),
+        subLabel: t('settings.menu.terms.subtitle'),
+        icon: 'document-text-outline',
+        onPress: () => onNavigate('terms'),
+      },
+      {
+        key: 'grievance',
+        label: t('settings.menu.grievance.title'),
+        subLabel: t('settings.menu.grievance.subtitle'),
+        icon: 'shield-checkmark-outline',
+        onPress: () => onNavigate('grievance'),
+      },
+      {
+        key: 'export_data',
+        label: t('settings.menu.export_data.title'),
+        subLabel: t('settings.menu.export_data.subtitle'),
+        icon: 'cloud-download-outline',
+        onPress: () => onNavigate('export_data'),
+      },
+      {
+        key: 'delete_account',
+        label: t('settings.menu.delete_account.title'),
+        subLabel: t('settings.menu.delete_account.subtitle'),
+        icon: 'trash-outline',
+        onPress: () => onNavigate('delete_account'),
+      },
+    ],
+    [onNavigate, t]
+  );
 
   return (
     <ScreenContainer>
-      <Header title={t('settings.title')} showBackButton={false} />
+      <Header title={t('settings.title')} showBackButton={false} className="border-0 bg-card" />
 
-      <ScrollView contentContainerStyle={tabScrollStyle}>
-        <AppContainer className="gap-4 pt-4">
-          {/* Active Shop Card with unified BahiPen gradient wash + subtle leaf artwork */}
-          <Pressable
-            onPress={openSwitcher}
-            className="relative flex-row items-center gap-3 overflow-hidden rounded-2xl border border-border/60 bg-card p-4 active:opacity-80">
-            <AmbientLeafGradient variant="card" />
-            <ShopLogoAvatar name={activeShop?.name ?? BRAND_CONFIG.name} logoUrl={activeShop?.logo_url} size={48} />
-            <View className="min-w-0 flex-1">
-              <View className="flex-row items-center gap-1">
-                <Text size="s2" numberOfLines={1} className="shrink font-bold text-foreground">
-                  {activeShop?.name ?? BRAND_CONFIG.name}
-                </Text>
-                <Ionicons name="chevron-down" size={16} color={colors.mutedForeground} />
-              </View>
-              <Text size="c1" variant="muted" className="mt-0.5 capitalize">
-                {activeShop?.business_type ?? 'general'} • {role ?? 'owner'}{quotaText ? ` • ${quotaText}` : ''}
-              </Text>
-            </View>
-            <Pressable
-              onPress={() => onNavigate('shop_profile')}
-              hitSlop={6}
-              className="rounded-full bg-emerald-soft px-3 py-1.5 active:opacity-70">
-              <Text size="c1" variant="primary" className="font-bold">
-                {t('common.edit')}
-              </Text>
-            </Pressable>
-          </Pressable>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[tabScrollStyle, { paddingHorizontal: 0 }]}>
+        <SettingsHeroHeader
+          activeShop={activeShop}
+          role={role}
+          quota={quota}
+          onSwitchShop={openSwitcher}
+          onEditShop={() => onNavigate('shop_profile')}
+          onOpenPlan={() => onNavigate('subscription')}
+        />
 
-          {/* Menu List */}
-          <View className="overflow-hidden rounded-2xl border border-border bg-card">
-            {MENU_ITEMS.map((item, idx) => (
-              <Pressable
-                key={item.key}
-                onPress={() => onNavigate(item.key)}
-                className={`min-h-14 flex-row items-center gap-3 px-4 py-3 active:opacity-70 ${idx > 0 ? 'border-t border-border/50' : ''}`}>
-                <View className="h-9 w-9 items-center justify-center rounded-xl bg-emerald-soft">
-                  <Ionicons name={item.icon} size={18} color={colors.primary} />
-                </View>
-                <View className="flex-1">
-                  <Text size="p2" className="font-semibold text-foreground">
-                    {t(`settings.menu.${item.key}.title`, { defaultValue: item.title })}
-                  </Text>
-                  <Text size="c1" variant="muted">
-                    {t(`settings.menu.${item.key}.subtitle`, { defaultValue: item.subtitle })}
-                  </Text>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.mutedForeground} />
-              </Pressable>
-            ))}
+        <AppContainer className="pt-5">
+          <SettingsMenuGroup
+            title={t('settings.groups.business', { defaultValue: 'Business & Reports' })}
+            items={businessItems}
+          />
+          <SettingsMenuGroup
+            title={t('settings.groups.shop', { defaultValue: 'Shop & Billing' })}
+            items={shopItems}
+          />
+          <SettingsMenuGroup
+            title={t('settings.groups.preferences', { defaultValue: 'Preferences' })}
+            items={preferenceItems}
+          />
+          <SettingsMenuGroup
+            title={t('settings.groups.support', { defaultValue: 'Support & About' })}
+            items={supportItems}
+          />
 
-            {/* 3-Language Picker (Hinglish default / English / Hindi) */}
-            <Pressable
-              onPress={() => setLangOpen(true)}
-              className="min-h-14 flex-row items-center gap-3 border-t border-border/50 px-4 py-3 active:opacity-70">
-              <View className="h-9 w-9 items-center justify-center rounded-xl bg-emerald-soft">
-                <Ionicons name="language-outline" size={18} color={colors.primary} />
-              </View>
-              <View className="flex-1">
-                <Text size="p2" className="font-semibold text-foreground">
-                  {t('settings.languageTitle')}
-                </Text>
-                <Text size="c1" variant="muted" numberOfLines={1}>
-                  {t('settings.languageSubtitle', {
-                    name: currentLang.nativeLabel,
-                    preview: currentLang.preview,
-                  })}
-                </Text>
-              </View>
-              <Text size="l1" variant="primary" className="font-bold">
-                {currentLang.nativeLabel}
-              </Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.mutedForeground} />
-            </Pressable>
-
-            {/* 1-Tap Dark Mode Theme Switch */}
-            <Pressable
-              onPress={() => setTheme(isDark ? 'light' : 'dark')}
-              className="min-h-14 flex-row items-center gap-3 border-t border-border/50 px-4 py-3 active:opacity-70">
-              <View className="h-9 w-9 items-center justify-center rounded-xl bg-emerald-soft">
-                <Ionicons
-                  name={isDark ? 'moon' : 'moon-outline'}
-                  size={18}
-                  color={colors.primary}
-                />
-              </View>
-              <View className="flex-1">
-                <Text size="p2" className="font-semibold text-foreground">
-                  {t('settings.darkModeTitle')}
-                </Text>
-                <Text size="c1" variant="muted" numberOfLines={1}>
-                  {isDark ? t('settings.darkModeOn') : t('settings.darkModeOff')}
-                </Text>
-              </View>
-              <Switch
-                value={isDark}
-                onValueChange={(next) => setTheme(next ? 'dark' : 'light')}
-                trackColor={{ false: colors.border, true: colors.primary }}
-                thumbColor={colors.white}
-              />
-            </Pressable>
-          </View>
-
-          {/* Future Integration Teaser */}
-          <View className="rounded-2xl border border-primary/30 bg-emerald-soft p-4">
-            <View className="flex-row items-center justify-between">
-              <Text size="p2" className="font-bold text-foreground">
+          {/* Compact Future Integration Teaser */}
+          <View className="mb-5 rounded-2xl border border-primary/25 bg-emerald-soft p-4">
+            <View className="flex-row items-center justify-between gap-2">
+              <Text size="p2" className="flex-1 font-bold text-foreground">
                 Link with {BRAND_CONFIG.futureIntegrationName}
               </Text>
               <View className="rounded-full bg-card px-2.5 py-0.5">
@@ -194,19 +317,32 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
               </View>
             </View>
             <Text size="c1" variant="muted" className="mt-1">
-              Auto-sync shop bills and stock losses into your personal ledger.
+              {t('settings.futureLinkDesc', {
+                defaultValue: 'Auto-sync shop bills and stock losses into your personal ledger.',
+              })}
             </Text>
           </View>
 
-          {/* Logout */}
-          <Pressable
-            onPress={onLogout}
-            className="min-h-12 flex-row items-center justify-center gap-2 rounded-2xl border border-error/30 bg-error-soft px-4 active:opacity-70">
-            <Ionicons name="log-out-outline" size={18} color={colors.error} />
-            <Text size="p2" variant="error" className="font-bold">
-              {t('settings.signOut')}
+          {/* BahiPen-style Outlined Pill Log Out Button */}
+          <View className="items-center pb-2">
+            <Button
+              variant="outline"
+              label={t('settings.signOut')}
+              onPress={handleLogoutPress}
+              icon={<Ionicons name="log-out-outline" size={20} color={colors.error} />}
+              className="w-full rounded-full border-error/60 active:bg-error/15"
+              labelClassName="text-error"
+            />
+          </View>
+
+          <View className="pointer-events-none w-full items-center py-3">
+            <Text
+              variant="muted"
+              size="l1"
+              className="font-medium uppercase tracking-widest opacity-60">
+              {getAppVersion()} • Build {getBuildVersion()}
             </Text>
-          </Pressable>
+          </View>
         </AppContainer>
       </ScrollView>
 

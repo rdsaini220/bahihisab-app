@@ -41,10 +41,10 @@ export const ProfileMenuSection: React.FC<ProfileMenuSectionProps> = ({ title, i
             onPress={item.onPress}
             bgClassName={
               item.destructive
-                ? 'bg-error-soft rounded-sm'
-                : 'bg-muted/40 border-border/40 rounded-sm border'
+                ? 'bg-error-soft rounded-xl'
+                : 'bg-muted/45 border border-border/45 rounded-xl'
             }
-            className="px-0 py-3.5"
+            className="px-0.5 py-2.5"
           />
         </View>
       ))}
