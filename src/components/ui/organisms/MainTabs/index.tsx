@@ -21,6 +21,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import Svg, { Path } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 
@@ -196,6 +197,7 @@ const getTopStrokePath = (width: number, cradleDepth: number = 36) => {
 };
 
 const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps) => {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
   const router = useRouter();
@@ -400,7 +402,7 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
             {LEFT_TABS.map((tab) => (
               <TabItem
                 key={tab.name}
-                tab={tab}
+                tab={{ ...tab, label: t(`tabs.${tab.name}`, { defaultValue: tab.label }) }}
                 isFocused={currentRouteName === tab.name}
                 onPress={() => handleTabPress(tab.name)}
                 activeColor={activeColor}
@@ -418,7 +420,7 @@ const MainTabs = ({ state, descriptors, navigation, onFabPress }: MainTabsProps)
             {RIGHT_TABS.map((tab) => (
               <TabItem
                 key={tab.name}
-                tab={tab}
+                tab={{ ...tab, label: t(`tabs.${tab.name}`, { defaultValue: tab.label }) }}
                 isFocused={currentRouteName === tab.name}
                 onPress={() => handleTabPress(tab.name)}
                 activeColor={activeColor}

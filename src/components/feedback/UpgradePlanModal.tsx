@@ -2,6 +2,7 @@ import React from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/atoms/Button';
 import { Text } from '@/components/ui/atoms/Text';
 import { AmbientLeafGradient } from '@/components/ui/decorations/AmbientLeafGradient';
@@ -22,6 +23,7 @@ const UPGRADE_BENEFITS = [
  */
 export const UpgradePlanModal: React.FC = () => {
   const router = useRouter();
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const visible = useUpgradePromptStore((s) => s.visible);
   const message = useUpgradePromptStore((s) => s.message);
@@ -62,7 +64,7 @@ export const UpgradePlanModal: React.FC = () => {
               <Ionicons name="sparkles" size={24} color={colors.secondary} />
             </View>
             <Text size="h3" className="font-bold text-white">
-              Upgrade Your Plan
+              {t('upgrade.title')}
             </Text>
             <Text size="p2" className="mt-1.5 leading-5 text-white/80">
               {message}
@@ -86,11 +88,11 @@ export const UpgradePlanModal: React.FC = () => {
                 onPress={handleBuyPlan}
                 className="min-h-13 flex-row items-center justify-center gap-2 rounded-full bg-highlight px-5 active:opacity-85">
                 <Text size="p2" className="font-bold text-secondary">
-                  View Plans &amp; Upgrade
+                  {t('upgrade.cta')}
                 </Text>
                 <Ionicons name="arrow-forward" size={17} color={colors.secondary} />
               </Pressable>
-              <Button variant="outline" label="Maybe Later" onPress={close} />
+              <Button variant="outline" label={t('common.maybeLater')} onPress={close} />
             </View>
           </View>
         </View>

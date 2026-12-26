@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/ui/atoms/Text';
 import { Input } from '@/components/ui/atoms/Input';
 import { KeyboardSheet } from '@/components/ui/modals/KeyboardSheet';
@@ -39,6 +40,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   purchaseId,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const activeShop = useShopStore((s) => s.activeShop);
   const recordPayment = useRecordPartyPayment(partyId);
@@ -109,7 +111,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
         <View className="mb-4 flex-row items-center justify-between">
           <View className="flex-1 pr-3">
             <Text size="h3" className="font-bold text-foreground">
-              Record Payment
+              {t('udhar.recordPayment')}
             </Text>
             <Text size="c1" variant="muted" className="mt-0.5 tabular-nums">
               {direction === 'in' ? 'From' : 'To'} {partyName} • Total Due: ₹

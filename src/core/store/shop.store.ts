@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { APP_CONSTANTS } from '@/core/constants/app.constants';
-import type { AppLocale } from '@/core/i18n/messages';
+import { DEFAULT_LOCALE, normalizeLocale, type AppLocale } from '@/core/i18n/config';
 import type { Shop, ShopPermissions, ShopRole } from '@/types/pos';
 
 interface ShopStoreState {
@@ -26,7 +26,7 @@ export const useShopStore = create<ShopStoreState>()(
       activeShop: null,
       activeShopRole: null,
       permissions: {},
-      locale: 'en',
+      locale: DEFAULT_LOCALE,
       lastSyncCursor: null,
 
       setActiveShop: (shop, role, permissions) => {
@@ -43,7 +43,7 @@ export const useShopStore = create<ShopStoreState>()(
         set({ activeShop: { ...current, ...partial } });
       },
 
-      setLocale: (locale) => set({ locale }),
+      setLocale: (locale) => set({ locale: normalizeLocale(locale) }),
 
       setLastSyncCursor: (iso) => set({ lastSyncCursor: iso }),
 

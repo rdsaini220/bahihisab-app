@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
@@ -46,6 +47,7 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
   onOpenParty,
   onRecordPayment,
 }) => {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const { tabScrollStyle } = useSafeAreaPadding();
   const activeShop = useShopStore((s) => s.activeShop);
@@ -79,16 +81,16 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
 
     const statusBadgeText =
       amount <= 0
-        ? 'Settled'
+        ? t('udhar.settled')
         : isOverdue
           ? `Overdue (${dueStr})`
           : isDueToday
-            ? `Promised: Today`
+            ? `Due Today`
             : dueStr
               ? `Due: ${dueStr}`
               : isSupplierView
-                ? 'Payable'
-                : 'Pending';
+                ? t('udhar.payable')
+                : t('udhar.pending');
 
     const handleWhatsApp = () => {
       const msg = buildUdharReminderText({
@@ -178,7 +180,7 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
               }
               className="min-h-9 items-center justify-center rounded-full bg-secondary px-4 active:opacity-80">
               <Text size="c1" className="font-bold text-white">
-                {isSupplierView ? 'Pay' : 'Collect'}
+                {isSupplierView ? t('udhar.pay') : t('udhar.collect')}
               </Text>
             </Pressable>
           </View>
@@ -190,7 +192,7 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
   return (
     <ScreenContainer>
       <Header
-        title="Udhar & Parties"
+        title={t('udhar.title')}
         showBackButton={false}
         rightActions={
           <Pressable
@@ -198,7 +200,7 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
             className="min-h-9 flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-80">
             <Ionicons name="add" size={16} color={colors.highlight} />
             <Text size="c1" className="font-bold text-white">
-              Add Party
+              {t('udhar.addParty')}
             </Text>
           </Pressable>
         }
@@ -215,7 +217,7 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
                 : 'border-primary/25 bg-emerald-soft'
             }`}>
             <Text size="c1" className="font-semibold text-primary">
-              Lena Hai (Customers)
+              {t('udhar.toReceive')}
             </Text>
             <Text
               size="s1"
@@ -224,7 +226,7 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
               {formatRupee(summary?.total_receivable)}
             </Text>
             <Text size="c1" variant="muted" className="mt-0.5">
-              {dueCount} due today
+              {t('udhar.dueTodaySub', { count: dueCount })}
             </Text>
           </Pressable>
 
@@ -238,7 +240,7 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
             <Text
               size="c1"
               className="font-semibold text-warning-dark dark:text-warning">
-              Dena Hai (Suppliers)
+              {t('udhar.toPay')}
             </Text>
             <Text
               size="s1"
@@ -247,7 +249,7 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
               {formatRupee(summary?.total_payable)}
             </Text>
             <Text size="c1" variant="muted" className="mt-0.5">
-              Supplier bills
+              {t('udhar.supplierBills')}
             </Text>
           </Pressable>
         </View>
@@ -259,9 +261,9 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ gap: 8, alignItems: 'center', paddingVertical: 2 }}>
             {[
-              { key: 'customer' as TabKey, label: 'Customers (Lena)' },
-              { key: 'supplier' as TabKey, label: 'Suppliers (Dena)' },
-              { key: 'due_today' as TabKey, label: `Due Today (${dueCount})` },
+              { key: 'customer' as TabKey, label: t('udhar.customers') },
+              { key: 'supplier' as TabKey, label: t('udhar.suppliers') },
+              { key: 'due_today' as TabKey, label: t('udhar.dueToday', { count: dueCount }) },
             ].map((tab) => {
               const active = activeTab === tab.key;
               return (
@@ -287,7 +289,7 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
           <Input
             value={search}
             onChangeText={setSearch}
-            placeholder="Search name or mobile number..."
+            placeholder={t('udhar.searchPlaceholder')}
             leftIcon="search-outline"
             rightIcon={search.length > 0 ? 'close-circle' : undefined}
             onRightIconPress={search.length > 0 ? () => setSearch('') : undefined}
@@ -317,9 +319,9 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
             ListEmptyComponent={
               <EmptyState
                 icon="people-outline"
-                title="No parties here yet"
-                description="Add customers or suppliers to track Lena–Dena Khata & send WhatsApp reminders."
-                actionLabel="+ Add First Party"
+                title={t('udhar.emptyTitle')}
+                description={t('udhar.emptyDesc')}
+                actionLabel={t('udhar.emptyAction')}
                 onAction={() => setIsAddOpen(true)}
                 className="mt-4"
               />

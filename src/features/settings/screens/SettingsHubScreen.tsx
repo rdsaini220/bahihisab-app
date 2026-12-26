@@ -1,12 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/ui/atoms/Text';
+import { LanguagePickerSheet } from '@/components/ui/modals/LanguagePickerSheet';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { BRAND_CONFIG } from '@/core/config/brand';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
+import { getLocaleOption } from '@/core/i18n';
 import { useShopSession } from '@/core/providers/ShopProvider';
 import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
@@ -62,8 +65,10 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
   const { tabScrollStyle } = useSafeAreaPadding();
   const activeShop = useShopStore((s) => s.activeShop);
   const role = useShopStore((s) => s.activeShopRole);
+  const { t } = useTranslation();
   const locale = useShopStore((s) => s.locale);
-  const setLocale = useShopStore((s) => s.setLocale);
+  const currentLang = getLocaleOption(locale);
+  const [langOpen, setLangOpen] = useState(false);
   const { openSwitcher, quota } = useShopSession();
   const quotaText = quota
     ? `${quota.shops_owned_count}/${quota.max_shops_limit ?? '∞'} shops`
@@ -71,7 +76,7 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
 
   return (
     <ScreenContainer>
-      <Header title="More & Settings" showBackButton={false} />
+      <Header title={t('settings.title')} showBackButton={false} />
 
       <ScrollView contentContainerStyle={tabScrollStyle}>
         <AppContainer className="gap-4 pt-4">
@@ -97,7 +102,7 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
               hitSlop={6}
               className="rounded-full bg-emerald-soft px-3 py-1.5 active:opacity-70">
               <Text size="c1" variant="primary" className="font-bold">
-                Edit
+                {t('common.edit')}
               </Text>
             </Pressable>
           </Pressable>
@@ -114,34 +119,38 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
                 </View>
                 <View className="flex-1">
                   <Text size="p2" className="font-semibold text-foreground">
-                    {item.title}
+                    {t(`settings.menu.${item.key}.title`, { defaultValue: item.title })}
                   </Text>
                   <Text size="c1" variant="muted">
-                    {item.subtitle}
+                    {t(`settings.menu.${item.key}.subtitle`, { defaultValue: item.subtitle })}
                   </Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.mutedForeground} />
               </Pressable>
             ))}
 
-            {/* Language Toggle */}
+            {/* 3-Language Picker (Hinglish default / English / Hindi) */}
             <Pressable
-              onPress={() => setLocale(locale === 'en' ? 'hi' : 'en')}
+              onPress={() => setLangOpen(true)}
               className="min-h-14 flex-row items-center gap-3 border-t border-border/50 px-4 py-3 active:opacity-70">
               <View className="h-9 w-9 items-center justify-center rounded-xl bg-emerald-soft">
                 <Ionicons name="language-outline" size={18} color={colors.primary} />
               </View>
               <View className="flex-1">
                 <Text size="p2" className="font-semibold text-foreground">
-                  App Language
+                  {t('settings.languageTitle')}
                 </Text>
-                <Text size="c1" variant="muted">
-                  {locale === 'en' ? 'English (tap for Hinglish)' : 'Hinglish (tap for English)'}
+                <Text size="c1" variant="muted" numberOfLines={1}>
+                  {t('settings.languageSubtitle', {
+                    name: currentLang.nativeLabel,
+                    preview: currentLang.preview,
+                  })}
                 </Text>
               </View>
-              <Text size="l1" variant="primary" className="font-bold uppercase">
-                {locale}
+              <Text size="l1" variant="primary" className="font-bold">
+                {currentLang.nativeLabel}
               </Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.mutedForeground} />
             </Pressable>
           </View>
 
@@ -153,7 +162,7 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
               </Text>
               <View className="rounded-full bg-card px-2.5 py-0.5">
                 <Text size="c1" variant="primary" className="font-bold">
-                  Coming Soon
+                  {t('settings.comingSoon')}
                 </Text>
               </View>
             </View>
@@ -168,11 +177,13 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
             className="min-h-12 flex-row items-center justify-center gap-2 rounded-2xl border border-error/30 bg-error-soft px-4 active:opacity-70">
             <Ionicons name="log-out-outline" size={18} color={colors.error} />
             <Text size="p2" variant="error" className="font-bold">
-              Sign Out
+              {t('settings.signOut')}
             </Text>
           </Pressable>
         </AppContainer>
       </ScrollView>
+
+      <LanguagePickerSheet visible={langOpen} onClose={() => setLangOpen(false)} />
     </ScreenContainer>
   );
 };

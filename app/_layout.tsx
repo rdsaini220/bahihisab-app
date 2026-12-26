@@ -10,6 +10,7 @@ import { useNotificationListener } from '@/features/notifications/hooks/useNotif
 import { useErrorStore } from '@/core/store/error.store';
 import { useAuthStore } from '@/core/store/auth.store';
 import { STACK_SCREEN_OPTIONS } from '@/core/navigation/stackOptions';
+import '@/core/i18n';
 import '../global.css';
 
 initSentry();

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { Text } from '@/components/ui/atoms/Text';
@@ -25,6 +26,7 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
   onMoveToWaste,
   onRestock,
 }) => {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
   const [tab, setTab] = useState<AlertTab>('expiring');
@@ -47,9 +49,9 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
   const dividerColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
 
   const tabs: Array<{ key: AlertTab; label: string; count: number }> = [
-    { key: 'expiring', label: 'Expiring', count: expiring.length },
-    { key: 'out_of_stock', label: 'Out', count: outOfStock.length },
-    { key: 'low_stock', label: 'Low', count: lowStock.length },
+    { key: 'expiring', label: t('stock.tabExpiring'), count: expiring.length },
+    { key: 'out_of_stock', label: t('stock.tabOut'), count: outOfStock.length },
+    { key: 'low_stock', label: t('stock.tabLow'), count: lowStock.length },
   ];
 
   const renderProductCard = (p: Product, tone: 'error' | 'warning') => {
@@ -107,7 +109,7 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
             className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-secondary px-3 active:opacity-85">
             <Ionicons name="add-circle-outline" size={16} color={colors.highlight} />
             <Text size="l1" className="font-bold text-white">
-              Restock
+              {t('stock.restock')}
             </Text>
           </Pressable>
 
@@ -119,7 +121,7 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
               className="min-h-10 flex-row items-center justify-center gap-1.5 rounded-xl border border-error/25 bg-error-soft px-3.5 active:opacity-75">
               <Ionicons name="trash-outline" size={15} color={colors.errorDark} />
               <Text size="l1" className="font-semibold text-error-dark">
-                Waste
+                {t('stock.wasteShort')}
               </Text>
             </Pressable>
           )}
@@ -130,7 +132,7 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
 
   return (
     <ScreenContainer>
-      <Header title="Stock Alerts" showBackButton />
+      <Header title={t('stock.title')} showBackButton />
 
       <AppContainer className="pb-2 pt-3">
         <View className="flex-row rounded-xl border border-border/80 bg-muted p-1">
@@ -188,8 +190,8 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
             expiring.length === 0 ? (
               <EmptyState
                 icon="time-outline"
-                title="No expiring batches"
-                description="All batches have safe shelf life."
+                title={t('stock.emptyExpiringTitle')}
+                description={t('stock.emptyExpiringDesc')}
                 className="mt-2"
               />
             ) : (
@@ -224,7 +226,7 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
                       className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-error/25 bg-error-soft px-3 active:opacity-75">
                       <Ionicons name="trash-outline" size={15} color={colors.errorDark} />
                       <Text size="l1" className="font-semibold text-error-dark">
-                        Move to Waste
+                        {t('stock.wasteDamage')}
                       </Text>
                     </Pressable>
                   </View>
@@ -235,8 +237,8 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
             outOfStock.length === 0 ? (
               <EmptyState
                 icon="cube-outline"
-                title="No out-of-stock items"
-                description="Every SKU has stock available."
+                title={t('stock.emptyOutTitle')}
+                description={t('stock.emptyOutDesc')}
                 className="mt-2"
               />
             ) : (
@@ -245,8 +247,8 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
           ) : lowStock.length === 0 ? (
             <EmptyState
               icon="checkmark-circle-outline"
-              title="Stock levels healthy"
-              description="No items below low-stock threshold."
+              title={t('stock.emptyLowTitle')}
+              description={t('stock.emptyLowDesc')}
               className="mt-2"
             />
           ) : (

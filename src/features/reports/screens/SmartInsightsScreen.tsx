@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { formatQty } from '@/utils/money';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -35,6 +37,7 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
   onBack,
   onOpenStockAlerts,
 }) => {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
   const [agingTarget, setAgingTarget] = useState<'customers' | 'suppliers'>('customers');
@@ -66,7 +69,7 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
   return (
     <ScreenContainer>
       <Header
-        title="Smart Insights"
+        title={t('insights.title')}
         onBackPress={onBack}
         rightActions={
           <View className="rounded-full bg-emerald-soft px-3 py-1">
@@ -82,23 +85,23 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
         <View className="mb-4 flex-row gap-2">
           {(
             [
-              { key: 'overview', label: 'Udhar Aging' },
-              { key: 'top', label: 'Top Selling' },
-              { key: 'low_demand', label: 'Low Demand' },
+              { key: 'overview', label: t('insights.tabAging') },
+              { key: 'top', label: t('insights.tabTop') },
+              { key: 'low_demand', label: t('insights.tabLow') },
             ] as const
-          ).map((t) => {
-            const active = activeSection === t.key;
+          ).map((sec) => {
+            const active = activeSection === sec.key;
             return (
               <Pressable
-                key={t.key}
-                onPress={() => setActiveSection(t.key)}
+                key={sec.key}
+                onPress={() => setActiveSection(sec.key)}
                 className={`rounded-full border px-4 py-1.5 ${
                   active ? 'border-secondary bg-secondary' : 'border-border bg-card'
                 }`}>
                 <Text
                   size="c1"
                   className={`font-bold ${active ? 'text-white' : 'text-foreground'}`}>
-                  {t.label}
+                  {sec.label}
                 </Text>
               </Pressable>
             );
@@ -123,10 +126,10 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
               <View className="rounded-2xl border border-border bg-card p-4">
                 <View className="mb-3 flex-row items-center justify-between">
                   <Text size="p1" className="font-bold text-foreground">
-                    Udhar Aging Breakdown
+                    {t('insights.agingTitle')}
                   </Text>
                   <Text size="c1" className="font-bold text-primary tabular-nums">
-                    {fmtMoney(agingTotal)} Total
+                    {fmtMoney(agingTotal)} {t('insights.total')}
                   </Text>
                 </View>
 
@@ -145,7 +148,7 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
                           className={`font-bold capitalize ${
                             active ? 'text-primary' : 'text-muted-foreground'
                           }`}>
-                          {target === 'customers' ? 'Customers (Lena)' : 'Suppliers (Dena)'}
+                          {target === 'customers' ? t('udhar.customers') : t('udhar.suppliers')}
                         </Text>
                       </Pressable>
                     );
@@ -191,22 +194,21 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
                   <Text
                     size="p1"
                     className="font-bold text-warning-dark dark:text-warning">
-                    Dead Stock / Slow Movers
+                    {t('insights.deadStockTitle')}
                   </Text>
                 </View>
                 <Text size="c1" className="mt-1 text-foreground">
-                  {(data?.low_demand ?? []).length} items with low sales in 30 days —{' '}
-                  <Text size="c1" className="font-bold tabular-nums">
-                    {fmtMoney(stuckTotal)}
-                  </Text>{' '}
-                  cash locked in stock.
+                  {t('insights.deadStockDesc', {
+                    count: (data?.low_demand ?? []).length,
+                    amount: fmtMoney(stuckTotal),
+                  })}
                 </Text>
                 {onOpenStockAlerts && (
                   <Pressable
                     onPress={onOpenStockAlerts}
                     className="mt-3 self-start rounded-full bg-secondary px-4 py-2 active:opacity-80">
                     <Text size="c1" className="font-bold text-white">
-                      View Stock Alerts
+                      {t('insights.viewAlerts')}
                     </Text>
                   </Pressable>
                 )}
@@ -218,7 +220,7 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
               <View className="gap-2.5">
                 {(data?.low_demand ?? []).length === 0 ? (
                   <Text size="c1" variant="muted" className="text-center">
-                    Great! No slow-moving stock detected.
+                    {t('insights.noSlowStock')}
                   </Text>
                 ) : (
                   (data?.low_demand ?? []).map((item) => (
@@ -230,7 +232,10 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
                           {item.name}
                         </Text>
                         <Text size="c1" variant="muted" className="mt-0.5 tabular-nums">
-                          Sold (30d): {item.qty_sold_30d} • Stock: {item.stock_qty}
+                          {t('insights.slowMeta', {
+                            sold: formatQty(item.qty_sold_30d),
+                            stock: formatQty(item.stock_qty),
+                          })}
                         </Text>
                       </View>
                       <Text
@@ -248,13 +253,13 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
             {(activeSection === 'overview' || activeSection === 'top') && (
               <View>
                 <Text size="p1" className="mb-2.5 font-bold text-foreground">
-                  Top Profitable Items
+                  {t('insights.topTitle')}
                 </Text>
                 {(data?.top_selling ?? []).length === 0 ? (
                   <EmptyState
                     icon="bar-chart-outline"
-                    title="No sales data yet"
-                    description="Insights appear once you record sales in the last 30 days."
+                    title={t('insights.noSalesTitle')}
+                    description={t('insights.noSalesDesc')}
                     compact
                   />
                 ) : (
@@ -268,7 +273,10 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
                             {item.name}
                           </Text>
                           <Text size="c1" variant="muted" className="mt-0.5 tabular-nums">
-                            {item.qty_sold} sold • {Number(item.margin_pct).toFixed(0)}% margin
+                            {t('insights.soldMeta', {
+                              qty: formatQty(item.qty_sold),
+                              margin: Number(item.margin_pct).toFixed(0),
+                            })}
                           </Text>
                         </View>
                         <Text size="p2" className="font-bold text-primary tabular-nums">

@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useMemo } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { SyncStatusPill, type SyncPillStatus } from '@/components/pos/SyncStatusPill';
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -9,7 +10,6 @@ import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
-import { getMessages } from '@/core/i18n/messages';
 import { useOfflineQueueStore } from '@/core/store/offlineQueue.store';
 import { useShopSession } from '@/core/providers/ShopProvider';
 import { useShopStore } from '@/core/store/shop.store';
@@ -113,10 +113,9 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
 }) => {
   const { colors, isDark } = useTheme();
   const { tabScrollStyle } = useSafeAreaPadding();
+  const { t } = useTranslation();
   const activeShop = useShopStore((s) => s.activeShop);
   const { openSwitcher, shops } = useShopSession();
-  const locale = useShopStore((s) => s.locale);
-  const t = useMemo(() => getMessages(locale), [locale]);
 
   const isSyncing = useOfflineQueueStore((s) => s.isSyncing);
   const pendingCount = useOfflineQueueStore((s) => s.getPendingCount(activeShop?.id));
@@ -222,7 +221,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
                   <Ionicons name="trending-up-outline" size={15} color={colors.highlight} />
                 </View>
                 <Text size="c1" className="font-semibold text-white/80">
-                  {t.home.todaysSales}
+                  {t('home.todaysSales')}
                 </Text>
               </View>
 
@@ -245,7 +244,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
               style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.22)' }}>
               <View className="flex-1 flex-row items-center gap-1">
                 <Text size="c1" className="text-white/75">
-                  Bills:
+                  {t('home.billsLabel')}:
                 </Text>
                 <Text
                   size="c1"
@@ -257,7 +256,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
               <View className="mx-2 h-3.5" style={{ width: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.22)' }} />
               <View className="flex-1 flex-row items-center justify-center gap-1">
                 <Text size="c1" className="text-white/75">
-                  UPI:
+                  {t('home.upiLabel')}:
                 </Text>
                 <MoneyText
                   amount={summaryQuery.data?.payment_mode_split?.upi ?? '0.00'}
@@ -269,7 +268,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
               <View className="mx-2 h-3.5" style={{ width: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.22)' }} />
               <View className="flex-1 flex-row items-center justify-end gap-1">
                 <Text size="c1" className="text-white/75">
-                  Cash:
+                  {t('home.cashLabel')}:
                 </Text>
                 <MoneyText
                   amount={summaryQuery.data?.payment_mode_split?.cash ?? '0.00'}
@@ -291,7 +290,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
                   <View className="flex-row items-center gap-1.5">
                     <Ionicons name="time-outline" size={16} color={colors.errorDark} />
                     <Text size="c1" className="font-bold text-error-dark">
-                      {expiringCount} Expiring Soon
+                      {t('home.expiringCount', { count: expiringCount })}
                     </Text>
                   </View>
                   <Ionicons name="chevron-forward" size={15} color={colors.errorDark} />
@@ -304,7 +303,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
                   <View className="flex-row items-center gap-1.5">
                     <Ionicons name="alert-circle-outline" size={16} color={colors.warningDark} />
                     <Text size="c1" className="font-bold text-warning-dark">
-                      {lowStockCount} Low Stock
+                      {t('home.lowStockCount', { count: lowStockCount })}
                     </Text>
                   </View>
                   <Ionicons name="chevron-forward" size={15} color={colors.warningDark} />
@@ -319,14 +318,14 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
             className="min-h-14 flex-row items-center justify-center gap-2.5 rounded-2xl bg-highlight px-5 active:opacity-80">
             <Ionicons name="scan-outline" size={22} color={colors.highlightForeground} />
             <Text size="p1" className="font-bold text-highlight-foreground">
-              {t.home.scanAndBill}
+              {t('home.scanAndBill')}
             </Text>
           </Pressable>
 
           {/* 2-Column Quick Actions Grid (Matches Stitch v2 Home Dashboard 1:1) */}
           <View>
             <Text size="s2" className="mb-2.5 font-bold text-foreground">
-              {t.home.quickActions}
+              {t('home.quickActions')}
             </Text>
             <View className="flex-row flex-wrap gap-2.5">
               {QUICK_ACTIONS.map((item) => (
@@ -345,7 +344,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
                     size="c1"
                     numberOfLines={1}
                     className="flex-1 font-bold text-foreground">
-                    {item.label}
+                    {t(`home.actions.${item.key}`, { defaultValue: item.label })}
                   </Text>
                 </Pressable>
               ))}
@@ -356,11 +355,11 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
           <View>
             <View className="mb-3 flex-row items-center justify-between">
               <Text size="s2" className="font-bold text-foreground">
-                {t.home.recentBills}
+                {t('home.recentBills')}
               </Text>
               <Pressable onPress={onViewAllInvoices} hitSlop={8} className="active:opacity-70">
                 <Text size="l1" variant="primary" className="font-semibold">
-                  {t.home.viewAll}
+                  {t('home.viewAll')}
                 </Text>
               </Pressable>
             </View>
@@ -368,14 +367,14 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
             {recentQuery.isLoading ? (
               <View className="items-center rounded-2xl border border-border bg-card py-6">
                 <Text size="c1" variant="muted">
-                  Loading recent bills...
+                  {t('common.loading')}
                 </Text>
               </View>
             ) : recentInvoices.length === 0 ? (
               <EmptyState
                 icon="receipt-outline"
-                title="No bills yet"
-                description="Scan a barcode or tap Quick Add to create your first bill."
+                title={t('home.noBillsTitle')}
+                description={t('home.noBillsDesc')}
                 compact
               />
             ) : (

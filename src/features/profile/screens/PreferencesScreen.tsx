@@ -1,15 +1,19 @@
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback, useState } from 'react';
 import { View, Switch, TouchableOpacity } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import * as z from 'zod';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScrollContainer } from '@/components/ui/templates/ScrollContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { Header } from '@/components/ui/organisms/Header';
+import { LanguagePickerSheet } from '@/components/ui/modals/LanguagePickerSheet';
 import { Button } from '@/components/ui/atoms/Button';
 import { Text } from '@/components/ui/atoms/Text';
+import { getLocaleOption } from '@/core/i18n';
+import { useShopStore } from '@/core/store/shop.store';
 import { useAuthStore } from '@/core/store/auth.store';
 import { useAppMutation } from '@/core/hooks/useAppQuery';
 import { User } from '@/features/auth/types';
@@ -157,13 +161,18 @@ export const PreferencesScreen: React.FC = () => {
     },
   });
 
+  const { t } = useTranslation();
+  const locale = useShopStore((s) => s.locale);
+  const currentLang = getLocaleOption(locale);
+  const [langOpen, setLangOpen] = useState(false);
+
   const onSubmit = (data: PreferencesFormValues) => {
     updatePreferences({
       preferences: {
         theme: data.theme,
         notification_enabled: data.notification_enabled,
         payment_method: data.payment_method,
-        language: data.language,
+        language: locale,
         timezone: data.timezone,
       },
     });
@@ -280,20 +289,28 @@ export const PreferencesScreen: React.FC = () => {
           </View>
         </View>
 
-        {/* Read-only Language Info */}
-        <View className="mb-5 opacity-60">
+        {/* Live 3-Language Selector (Hinglish default, English, Hindi) */}
+        <View className="mb-5">
           <Text className="text-sm font-semibold text-foreground mb-2 ml-1">
-            App Language (Read-Only)
+            {t('settings.languageTitle')}
           </Text>
-          <View className="flex-row items-center justify-between bg-muted border border-border rounded-md px-4 h-16">
-            <View className="flex-row items-center">
-              <Ionicons name="globe-outline" size={20} color={themeColors.gray[500]} />
-              <Text className="text-base text-muted-foreground ml-3">
-                English (en)
-              </Text>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => setLangOpen(true)}
+            className="flex-row items-center justify-between bg-card border border-border rounded-md px-4 h-16">
+            <View className="flex-row items-center flex-1 pr-3">
+              <Ionicons name="language-outline" size={20} color={themeColors.primary} />
+              <View className="ml-3 flex-1">
+                <Text className="text-base text-foreground font-semibold">
+                  {currentLang.nativeLabel}
+                </Text>
+                <Text size="c1" variant="muted" numberOfLines={1}>
+                  {currentLang.preview}
+                </Text>
+              </View>
             </View>
-            <Ionicons name="lock-closed-outline" size={16} color={themeColors.gray[500]} />
-          </View>
+            <Ionicons name="chevron-forward" size={18} color={themeColors.mutedForeground} />
+          </TouchableOpacity>
         </View>
 
         {/* Read-only Timezone Info */}
@@ -323,6 +340,8 @@ export const PreferencesScreen: React.FC = () => {
           className="w-full"
         />
       </ScreenFooter>
+
+      <LanguagePickerSheet visible={langOpen} onClose={() => setLangOpen(false)} />
     </ScreenContainer>
   );
 };

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
@@ -58,6 +59,7 @@ function formatFeatureLabel(f: PlanFeatureRow): string {
 }
 
 export const SubscriptionScreen: React.FC = () => {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
   const plansQuery = useSubscriptionPlans();
@@ -126,7 +128,7 @@ export const SubscriptionScreen: React.FC = () => {
 
   return (
     <ScreenContainer>
-      <Header title="Subscription & Plan" showBackButton />
+      <Header title={t('subscription.title')} showBackButton />
 
       <ScrollView
         contentContainerStyle={normalScrollStyle}
@@ -148,7 +150,7 @@ export const SubscriptionScreen: React.FC = () => {
             <View className="flex-row items-center justify-between">
               <View>
                 <Text size="c1" className="font-semibold text-white/75">
-                  Active Plan
+                  {t('subscription.activePlan')}
                 </Text>
                 <Text size="h2" className="mt-0.5 font-bold text-white">
                   {activePlanName}
@@ -166,7 +168,7 @@ export const SubscriptionScreen: React.FC = () => {
               ) : (
                 <View className="rounded-full border border-white/15 bg-white/10 px-3 py-1">
                   <Text size="c1" className="font-bold text-highlight">
-                    Active
+                    {t('subscription.activeBadge')}
                   </Text>
                 </View>
               )}
@@ -180,7 +182,7 @@ export const SubscriptionScreen: React.FC = () => {
               </View>
             )}
             <Text size="c1" className="mt-2.5 text-white/75">
-              Your bills, customers &amp; stock data are always safe.
+              {t('subscription.safeNote')}
             </Text>
           </View>
 
@@ -221,7 +223,7 @@ export const SubscriptionScreen: React.FC = () => {
                   }}
                   autoCapitalize="characters"
                   leftIcon="pricetag-outline"
-                  placeholder="Promo coupon code"
+                  placeholder={t('subscription.couponPlaceholder')}
                   className="h-13 rounded-xl bg-muted/40"
                 />
               </View>
@@ -238,7 +240,7 @@ export const SubscriptionScreen: React.FC = () => {
                     'font-bold',
                     canApplyCoupon ? 'text-highlight' : 'text-muted-foreground'
                   )}>
-                  {validateCoupon.isPending ? '...' : 'Apply'}
+                  {validateCoupon.isPending ? '...' : t('common.apply')}
                 </Text>
               </Pressable>
             </View>
@@ -293,7 +295,7 @@ export const SubscriptionScreen: React.FC = () => {
                         {isPro ? (
                           <View className="rounded-full bg-primary px-2.5 py-0.5">
                             <Text size="c1" className="font-bold text-white">
-                              Popular
+                              {t('subscription.popular')}
                             </Text>
                           </View>
                         ) : null}
@@ -308,13 +310,13 @@ export const SubscriptionScreen: React.FC = () => {
                     {isCurrent ? (
                       <View className="rounded-full border border-primary/25 bg-emerald-soft px-2.5 py-0.5">
                         <Text size="c1" variant="primary" className="font-bold">
-                          Current
+                          {t('subscription.current')}
                         </Text>
                       </View>
                     ) : discountPct > 0 ? (
                       <View className="rounded-full bg-highlight/25 px-2.5 py-0.5">
                         <Text size="c1" className="font-bold text-secondary dark:text-highlight">
-                          Save {Math.round(discountPct)}%
+                          {t('subscription.savePct', { pct: Math.round(discountPct) })}
                         </Text>
                       </View>
                     ) : null}
@@ -328,7 +330,7 @@ export const SubscriptionScreen: React.FC = () => {
                           ₹0
                         </Text>
                         <Text size="c1" variant="muted">
-                          forever
+                          {t('subscription.forever')}
                         </Text>
                       </>
                     ) : priceRow ? (
@@ -376,7 +378,7 @@ export const SubscriptionScreen: React.FC = () => {
                   {isCurrent ? (
                     <View className="mt-3.5 min-h-11 items-center justify-center rounded-xl border border-border bg-muted">
                       <Text size="l1" variant="muted" className="font-bold">
-                        Your Current Plan
+                        {t('subscription.currentPlanBtn')}
                       </Text>
                     </View>
                   ) : priceRow && !isFree ? (
@@ -392,7 +394,7 @@ export const SubscriptionScreen: React.FC = () => {
                       ) : (
                         <>
                           <Text size="l1" className="font-bold text-white">
-                            Choose {plan.name}
+                            {t('subscription.choosePlan', { name: plan.name })}
                           </Text>
                           <Ionicons
                             name="arrow-forward"
@@ -412,7 +414,7 @@ export const SubscriptionScreen: React.FC = () => {
           <View className="flex-row items-center justify-center gap-1.5 pb-2">
             <Ionicons name="shield-checkmark-outline" size={14} color={colors.primary} />
             <Text size="c1" variant="muted" className="font-medium">
-              GST invoice included • Zero data loss on expiry
+              {t('subscription.footerNote')}
             </Text>
           </View>
         </AppContainer>

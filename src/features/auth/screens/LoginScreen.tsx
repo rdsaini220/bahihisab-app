@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'rea
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
+import { useTranslation } from 'react-i18next';
 
 import LogoSVG from '@/assets/logo/logo.svg';
 import { toast } from '@/components/primitives/toast';
@@ -64,6 +65,7 @@ function formatIndianPhone(digits: string): string {
 
 export const LoginScreen: React.FC = () => {
   const router = useRouter();
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const { headerTopPadding, footerBottomPadding } = useSafeAreaPadding();
   const login = useAuthStore((s) => s.login);
@@ -454,7 +456,7 @@ export const LoginScreen: React.FC = () => {
                       canVerify ? 'bg-highlight' : 'border border-border bg-muted'
                     )}>
                     <Text size="p1" className={cn('font-bold', canVerify ? 'text-secondary' : 'text-muted-foreground')}>
-                      {loading ? 'Verifying...' : 'Verify & Continue'}
+                      {loading ? t('common.loading') : t('auth.verifyOtp')}
                     </Text>
                     <Ionicons name="arrow-forward" size={18} color={canVerify ? colors.secondary : colors.mutedForeground} />
                   </Pressable>
@@ -467,7 +469,7 @@ export const LoginScreen: React.FC = () => {
                       canSend ? 'bg-secondary' : 'border border-border bg-muted'
                     )}>
                     <Text size="p1" className={cn('font-bold', canSend ? 'text-white' : 'text-muted-foreground')}>
-                      {loading ? 'Sending OTP...' : 'Send OTP'}
+                      {loading ? t('common.loading') : t('auth.sendOtp')}
                     </Text>
                     <Ionicons name="arrow-forward" size={18} color={canSend ? colors.highlight : colors.mutedForeground} />
                   </Pressable>
@@ -476,7 +478,7 @@ export const LoginScreen: React.FC = () => {
                 <View className="flex-row items-center justify-center gap-1.5">
                   <Ionicons name="shield-checkmark-outline" size={14} color={colors.primary} />
                   <Text size="c1" variant="muted" className="font-medium">
-                    Works Offline • Free to Start • Made for India
+                    {t('auth.trustBadge')}
                   </Text>
                 </View>
               </View>

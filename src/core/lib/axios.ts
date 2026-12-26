@@ -56,6 +56,9 @@ httpClient.interceptors.request.use(
     } else {
       delete config.headers['X-Shop-Id'];
     }
+    const appLang = useShopStore.getState().locale || 'hi-Latn';
+    config.headers['X-App-Lang'] = appLang;
+    config.headers['Accept-Language'] = appLang;
     return config;
   },
   (error) => Promise.reject(error)

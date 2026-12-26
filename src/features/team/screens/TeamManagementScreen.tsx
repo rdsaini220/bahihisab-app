@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { toast } from '@/components/primitives/toast';
@@ -43,6 +44,7 @@ const PERMISSION_KEYS: Array<{ key: string; label: string }> = [
 ];
 
 export const TeamManagementScreen: React.FC = () => {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
   const { activeShop } = useShopSession();
@@ -165,7 +167,7 @@ export const TeamManagementScreen: React.FC = () => {
   return (
     <ScreenContainer>
       <Header
-        title="Team & Roles"
+        title={t('team.title')}
         showBackButton
         rightActions={
           <Pressable
@@ -173,7 +175,7 @@ export const TeamManagementScreen: React.FC = () => {
             className="min-h-10 flex-row items-center gap-1 rounded-full bg-primary px-3.5 py-2 active:opacity-70">
             <Ionicons name="add" size={18} color={colors.white} />
             <Text size="l1" className="font-bold text-white">
-              Add Staff
+              {t('team.addStaff')}
             </Text>
           </Pressable>
         }
@@ -261,7 +263,7 @@ export const TeamManagementScreen: React.FC = () => {
           <View className="mb-4 flex-row items-center justify-between">
             <View>
               <Text size="s1" className="font-bold text-foreground">
-                Add Staff Member
+                {t('team.addStaffTitle')}
               </Text>
               <Text size="c1" variant="muted" className="mt-0.5">
                 Account auto-creates so they can login via OTP
@@ -275,7 +277,7 @@ export const TeamManagementScreen: React.FC = () => {
         <View className="gap-3.5">
           <View className="gap-1.5">
             <Text size="c1" className="font-semibold text-foreground">
-              Full Name
+              {t('team.fullName')}
             </Text>
             <Input
               value={staffName}
@@ -289,7 +291,7 @@ export const TeamManagementScreen: React.FC = () => {
 
           <View className="gap-1.5">
             <Text size="c1" className="font-semibold text-foreground">
-              Mobile Number
+              {t('team.mobileNumber')}
             </Text>
             <Input
               value={phoneDigits}
@@ -321,7 +323,7 @@ export const TeamManagementScreen: React.FC = () => {
 
           <View className="gap-1.5">
             <Text size="c1" className="font-semibold text-foreground">
-              Select Role
+              {t('team.selectRole')}
             </Text>
             <View className="flex-row flex-wrap gap-2">
               {STAFF_ROLES.map((r) => {
@@ -403,7 +405,7 @@ export const TeamManagementScreen: React.FC = () => {
               className="mt-2 min-h-13 w-full flex-row items-center justify-center gap-2 rounded-full bg-primary px-5 active:opacity-85">
               <Ionicons name="logo-whatsapp" size={20} color="#FFFFFF" />
               <Text size="p2" className="font-bold text-white">
-                Send on WhatsApp
+                {t('team.sendWhatsApp')}
               </Text>
             </Pressable>
 
