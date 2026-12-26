@@ -91,6 +91,7 @@ export const routes = {
 
   reports: {
     insights: PATHS.REPORTS.INSIGHTS,
+    analytics: PATHS.REPORTS.ANALYTICS,
   },
 
   billing: {

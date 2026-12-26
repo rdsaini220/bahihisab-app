@@ -1,12 +1,15 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
   DateRangeFilterChips,
   resolveDateRange,
+  type CustomDateRange,
   type DateRangePreset,
 } from '@/components/pos/DateRangeFilterChips';
+import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { toast } from '@/components/primitives/toast';
 import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
@@ -14,22 +17,30 @@ import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
+import { httpClient } from '@/core/lib/axios';
+import { formatDateRangeLabel } from '@/core/utils/dateRange';
+import { saveAndShareFile } from '@/core/utils/fileExport';
 import { usePurchases } from '../api/usePurchasesApi';
 import type { Purchase } from '@/types/pos';
 
 type FilterTab = 'all' | 'unpaid' | 'returns';
+const PAGE_SIZE = 50;
 
 interface PurchaseHistoryScreenProps {
   onBack: () => void;
   onScanNewPurchase: () => void;
   onSelectPurchase: (purchaseId: string) => void;
   onPaySupplier: (purchase: Purchase) => void;
+  initialDateFrom?: string;
+  initialDateTo?: string;
 }
 
 function fmtMoney(val?: string | number | null): string {
   const n = Number(val ?? 0);
   if (!Number.isFinite(n)) return '₹0';
-  return `₹${Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  const abs = Math.abs(n);
+  const digits = Number.isInteger(abs) ? 0 : 2;
+  return `₹${abs.toLocaleString('en-IN', { minimumFractionDigits: digits, maximumFractionDigits: 2 })}`;
 }
 
 export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
@@ -37,21 +48,98 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
   onScanNewPurchase,
   onSelectPurchase,
   onPaySupplier,
+  initialDateFrom,
+  initialDateTo,
 }) => {
   const { colors } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
   const [filter, setFilter] = useState<FilterTab>('all');
-  const [datePreset, setDatePreset] = useState<DateRangePreset>('all');
+  const [datePreset, setDatePreset] = useState<DateRangePreset>(
+    initialDateFrom && initialDateTo ? 'custom' : 'all'
+  );
+  const [customRange, setCustomRange] = useState<CustomDateRange | null>(
+    initialDateFrom && initialDateTo
+      ? { date_from: initialDateFrom, date_to: initialDateTo }
+      : null
+  );
   const [search, setSearch] = useState('');
+  const [offset, setOffset] = useState(0);
+  const [accumulated, setAccumulated] = useState<Purchase[]>([]);
+  const [exporting, setExporting] = useState(false);
 
-  const dateParams = resolveDateRange(datePreset);
+  const dateParams = useMemo(
+    () => resolveDateRange(datePreset, customRange),
+    [customRange, datePreset]
+  );
+
+  const filterKey = `${filter}|${search.trim()}|${dateParams.date_from ?? ''}|${dateParams.date_to ?? ''}`;
+  useEffect(() => {
+    setOffset(0);
+    setAccumulated([]);
+  }, [filterKey]);
+
   const query = usePurchases({
     status: filter,
     search: search.trim() || undefined,
     ...dateParams,
-    limit: 50,
+    limit: PAGE_SIZE,
+    offset,
   });
-  const items = query.data?.items ?? [];
+
+  useEffect(() => {
+    const items = query.data?.items;
+    if (!items) return;
+    if (offset === 0) {
+      setAccumulated(items);
+    } else if (items.length > 0) {
+      setAccumulated((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        const merged = [...prev];
+        for (const it of items) {
+          if (!seen.has(it.id)) merged.push(it);
+        }
+        return merged;
+      });
+    }
+  }, [offset, query.data?.items]);
+
+  const total = query.data?.total ?? accumulated.length;
+  const summary = query.data?.summary;
+  const hasMore = accumulated.length < total;
+
+  const handleLoadMore = useCallback(() => {
+    if (!hasMore || query.isFetching) return;
+    setOffset((prev) => prev + PAGE_SIZE);
+  }, [hasMore, query.isFetching]);
+
+  const handleExportCsv = async () => {
+    setExporting(true);
+    try {
+      const params: Record<string, string> = { type: 'purchases', format: 'csv' };
+      if (dateParams.date_from && dateParams.date_to) {
+        params.range = 'custom';
+        params.date_from = `${dateParams.date_from}T00:00:00`;
+        params.date_to = `${dateParams.date_to}T23:59:59`;
+      } else {
+        params.range = 'all';
+      }
+      const res = await httpClient.get<string>('/reports/export', {
+        params,
+        responseType: 'text',
+      });
+      await saveAndShareFile({
+        content: typeof res.data === 'string' ? res.data : JSON.stringify(res.data),
+        fileName: `bahihisab-purchases-${dateParams.date_from ?? 'all'}.csv`,
+        mimeType: 'text/csv',
+        dialogTitle: 'Export Purchases (CSV)',
+      });
+      toast.success('Purchases exported');
+    } catch {
+      toast.error('Export failed. Please try again.');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const renderItem = ({ item }: { item: Purchase }) => {
     const due = Number(item.due_amount ?? 0);
@@ -119,25 +207,15 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
               </View>
             )}
           </View>
-
-          {!isReturn && due > 0 && item.party_id ? (
+          {!isReturn && due > 0 && item.party_id && (
             <Pressable
-              onPress={(e) => {
-                e.stopPropagation();
-                onPaySupplier(item);
-              }}
-              className="min-h-9 items-center justify-center rounded-full bg-secondary px-4 active:opacity-80">
+              onPress={() => onPaySupplier(item)}
+              className="flex-row items-center gap-1 rounded-full bg-secondary px-3 py-1.5 active:opacity-80">
+              <Ionicons name="wallet-outline" size={14} color="#FFFFFF" />
               <Text size="c1" className="font-bold text-white">
-                Pay Now
+                Pay
               </Text>
             </Pressable>
-          ) : (
-            <View className="flex-row items-center gap-1">
-              <Text size="c1" variant="muted" className="font-semibold">
-                View Details
-              </Text>
-              <Ionicons name="chevron-forward" size={14} color={colors.mutedForeground} />
-            </View>
           )}
         </View>
       </Pressable>
@@ -147,25 +225,61 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
   return (
     <ScreenContainer>
       <Header
-        title="Supplier Bills"
+        title="Purchase Bills"
+        subtitle={
+          dateParams.date_from
+            ? formatDateRangeLabel(dateParams.date_from, dateParams.date_to, true)
+            : `${total} bills`
+        }
         onBackPress={onBack}
         rightActions={
-          <Pressable
-            onPress={onScanNewPurchase}
-            className="min-h-9 flex-row items-center gap-1 rounded-full bg-secondary px-3.5 active:opacity-80">
-            <Ionicons name="camera-outline" size={15} color={colors.highlight} />
-            <Text size="c1" className="font-bold text-white">
-              Scan Bill
-            </Text>
-          </Pressable>
+          <View className="flex-row items-center gap-2">
+            <Pressable
+              onPress={handleExportCsv}
+              disabled={exporting}
+              className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card active:opacity-70">
+              {exporting ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : (
+                <Ionicons name="download-outline" size={18} color={colors.primary} />
+              )}
+            </Pressable>
+            <Pressable
+              onPress={onScanNewPurchase}
+              className="flex-row items-center gap-1 rounded-full bg-secondary px-3.5 py-2 active:opacity-80">
+              <Ionicons name="scan-outline" size={16} color={colors.highlight} />
+              <Text size="c1" className="font-bold text-white">
+                Scan Bill
+              </Text>
+            </Pressable>
+          </View>
         }
       />
-      <AppContainer className="flex-1 pt-4">
-        <View className="mb-3 shrink-0 flex-row rounded-full border border-border bg-muted p-1">
+
+      <AppContainer className="flex-1 pt-3">
+        <Input
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Search supplier, phone, or bill #..."
+          leftIcon="search-outline"
+          rightIcon={search.length > 0 ? 'close-circle' : undefined}
+          onRightIconPress={search.length > 0 ? () => setSearch('') : undefined}
+          className="mb-2.5 min-h-12 rounded-full"
+        />
+
+        <DateRangeFilterChips
+          value={datePreset}
+          onChange={setDatePreset}
+          customRange={customRange}
+          onCustomRangeChange={setCustomRange}
+          className="mb-2.5"
+        />
+
+        <View className="mb-2.5 flex-row rounded-full border border-border bg-muted p-1">
           {(
             [
-              { key: 'all', label: 'All' },
-              { key: 'unpaid', label: 'Unpaid / Partial' },
+              { key: 'all', label: 'All Bills' },
+              { key: 'unpaid', label: 'Unpaid / Due' },
               { key: 'returns', label: 'Returns' },
             ] as const
           ).map((t) => {
@@ -174,12 +288,12 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
               <Pressable
                 key={t.key}
                 onPress={() => setFilter(t.key)}
-                className={`min-h-10 flex-1 items-center justify-center rounded-full ${
-                  active ? 'bg-secondary' : 'bg-transparent'
+                className={`min-h-9 flex-1 items-center justify-center rounded-full ${
+                  active ? 'bg-secondary' : ''
                 }`}>
                 <Text
                   size="c1"
-                  className={`font-bold ${active ? 'text-white' : 'text-muted-foreground'}`}>
+                  className={active ? 'font-bold text-white' : 'font-semibold text-muted-foreground'}>
                   {t.label}
                 </Text>
               </Pressable>
@@ -187,46 +301,78 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
           })}
         </View>
 
-        <View className="mb-2.5">
-          <Input
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Search supplier name or bill #..."
-            leftIcon="search-outline"
-            rightIcon={search.length > 0 ? 'close-circle' : undefined}
-            onRightIconPress={search.length > 0 ? () => setSearch('') : undefined}
-            className="min-h-12 rounded-full"
-          />
-        </View>
+        {summary && (
+          <View className="mb-3 flex-row items-center justify-between rounded-2xl border border-warning/30 bg-warning-soft px-3.5 py-2.5">
+            <View>
+              <Text size="c1" variant="muted">
+                {summary.count} Bills
+              </Text>
+              <MoneyText
+                amount={summary.total_amount}
+                size="p2"
+                className="font-bold text-foreground"
+              />
+            </View>
+            <View className="items-center">
+              <Text size="c1" variant="muted">
+                Paid
+              </Text>
+              <MoneyText amount={summary.paid_amount} size="c1" className="font-bold text-primary" />
+            </View>
+            <View className="items-end">
+              <Text size="c1" variant="muted">
+                Due
+              </Text>
+              <MoneyText
+                amount={summary.due_amount}
+                size="c1"
+                className="font-bold text-warning-dark"
+              />
+            </View>
+          </View>
+        )}
 
-        <DateRangeFilterChips value={datePreset} onChange={setDatePreset} className="mb-3" />
-
-        {query.isLoading ? (
-          <View className="flex-1 items-center justify-center">
-            <ActivityIndicator size="large" color={colors.primary} />
+        {query.isLoading && accumulated.length === 0 ? (
+          <View className="flex-1 items-center justify-center py-20">
+            <ActivityIndicator color={colors.primary} />
           </View>
         ) : (
           <FlatList
-            data={items}
+            data={accumulated}
             keyExtractor={(item) => item.id}
             renderItem={renderItem}
+            onEndReached={handleLoadMore}
+            onEndReachedThreshold={0.4}
             contentContainerStyle={normalScrollStyle}
-            showsVerticalScrollIndicator={false}
+            ListFooterComponent={
+              hasMore ? (
+                <View className="items-center py-4">
+                  <ActivityIndicator color={colors.primary} />
+                </View>
+              ) : accumulated.length > 0 ? (
+                <Text size="c1" variant="muted" className="py-3 text-center">
+                  Showing {accumulated.length} of {total} purchases
+                </Text>
+              ) : null
+            }
             refreshControl={
               <RefreshControl
-                refreshing={query.isRefetching}
-                onRefresh={() => void query.refetch()}
+                refreshing={query.isRefetching && offset === 0}
+                onRefresh={() => {
+                  setOffset(0);
+                  void query.refetch();
+                }}
+                colors={[colors.primary]}
                 tintColor={colors.primary}
               />
             }
             ListEmptyComponent={
               <EmptyState
                 icon="document-text-outline"
-                title="No purchase bills found"
-                description="Try changing the date filter or scan a supplier bill."
+                title="No purchase bills"
+                description="Try another date range or scan a supplier bill."
                 actionLabel="Scan Purchase Bill"
                 onAction={onScanNewPurchase}
-                className="mt-4"
               />
             }
           />

@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView, Switch, View } from 'react-native';
+import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/atoms/Button';
@@ -21,6 +21,7 @@ import { SettingsMenuGroup, type SettingsMenuItem } from '../components/Settings
 
 export type SettingsMenuTarget =
   | 'reports'
+  | 'analytics'
   | 'insights'
   | 'expenses'
   | 'sales_invoices'
@@ -85,6 +86,13 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
         subLabel: t('settings.menu.reports.subtitle'),
         icon: 'stats-chart-outline',
         onPress: () => onNavigate('reports'),
+      },
+      {
+        key: 'analytics',
+        label: t('settings.menu.analytics.title'),
+        subLabel: t('settings.menu.analytics.subtitle'),
+        icon: 'analytics-outline',
+        onPress: () => onNavigate('analytics'),
       },
       {
         key: 'insights',
@@ -280,7 +288,24 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
 
   return (
     <ScreenContainer>
-      <Header title={t('settings.title')} showBackButton={false} className="border-0 bg-card" />
+      <Header
+        title={t('settings.title')}
+        showBackButton={false}
+        className="border-0 bg-card"
+        rightActions={
+          <Pressable
+            onPress={() => setTheme(isDark ? 'light' : 'dark')}
+            hitSlop={8}
+            accessibilityLabel={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="h-10 w-10 items-center justify-center rounded-full border border-border bg-background active:opacity-75">
+            <Ionicons
+              name={isDark ? 'sunny-outline' : 'moon-outline'}
+              size={18}
+              color={isDark ? colors.highlight : colors.secondary}
+            />
+          </Pressable>
+        }
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}

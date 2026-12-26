@@ -54,6 +54,7 @@ export const posQueryKeys = {
     summary: (range: string) => ['pos', 'reports', 'summary', range] as const,
     topProducts: (range: string) => ['pos', 'reports', 'top-products', range] as const,
     gstSummary: (range: string) => ['pos', 'reports', 'gst-summary', range] as const,
+    timeline: (params?: Record<string, unknown>) => ['pos', 'reports', 'timeline', params ?? {}] as const,
     insights: ['pos', 'reports', 'insights'] as const,
   },
   subscriptions: {

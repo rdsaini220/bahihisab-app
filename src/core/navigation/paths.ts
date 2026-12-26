@@ -27,6 +27,7 @@ export const PATHS = {
   EXPENSES: '/(protected)/expenses' as const,
   REPORTS: {
     INSIGHTS: '/(protected)/reports/insights' as const,
+    ANALYTICS: '/(protected)/reports/analytics' as const,
   },
   BILLING: {
     SCAN: '/(protected)/billing/scan' as const,

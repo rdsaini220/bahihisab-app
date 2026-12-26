@@ -20,6 +20,14 @@ export interface CreatePurchasePayload {
   }>;
 }
 
+export interface PurchaseFilterSummary {
+  count: number;
+  total_amount: string;
+  paid_amount: string;
+  due_amount: string;
+  returns_total: string;
+}
+
 export function usePurchases(filters?: {
   status?: 'all' | 'unpaid' | 'returns';
   party_id?: string;
@@ -27,8 +35,13 @@ export function usePurchases(filters?: {
   date_from?: string;
   date_to?: string;
   limit?: number;
+  offset?: number;
 }) {
-  return useAppQuery<{ items: Purchase[]; total: number }>({
+  return useAppQuery<{
+    items: Purchase[];
+    total: number;
+    summary?: PurchaseFilterSummary | null;
+  }>({
     queryKey: posQueryKeys.purchases.list(filters),
     endpoint: '/purchases',
     apiOptions: { params: filters },

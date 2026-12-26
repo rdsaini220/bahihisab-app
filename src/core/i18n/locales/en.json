@@ -137,6 +137,7 @@
       "insights": { "title": "Smart Insights & Aging", "subtitle": "Top items, slow stock & credit aging" },
       "expenses": { "title": "Expenses & Galla Match", "subtitle": "Daily shop expenses & cash drawer close" },
       "sales_invoices": { "title": "Sales Invoices (All Bills)", "subtitle": "All sell bills, date filter, QR & PDF" },
+      "analytics": { "title": "Day-by-Day Analytics", "subtitle": "Sales vs Purchase charts & custom dates" },
       "estimates": { "title": "Estimates & Returns", "subtitle": "Quotes, convert to bill & returns" },
       "purchases": { "title": "Purchase History", "subtitle": "Supplier bills, dues & returns" },
       "notifications": { "title": "Notifications Center", "subtitle": "Due alerts, stock & system updates" },

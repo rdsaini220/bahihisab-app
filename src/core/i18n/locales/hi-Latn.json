@@ -137,6 +137,7 @@
       "insights": { "title": "Smart Insights & Aging", "subtitle": "Top items, slow stock aur Udhar aging" },
       "expenses": { "title": "Kharcha & Galla Match", "subtitle": "Roz ka kharcha aur galla milaan" },
       "sales_invoices": { "title": "Sales Bills (Sabhi)", "subtitle": "Sabhi sell bills, date filter, QR & PDF" },
+      "analytics": { "title": "Day-by-Day Analytics", "subtitle": "Sale vs Purchase chart aur custom date" },
       "estimates": { "title": "Estimates & Returns", "subtitle": "Quote, bill convert aur returns" },
       "purchases": { "title": "Purchase Bill List", "subtitle": "Supplier bills, dena baki aur returns" },
       "notifications": { "title": "Notifications Center", "subtitle": "Udhar due, stock aur system alerts" },

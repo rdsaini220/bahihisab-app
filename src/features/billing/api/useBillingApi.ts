@@ -2,9 +2,17 @@ import { posQueryKeys } from '@/core/constants/posQueryKeys';
 import { useAppMutation, useAppQuery } from '@/core/hooks/useAppQuery';
 import type { Invoice, PaymentMode, PaymentStatus, VehicleInfo, VehicleSuggestion } from '@/types/pos';
 
+export interface InvoiceFilterSummary {
+  count: number;
+  total_amount: string;
+  paid_amount: string;
+  due_amount: string;
+}
+
 export interface InvoiceListResponse {
   items: Invoice[];
   total: number;
+  summary?: InvoiceFilterSummary | null;
 }
 
 export interface CreateInvoicePayload {
@@ -40,6 +48,8 @@ export interface CreateInvoicePayload {
 export function useInvoices(filters?: {
   search?: string;
   doc_type?: 'bill' | 'estimate' | 'sales_return';
+  payment_status?: PaymentStatus;
+  payment_mode?: PaymentMode;
   party_id?: string;
   date_from?: string;
   date_to?: string;

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BarChart } from 'react-native-gifted-charts';
@@ -7,7 +7,6 @@ import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { toast } from '@/components/primitives/toast';
-import { Button } from '@/components/ui/atoms/Button';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -17,6 +16,7 @@ import { routes } from '@/core/navigation/routes';
 import { httpClient } from '@/core/lib/axios';
 import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
+import { formatCompactINR } from '@/core/utils/dateRange';
 import { saveAndShareFile } from '@/core/utils/fileExport';
 import {
   useGstSummary,
@@ -90,7 +90,22 @@ export const ReportsScreen: React.FC = () => {
 
   return (
     <ScreenContainer>
-      <Header title="Reports & Hisab" />
+      <Header
+        title="Reports & Hisab"
+        rightActions={
+          <Pressable
+            onPress={handleExportCsv}
+            disabled={exporting}
+            accessibilityLabel="Export Report CSV"
+            className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card active:opacity-70">
+            {exporting ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+              <Ionicons name="download-outline" size={18} color={colors.primary} />
+            )}
+          </Pressable>
+        }
+      />
 
       <ScrollView
         contentContainerStyle={tabScrollStyle}
@@ -200,6 +215,26 @@ export const ReportsScreen: React.FC = () => {
                   />
                 </View>
               </View>
+
+              {/* Day-by-Day Visual Analytics Hero Link */}
+              <Pressable
+                onPress={() => router.push(routes.reports.analytics)}
+                className="flex-row items-center justify-between rounded-2xl border border-primary/30 bg-emerald-soft px-4 py-3.5 active:opacity-80">
+                <View className="flex-row items-center gap-3">
+                  <View className="h-10 w-10 items-center justify-center rounded-xl bg-secondary">
+                    <Ionicons name="analytics-outline" size={20} color={colors.highlight} />
+                  </View>
+                  <View>
+                    <Text size="p2" className="font-bold text-secondary dark:text-primary">
+                      Day-by-Day Analytics
+                    </Text>
+                    <Text size="c1" variant="muted">
+                      Sales vs Purchase • Year / FY / Custom Range
+                    </Text>
+                  </View>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={colors.primary} />
+              </Pressable>
 
               {/* V2 Quick Links: Expenses & Galla + Smart Insights */}
               <View className="flex-row gap-3">
@@ -331,6 +366,8 @@ export const ReportsScreen: React.FC = () => {
                   noOfSections={3}
                   hideRules
                   yAxisThickness={0}
+                  yAxisLabelWidth={46}
+                  formatYLabel={(lbl) => formatCompactINR(lbl)}
                   xAxisThickness={1}
                   xAxisColor={colors.border}
                   xAxisLabelTextStyle={{
@@ -341,7 +378,7 @@ export const ReportsScreen: React.FC = () => {
                     color: isDark ? colors.dark.mutedForeground : colors.mutedForeground,
                     fontSize: 10,
                   }}
-                  height={130}
+                  height={140}
                 />
               </View>
 
@@ -402,15 +439,6 @@ export const ReportsScreen: React.FC = () => {
                   ))
                 )}
               </View>
-
-              <Button
-                label={exporting ? 'Exporting...' : 'Export Report (CSV)'}
-                variant="outline"
-                loading={exporting}
-                disabled={exporting}
-                onPress={handleExportCsv}
-                className="w-full"
-              />
             </>
           )}
         </AppContainer>

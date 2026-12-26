@@ -1,12 +1,15 @@
 import React from 'react';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { routes } from '@/core/navigation/routes';
 import { PurchaseHistoryScreen } from '@/features/purchases/screens/PurchaseHistoryScreen';
 
 export default function PurchasesIndexRoute() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ date_from?: string; date_to?: string }>();
   return (
     <PurchaseHistoryScreen
+      initialDateFrom={typeof params.date_from === 'string' ? params.date_from : undefined}
+      initialDateTo={typeof params.date_to === 'string' ? params.date_to : undefined}
       onBack={() => router.back()}
       onScanNewPurchase={() => router.push(routes.purchases.ocr())}
       onSelectPurchase={(purchaseId) => router.push(routes.purchases.detail(purchaseId))}

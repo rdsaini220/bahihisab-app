@@ -20,6 +20,9 @@ export default function SettingsTabRoute() {
       case 'reports':
         router.navigate(routes.tabs.reports);
         break;
+      case 'analytics':
+        router.push(routes.reports.analytics);
+        break;
       case 'insights':
         router.push(routes.reports.insights);
         break;
