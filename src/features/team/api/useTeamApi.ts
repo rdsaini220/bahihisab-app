@@ -4,6 +4,7 @@ import type { ShopMember, ShopRole } from '@/types/pos';
 
 export interface AddMemberPayload {
   mobile_number: string;
+  name?: string;
   role: ShopRole;
   permissions_json?: Record<string, boolean>;
 }

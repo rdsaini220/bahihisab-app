@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { toast } from '@/components/primitives/toast';
-import { Button } from '@/components/ui/atoms/Button';
 import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
+import { AmbientLeafGradient } from '@/components/ui/decorations/AmbientLeafGradient';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
@@ -23,9 +24,19 @@ import { cn } from '@/utils/cn';
 interface PlanPriceRow {
   id: string;
   duration_months: number;
+  base_price?: string;
+  discount_percent?: string;
   final_price: string;
   effective_monthly: string;
   gst_percent: string;
+}
+
+interface PlanFeatureRow {
+  code: string;
+  name: string;
+  value_type: string;
+  is_enabled: boolean;
+  limit_value?: number | null;
 }
 
 interface PlanRow {
@@ -34,6 +45,16 @@ interface PlanRow {
   name: string;
   description?: string | null;
   prices?: PlanPriceRow[];
+  features?: PlanFeatureRow[];
+}
+
+const DURATION_OPTIONS = [1, 3, 6, 9, 12];
+
+function formatFeatureLabel(f: PlanFeatureRow): string {
+  if (f.value_type === 'limit' && typeof f.limit_value === 'number') {
+    return f.limit_value < 0 ? `Unlimited ${f.name}` : `Up to ${f.limit_value} ${f.name}`;
+  }
+  return f.name;
 }
 
 export const SubscriptionScreen: React.FC = () => {
@@ -50,20 +71,24 @@ export const SubscriptionScreen: React.FC = () => {
   const [selectedPriceId, setSelectedPriceId] = useState<string | null>(null);
 
   const plans = (plansQuery.data ?? []) as unknown as PlanRow[];
+  const activePlanCode = String(meQuery.data?.plan_code ?? 'free').toLowerCase();
   const activePlanName = String(meQuery.data?.plan_name ?? meQuery.data?.plan_code ?? 'Free');
   const billsUsed = Number(meQuery.data?.monthly_bills_used ?? 0);
   const billsLimit = meQuery.data?.monthly_bills_limit as number | null | undefined;
   const quotaPct = billsLimit && billsLimit > 0 ? Math.min(100, (billsUsed / billsLimit) * 100) : 0;
-  const DURATION_OPTIONS = [0, 1, 3, 6, 9, 12];
+
   const firstPaidPriceId = plans
     .flatMap((p) => p.prices ?? [])
-    .find((pr) => pr.duration_months > 0)?.id;
+    .find((pr) => pr.duration_months === selectedDuration && Number(pr.final_price) > 0)?.id ??
+    plans.flatMap((p) => p.prices ?? []).find((pr) => pr.duration_months > 0)?.id;
+
+  const dividerColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
 
   const handleApplyCoupon = async () => {
     const clean = couponCode.trim().toUpperCase();
     if (!clean) return;
     if (!firstPaidPriceId) {
-      toast.info('Select or wait for plans to load first.');
+      toast.info('Please wait for plans to load first.');
       return;
     }
     setCouponStatus(null);
@@ -74,7 +99,7 @@ export const SubscriptionScreen: React.FC = () => {
       });
       const discount = res.discount_amount ?? res.discount_value ?? '';
       setCouponStatus(
-        discount ? `Coupon ${clean} applied (Save ₹${String(discount)})` : `Coupon ${clean} valid!`
+        discount ? `Coupon ${clean} applied — save ₹${String(discount)}` : `Coupon ${clean} applied`
       );
       toast.success('Coupon applied');
     } catch {
@@ -97,6 +122,8 @@ export const SubscriptionScreen: React.FC = () => {
     }
   };
 
+  const canApplyCoupon = couponCode.trim().length > 0 && !validateCoupon.isPending;
+
   return (
     <ScreenContainer>
       <Header title="Subscription & Plan" showBackButton />
@@ -114,44 +141,51 @@ export const SubscriptionScreen: React.FC = () => {
             tintColor={isDark ? colors.white : colors.primary}
           />
         }>
-        <AppContainer className="gap-5 pt-3">
-          {/* Current Plan Banner + Live Quota Bar */}
-          <View className="rounded-3xl bg-secondary p-5">
+        <AppContainer className="gap-4 pt-3">
+          {/* Active Plan Hero Card — signature deep-forest gradient */}
+          <View className="relative overflow-hidden rounded-2xl border border-secondary bg-secondary p-4">
+            <AmbientLeafGradient variant="forest" />
             <View className="flex-row items-center justify-between">
               <View>
-                <Text size="c1" className="text-highlight">
+                <Text size="c1" className="font-semibold text-white/75">
                   Active Plan
                 </Text>
-                <Text size="h3" className="mt-1 font-bold text-white">
+                <Text size="h2" className="mt-0.5 font-bold text-white">
                   {activePlanName}
                 </Text>
               </View>
-              {typeof billsLimit === 'number' && billsLimit > 0 && (
-                <View className="rounded-full bg-white/15 px-3 py-1">
-                  <Text size="c1" className="font-bold text-highlight tabular-nums">
+              {typeof billsLimit === 'number' && billsLimit > 0 ? (
+                <View className="rounded-full border border-white/15 bg-white/10 px-3 py-1">
+                  <Text
+                    size="c1"
+                    className="font-bold text-highlight"
+                    style={{ fontVariant: ['tabular-nums'] }}>
                     {billsUsed} / {billsLimit} bills
+                  </Text>
+                </View>
+              ) : (
+                <View className="rounded-full border border-white/15 bg-white/10 px-3 py-1">
+                  <Text size="c1" className="font-bold text-highlight">
+                    Active
                   </Text>
                 </View>
               )}
             </View>
             {typeof billsLimit === 'number' && billsLimit > 0 && (
-              <View className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/20">
+              <View className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/15">
                 <View
                   className="h-full rounded-full bg-highlight"
                   style={{ width: `${quotaPct}%` }}
                 />
               </View>
             )}
-            <Text size="c1" className="mt-2 text-white/75">
-              Your bills &amp; stock data are never deleted on plan expiry.
+            <Text size="c1" className="mt-2.5 text-white/75">
+              Your bills, customers &amp; stock data are always safe.
             </Text>
           </View>
 
-          {/* V2 Duration Selector Pills (Free / 1M / 3M / 6M / 9M / 12M) */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 8 }}>
+          {/* Clean Segmented Billing Cycle Selector */}
+          <View className="flex-row rounded-xl border border-border/80 bg-muted p-1">
             {DURATION_OPTIONS.map((m) => {
               const active = selectedDuration === m;
               return (
@@ -159,25 +193,25 @@ export const SubscriptionScreen: React.FC = () => {
                   key={m}
                   onPress={() => setSelectedDuration(m)}
                   className={cn(
-                    'min-h-10 items-center justify-center rounded-full border px-4',
-                    active ? 'border-secondary bg-secondary' : 'border-border bg-card'
+                    'min-h-10 flex-1 items-center justify-center rounded-lg active:opacity-80',
+                    active ? 'bg-secondary' : 'bg-transparent'
                   )}>
                   <Text
                     size="c1"
-                    className={cn('font-bold', active ? 'text-white' : 'text-foreground')}>
-                    {m === 0 ? 'Free' : `${m}M`}
+                    className={cn(
+                      'font-bold',
+                      active ? 'text-highlight' : 'text-muted-foreground'
+                    )}>
+                    {m}M
                   </Text>
                 </Pressable>
               );
             })}
-          </ScrollView>
+          </View>
 
-          {/* Optional Coupon with Live Validation */}
+          {/* Compact Promo Coupon Input */}
           <View className="gap-1.5">
-            <Text size="l1" className="font-semibold text-foreground">
-              Promo Coupon (Optional)
-            </Text>
-            <View className="flex-row items-center gap-2">
+            <View className="flex-row items-stretch gap-2">
               <View className="flex-1">
                 <Input
                   value={couponCode}
@@ -186,26 +220,36 @@ export const SubscriptionScreen: React.FC = () => {
                     setCouponStatus(null);
                   }}
                   autoCapitalize="characters"
-                  placeholder="Enter coupon code"
-                  className="min-h-12"
+                  leftIcon="pricetag-outline"
+                  placeholder="Promo coupon code"
+                  className="h-13 rounded-xl bg-muted/40"
                 />
               </View>
               <Pressable
                 onPress={() => void handleApplyCoupon()}
-                disabled={!couponCode.trim() || validateCoupon.isPending}
-                className={`min-h-12 items-center justify-center rounded-2xl bg-secondary px-4 active:opacity-80 ${
-                  !couponCode.trim() ? 'opacity-50' : ''
-                }`}>
-                <Text size="c1" className="font-bold text-highlight">
+                disabled={!canApplyCoupon}
+                className={cn(
+                  'h-13 items-center justify-center rounded-xl px-5 active:opacity-80',
+                  canApplyCoupon ? 'bg-secondary' : 'border border-border bg-muted'
+                )}>
+                <Text
+                  size="l1"
+                  className={cn(
+                    'font-bold',
+                    canApplyCoupon ? 'text-highlight' : 'text-muted-foreground'
+                  )}>
                   {validateCoupon.isPending ? '...' : 'Apply'}
                 </Text>
               </Pressable>
             </View>
-            {couponStatus && (
-              <Text size="c1" className="font-semibold text-success-dark">
-                ✓ {couponStatus}
-              </Text>
-            )}
+            {couponStatus ? (
+              <View className="ml-1 flex-row items-center gap-1">
+                <Ionicons name="checkmark-circle" size={14} color={colors.primary} />
+                <Text size="c1" variant="primary" className="font-semibold">
+                  {couponStatus}
+                </Text>
+              </View>
+            ) : null}
           </View>
 
           {plansQuery.isLoading ? (
@@ -219,62 +263,158 @@ export const SubscriptionScreen: React.FC = () => {
               onAction={() => plansQuery.refetch()}
             />
           ) : (
-            plans.map((plan) => (
-              <View key={plan.id} className="gap-3 rounded-2xl border border-border bg-card p-4">
-                <View>
-                  <Text size="s2" className="font-bold text-foreground">
-                    {plan.name}
-                  </Text>
-                  {plan.description && (
-                    <Text size="c1" variant="muted" className="mt-0.5">
-                      {plan.description}
-                    </Text>
-                  )}
-                </View>
+            plans.map((plan) => {
+              const code = plan.code.toLowerCase();
+              const isFree = code === 'free';
+              const isPro = code === 'pro';
+              const isCurrent = activePlanCode === code;
+              const priceRow = isFree
+                ? (plan.prices ?? []).find((pr) => pr.duration_months === 0)
+                : (plan.prices ?? []).find((pr) => pr.duration_months === selectedDuration);
+              const isBuying = Boolean(priceRow && checkout.isPending && selectedPriceId === priceRow.id);
+              const discountPct = Number(priceRow?.discount_percent ?? 0);
+              const gstNum = Number(priceRow?.gst_percent ?? 18);
+              const enabledFeatures = (plan.features ?? []).filter((f) => f.is_enabled).slice(0, 4);
 
-                <View className="gap-2">
-                  {(plan.prices ?? [])
-                    .filter((pr) =>
-                      selectedDuration === 0
-                        ? pr.duration_months === 0
-                        : pr.duration_months === selectedDuration
-                    )
-                    .map((pr) => {
-                      const isBuying = checkout.isPending && selectedPriceId === pr.id;
-                      return (
-                        <View
-                          key={pr.id}
-                          className={cn(
-                            'flex-row items-center justify-between rounded-xl border border-border bg-muted p-3'
-                          )}>
-                          <View>
-                            <Text
-                              size="p2"
-                              className="font-bold text-foreground"
-                              style={{ fontVariant: ['tabular-nums'] }}>
-                              {pr.duration_months} Month{pr.duration_months > 1 ? 's' : ''}
+              return (
+                <View
+                  key={plan.id}
+                  className={cn(
+                    'overflow-hidden rounded-2xl bg-card p-4',
+                    isPro ? 'border-2 border-primary' : 'border border-border/80'
+                  )}>
+                  {/* Header Row: Name + Highlight Pill */}
+                  <View className="flex-row items-start justify-between gap-2">
+                    <View className="min-w-0 flex-1">
+                      <View className="flex-row items-center gap-2">
+                        <Text size="s1" className="font-bold text-foreground">
+                          {plan.name}
+                        </Text>
+                        {isPro ? (
+                          <View className="rounded-full bg-primary px-2.5 py-0.5">
+                            <Text size="c1" className="font-bold text-white">
+                              Popular
                             </Text>
-                            <View className="flex-row items-center gap-1">
-                              <MoneyText amount={pr.final_price} size="c1" variant="muted" />
-                              <Text size="c1" variant="muted">
-                                + {pr.gst_percent}% GST
-                              </Text>
-                            </View>
                           </View>
-                          <Button
-                            label="Choose"
-                            className="h-10 px-4"
-                            loading={isBuying}
-                            disabled={checkout.isPending}
-                            onPress={() => void handleCheckout(pr.id)}
-                          />
+                        ) : null}
+                      </View>
+                      {plan.description ? (
+                        <Text size="c1" variant="muted" className="mt-0.5">
+                          {plan.description}
+                        </Text>
+                      ) : null}
+                    </View>
+
+                    {isCurrent ? (
+                      <View className="rounded-full border border-primary/25 bg-emerald-soft px-2.5 py-0.5">
+                        <Text size="c1" variant="primary" className="font-bold">
+                          Current
+                        </Text>
+                      </View>
+                    ) : discountPct > 0 ? (
+                      <View className="rounded-full bg-highlight/25 px-2.5 py-0.5">
+                        <Text size="c1" className="font-bold text-secondary dark:text-highlight">
+                          Save {Math.round(discountPct)}%
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+
+                  {/* Crisp Direct Price Row */}
+                  <View className="mt-3 flex-row items-baseline gap-1.5">
+                    {isFree ? (
+                      <>
+                        <Text size="h2" className="font-bold text-foreground">
+                          ₹0
+                        </Text>
+                        <Text size="c1" variant="muted">
+                          forever
+                        </Text>
+                      </>
+                    ) : priceRow ? (
+                      <>
+                        <MoneyText
+                          amount={priceRow.final_price}
+                          size="h2"
+                          decimals={0}
+                          className="font-bold text-foreground"
+                        />
+                        <Text size="c1" variant="muted">
+                          / {priceRow.duration_months} mo
+                        </Text>
+                        {Number(priceRow.effective_monthly) > 0 ? (
+                          <Text size="c1" variant="primary" className="ml-auto font-semibold">
+                            ~₹{Math.round(Number(priceRow.effective_monthly))}/mo
+                          </Text>
+                        ) : null}
+                      </>
+                    ) : null}
+                  </View>
+                  {!isFree && priceRow ? (
+                    <Text size="c1" variant="muted" className="mt-0.5">
+                      + {gstNum}% GST • Billed for {priceRow.duration_months} month{priceRow.duration_months > 1 ? 's' : ''}
+                    </Text>
+                  ) : null}
+
+                  {/* Real API Plan Features */}
+                  {enabledFeatures.length > 0 ? (
+                    <View
+                      className="mt-3 gap-1.5 pt-3"
+                      style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: dividerColor }}>
+                      {enabledFeatures.map((feat) => (
+                        <View key={feat.code} className="flex-row items-center gap-2">
+                          <Ionicons name="checkmark-circle" size={15} color={colors.primary} />
+                          <Text size="c1" className="flex-1 text-foreground">
+                            {formatFeatureLabel(feat)}
+                          </Text>
                         </View>
-                      );
-                    })}
+                      ))}
+                    </View>
+                  ) : null}
+
+                  {/* Action CTA */}
+                  {isCurrent ? (
+                    <View className="mt-3.5 min-h-11 items-center justify-center rounded-xl border border-border bg-muted">
+                      <Text size="l1" variant="muted" className="font-bold">
+                        Your Current Plan
+                      </Text>
+                    </View>
+                  ) : priceRow && !isFree ? (
+                    <Pressable
+                      onPress={() => void handleCheckout(priceRow.id)}
+                      disabled={checkout.isPending}
+                      className={cn(
+                        'mt-3.5 min-h-11 flex-row items-center justify-center gap-1.5 rounded-xl px-4 active:opacity-85',
+                        isPro ? 'bg-secondary' : 'bg-primary'
+                      )}>
+                      {isBuying ? (
+                        <ActivityIndicator size="small" color={isPro ? colors.highlight : '#FFFFFF'} />
+                      ) : (
+                        <>
+                          <Text size="l1" className="font-bold text-white">
+                            Choose {plan.name}
+                          </Text>
+                          <Ionicons
+                            name="arrow-forward"
+                            size={15}
+                            color={isPro ? colors.highlight : '#FFFFFF'}
+                          />
+                        </>
+                      )}
+                    </Pressable>
+                  ) : null}
                 </View>
-              </View>
-            ))
+              );
+            })
           )}
+
+          {/* Reassurance Footer */}
+          <View className="flex-row items-center justify-center gap-1.5 pb-2">
+            <Ionicons name="shield-checkmark-outline" size={14} color={colors.primary} />
+            <Text size="c1" variant="muted" className="font-medium">
+              GST invoice included • Zero data loss on expiry
+            </Text>
+          </View>
         </AppContainer>
       </ScrollView>
     </ScreenContainer>

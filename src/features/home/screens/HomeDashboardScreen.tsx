@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useMemo } from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { SyncStatusPill, type SyncPillStatus } from '@/components/pos/SyncStatusPill';
@@ -14,6 +14,7 @@ import { useOfflineQueueStore } from '@/core/store/offlineQueue.store';
 import { useShopSession } from '@/core/providers/ShopProvider';
 import { useShopStore } from '@/core/store/shop.store';
 import { ShopLogoAvatar } from '@/features/shop/components/ShopLogoAvatar';
+import { AmbientLeafGradient } from '@/components/ui/decorations/AmbientLeafGradient';
 import { runPosSync } from '@/core/sync/syncEngine';
 import { useInvoices } from '@/features/billing/api/useBillingApi';
 import { useSalesSummary } from '@/features/reports/api/useReportsApi';
@@ -62,9 +63,9 @@ const RecentBillRow = memo<{ invoice: Invoice; onPress: (id: string) => void }>(
             'rounded-full px-2.5 py-0.5',
             invoice.payment_status === 'paid'
               ? 'bg-emerald-soft'
-              : invoice.payment_mode === 'udhar'
+              : invoice.payment_mode === 'udhar' || invoice.payment_status === 'partial'
                 ? 'bg-warning-soft'
-                : 'bg-card'
+                : 'border border-border/70 bg-muted'
           )}>
           <Text
             size="c1"
@@ -72,9 +73,9 @@ const RecentBillRow = memo<{ invoice: Invoice; onPress: (id: string) => void }>(
               'font-bold uppercase',
               invoice.payment_status === 'paid'
                 ? 'text-primary'
-                : invoice.payment_mode === 'udhar'
+                : invoice.payment_mode === 'udhar' || invoice.payment_status === 'partial'
                   ? 'text-warning-dark'
-                  : 'text-foreground'
+                  : 'text-muted-foreground'
             )}>
             {invoice.payment_mode === 'upi' && invoice.payment_status === 'paid'
               ? 'UPI Paid'
@@ -211,23 +212,37 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
             </View>
           </View>
 
-          {/* Hero Sales Card (#07382D + #A3E635 accents, crisp Stitch v2 radius) */}
-          <View className="rounded-2xl bg-secondary p-4">
+          {/* Hero Sales Summary Card — signature deep forest emerald + subtle glow orb & leaf silhouette */}
+          <View className="relative overflow-hidden rounded-2xl border border-secondary bg-secondary p-4">
+            <AmbientLeafGradient variant="forest" />
+
             <View className="flex-row items-center justify-between">
-              <Text size="c1" className="font-medium text-white/80">
-                {t.home.todaysSales}
-              </Text>
-              <Text size="c1" className="font-bold text-highlight">
-                {todayLabel}
-              </Text>
+              <View className="flex-row items-center gap-2">
+                <View className="h-7 w-7 items-center justify-center rounded-full bg-white/10">
+                  <Ionicons name="trending-up-outline" size={15} color={colors.highlight} />
+                </View>
+                <Text size="c1" className="font-semibold text-white/80">
+                  {t.home.todaysSales}
+                </Text>
+              </View>
+
+              <View className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5">
+                <Text size="c1" className="font-bold text-highlight">
+                  {todayLabel}
+                </Text>
+              </View>
             </View>
+
             <MoneyText
               amount={summaryQuery.data?.net_sales ?? '0.00'}
               size="h1"
-              className="mt-1 font-bold text-white"
+              className="mt-2 font-bold tracking-tight text-white"
             />
 
-            <View className="mt-3.5 flex-row items-center border-t border-white/15 pt-3">
+            {/* Compact single-row Bills | UPI | Cash strip with crisp 1px hairline dividers */}
+            <View
+              className="mt-3.5 flex-row items-center pt-3"
+              style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.22)' }}>
               <View className="flex-1 flex-row items-center gap-1">
                 <Text size="c1" className="text-white/75">
                   Bills:
@@ -239,7 +254,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
                   {summaryQuery.data?.bill_count ?? 0}
                 </Text>
               </View>
-              <View className="mx-2 h-3.5 w-px bg-white/20" />
+              <View className="mx-2 h-3.5" style={{ width: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.22)' }} />
               <View className="flex-1 flex-row items-center justify-center gap-1">
                 <Text size="c1" className="text-white/75">
                   UPI:
@@ -251,7 +266,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
                   className="font-bold text-highlight"
                 />
               </View>
-              <View className="mx-2 h-3.5 w-px bg-white/20" />
+              <View className="mx-2 h-3.5" style={{ width: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.22)' }} />
               <View className="flex-1 flex-row items-center justify-end gap-1">
                 <Text size="c1" className="text-white/75">
                   Cash:
@@ -266,27 +281,33 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
             </View>
           </View>
 
-          {/* Alert Strip (High-contrast soft pills outside hero card) */}
+          {/* Alert Strip (Actionable soft pills with border & chevron) */}
           {(expiringCount > 0 || lowStockCount > 0) && (
             <View className="flex-row flex-wrap gap-2">
               {expiringCount > 0 && (
                 <Pressable
                   onPress={() => onQuickAction('alerts')}
-                  className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-error-soft px-3 py-2 active:opacity-75">
-                  <Ionicons name="time-outline" size={16} color={colors.errorDark} />
-                  <Text size="c1" className="font-bold text-error-dark">
-                    {expiringCount} Expiring Soon
-                  </Text>
+                  className="min-h-10 flex-1 flex-row items-center justify-between rounded-xl border border-error/25 bg-error-soft px-3.5 py-2 active:opacity-75">
+                  <View className="flex-row items-center gap-1.5">
+                    <Ionicons name="time-outline" size={16} color={colors.errorDark} />
+                    <Text size="c1" className="font-bold text-error-dark">
+                      {expiringCount} Expiring Soon
+                    </Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={15} color={colors.errorDark} />
                 </Pressable>
               )}
               {lowStockCount > 0 && (
                 <Pressable
                   onPress={() => onQuickAction('alerts')}
-                  className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-warning-soft px-3 py-2 active:opacity-75">
-                  <Ionicons name="alert-circle-outline" size={16} color={colors.warningDark} />
-                  <Text size="c1" className="font-bold text-warning-dark">
-                    {lowStockCount} Low Stock
-                  </Text>
+                  className="min-h-10 flex-1 flex-row items-center justify-between rounded-xl border border-warning/40 bg-warning-soft px-3.5 py-2 active:opacity-75">
+                  <View className="flex-row items-center gap-1.5">
+                    <Ionicons name="alert-circle-outline" size={16} color={colors.warningDark} />
+                    <Text size="c1" className="font-bold text-warning-dark">
+                      {lowStockCount} Low Stock
+                    </Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={15} color={colors.warningDark} />
                 </Pressable>
               )}
             </View>

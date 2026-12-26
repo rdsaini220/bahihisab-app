@@ -146,6 +146,7 @@ export interface ShopMember {
   status: string;
   permissions_json: Partial<ShopPermissions>;
   effective_permissions: ShopPermissions;
+  is_new_account?: boolean;
   created_at?: string | null;
 }
 

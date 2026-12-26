@@ -11,6 +11,7 @@ import { useShopSession } from '@/core/providers/ShopProvider';
 import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
 import { ShopLogoAvatar } from '@/features/shop/components/ShopLogoAvatar';
+import { AmbientLeafGradient } from '@/components/ui/decorations/AmbientLeafGradient';
 
 type SettingsMenuTarget =
   | 'reports'
@@ -74,10 +75,11 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
 
       <ScrollView contentContainerStyle={tabScrollStyle}>
         <AppContainer className="gap-4 pt-4">
-          {/* Active Shop Card with 1-tap Switcher & Profile Edit */}
+          {/* Active Shop Card with unified BahiPen gradient wash + subtle leaf artwork */}
           <Pressable
             onPress={openSwitcher}
-            className="flex-row items-center gap-3 rounded-2xl border border-border bg-card p-4 active:opacity-80">
+            className="relative flex-row items-center gap-3 overflow-hidden rounded-2xl border border-border/60 bg-card p-4 active:opacity-80">
+            <AmbientLeafGradient variant="card" />
             <ShopLogoAvatar name={activeShop?.name ?? BRAND_CONFIG.name} logoUrl={activeShop?.logo_url} size={48} />
             <View className="min-w-0 flex-1">
               <View className="flex-row items-center gap-1">

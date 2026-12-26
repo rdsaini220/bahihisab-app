@@ -19,6 +19,7 @@ export const BRAND_CONFIG = {
   supportEmail: 'support@bahihisab.com',
   privacyUrl: 'https://bahihisab.com/privacy',
   termsUrl: 'https://bahihisab.com/terms',
+  downloadUrl: 'https://bahihisab.com/download',
   invoicePreviewBaseUrl: 'https://bahihisab.com/i',
   downloadsFolder: 'BahiHisab',
   futureIntegrationName: 'BahiPen',

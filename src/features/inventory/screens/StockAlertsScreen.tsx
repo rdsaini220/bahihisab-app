@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
-import { Button } from '@/components/ui/atoms/Button';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -28,11 +28,23 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
   const { colors, isDark } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
   const [tab, setTab] = useState<AlertTab>('expiring');
+  const didAutoSelectTab = useRef(false);
   const query = useInventoryAlerts();
 
   const expiring = query.data?.expiring_soon ?? [];
   const outOfStock = query.data?.out_of_stock ?? [];
   const lowStock = query.data?.low_stock ?? [];
+
+  // Open on the first non-empty alert tab once data arrives
+  useEffect(() => {
+    if (didAutoSelectTab.current || !query.data) return;
+    didAutoSelectTab.current = true;
+    if (expiring.length > 0) setTab('expiring');
+    else if (outOfStock.length > 0) setTab('out_of_stock');
+    else if (lowStock.length > 0) setTab('low_stock');
+  }, [expiring.length, lowStock.length, outOfStock.length, query.data]);
+
+  const dividerColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
 
   const tabs: Array<{ key: AlertTab; label: string; count: number }> = [
     { key: 'expiring', label: 'Expiring', count: expiring.length },
@@ -40,60 +52,88 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
     { key: 'low_stock', label: 'Low', count: lowStock.length },
   ];
 
-  const renderProductCard = (p: Product, tone: 'error' | 'warning') => (
-    <View
-      key={p.id}
-      className="mb-3 rounded-2xl border border-border bg-card p-4">
-      <View className="flex-row items-start justify-between gap-2">
-        <View className="min-w-0 flex-1">
-          <Text size="p2" numberOfLines={1} className="font-bold text-foreground">
-            {p.name}
-          </Text>
-          <Text size="c1" variant="muted" className="mt-0.5">
-            {p.barcode || 'No barcode'} • Unit: {p.unit}
-          </Text>
-        </View>
-        <View
-          className={cn(
-            'rounded-full px-2.5 py-0.5',
-            tone === 'error' ? 'bg-error-soft' : 'bg-warning-soft'
-          )}>
-          <Text
-            size="c1"
-            className={cn('font-bold', tone === 'error' ? 'text-error-dark' : 'text-warning-dark')}
-            style={{ fontVariant: ['tabular-nums'] }}>
-            {formatQty(p.stock_qty)} {p.unit}
-          </Text>
-        </View>
-      </View>
+  const renderProductCard = (p: Product, tone: 'error' | 'warning') => {
+    const isError = tone === 'error';
+    return (
+      <View key={p.id} className="mb-2.5 rounded-2xl border border-border/80 bg-card p-3.5">
+        <View className="flex-row items-center gap-3">
+          <View
+            className={cn(
+              'h-10 w-10 shrink-0 items-center justify-center rounded-xl',
+              isError ? 'bg-error-soft' : 'bg-warning-soft'
+            )}>
+            <Ionicons
+              name={isError ? 'cube-outline' : 'alert-circle-outline'}
+              size={20}
+              color={isError ? colors.errorDark : colors.warningDark}
+            />
+          </View>
 
-      <View className="mt-3 flex-row gap-2">
-        <Button
-          variant="outline"
-          label="Restock"
-          className="h-11 flex-1 px-3"
-          onPress={() => onRestock(p.id)}
-        />
-        {tone === 'warning' && (
-          <Button
-            variant="danger"
-            label="Move to Waste"
-            className="h-11 flex-1 px-3"
-            onPress={() =>
-              onMoveToWaste({ id: p.id, name: p.name, unitCost: p.purchase_price })
-            }
-          />
-        )}
+          <View className="min-w-0 flex-1">
+            <Text size="p2" numberOfLines={1} className="font-bold text-foreground">
+              {p.name}
+            </Text>
+            <Text
+              size="c1"
+              variant="muted"
+              numberOfLines={1}
+              className="mt-0.5"
+              style={{ fontVariant: ['tabular-nums'] }}>
+              {p.barcode || 'No barcode'}
+            </Text>
+          </View>
+
+          <View
+            className={cn(
+              'shrink-0 rounded-full border px-2.5 py-1',
+              isError
+                ? 'border-error/25 bg-error-soft'
+                : 'border-warning/35 bg-warning-soft'
+            )}>
+            <Text
+              size="c1"
+              className={cn('font-bold', isError ? 'text-error-dark' : 'text-warning-dark')}
+              style={{ fontVariant: ['tabular-nums'] }}>
+              {formatQty(p.stock_qty)} {p.unit}
+            </Text>
+          </View>
+        </View>
+
+        <View
+          className="mt-3 flex-row gap-2 pt-2.5"
+          style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: dividerColor }}>
+          <Pressable
+            onPress={() => onRestock(p.id)}
+            className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-secondary px-3 active:opacity-85">
+            <Ionicons name="add-circle-outline" size={16} color={colors.highlight} />
+            <Text size="l1" className="font-bold text-white">
+              Restock
+            </Text>
+          </Pressable>
+
+          {!isError && (
+            <Pressable
+              onPress={() =>
+                onMoveToWaste({ id: p.id, name: p.name, unitCost: p.purchase_price })
+              }
+              className="min-h-10 flex-row items-center justify-center gap-1.5 rounded-xl border border-error/25 bg-error-soft px-3.5 active:opacity-75">
+              <Ionicons name="trash-outline" size={15} color={colors.errorDark} />
+              <Text size="l1" className="font-semibold text-error-dark">
+                Waste
+              </Text>
+            </Pressable>
+          )}
+        </View>
       </View>
-    </View>
-  );
+    );
+  };
 
   return (
     <ScreenContainer>
       <Header title="Stock Alerts" showBackButton />
 
-      <AppContainer className="pb-2 pt-4">
-        <View className="flex-row rounded-2xl border border-border bg-muted p-1">
+      <AppContainer className="pb-2 pt-3">
+        <View className="flex-row rounded-xl border border-border/80 bg-muted p-1">
           {tabs.map((t) => {
             const active = tab === t.key;
             return (
@@ -101,7 +141,7 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
                 key={t.key}
                 onPress={() => setTab(t.key)}
                 className={cn(
-                  'min-h-10 flex-1 flex-row items-center justify-center gap-1 rounded-xl active:opacity-80',
+                  'min-h-10 flex-1 flex-row items-center justify-center gap-1 rounded-lg active:opacity-80',
                   active ? 'bg-secondary' : 'bg-transparent'
                 )}>
                 <Text
@@ -156,18 +196,24 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
               expiring.map((row, idx) => (
                 <View
                   key={String(row.batch_id ?? row.id ?? idx)}
-                  className="mb-3 rounded-2xl border border-border bg-card p-4">
-                  <Text size="p2" className="font-bold text-foreground">
-                    {String(row.product_name ?? 'Batch Item')}
-                  </Text>
-                  <Text size="c1" variant="muted" className="mt-0.5">
-                    Batch: {String(row.batch_number ?? '—')} • Expiry: {String(row.expiry_date ?? '—')}
-                  </Text>
-                  <View className="mt-3 flex-row gap-2">
-                    <Button
-                      variant="danger"
-                      label="Move to Waste"
-                      className="h-11 flex-1 px-3"
+                  className="mb-2.5 rounded-2xl border border-border/80 bg-card p-3.5">
+                  <View className="flex-row items-center gap-3">
+                    <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-error-soft">
+                      <Ionicons name="time-outline" size={20} color={colors.errorDark} />
+                    </View>
+                    <View className="min-w-0 flex-1">
+                      <Text size="p2" numberOfLines={1} className="font-bold text-foreground">
+                        {String(row.product_name ?? 'Batch Item')}
+                      </Text>
+                      <Text size="c1" variant="muted" numberOfLines={1} className="mt-0.5">
+                        Batch: {String(row.batch_number ?? '—')} • Exp: {String(row.expiry_date ?? '—')}
+                      </Text>
+                    </View>
+                  </View>
+                  <View
+                    className="mt-3 flex-row justify-end pt-2.5"
+                    style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: dividerColor }}>
+                    <Pressable
                       onPress={() =>
                         onMoveToWaste({
                           id: String(row.product_id ?? ''),
@@ -175,7 +221,12 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
                           unitCost: String(row.purchase_price ?? '0.00'),
                         })
                       }
-                    />
+                      className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-error/25 bg-error-soft px-3 active:opacity-75">
+                      <Ionicons name="trash-outline" size={15} color={colors.errorDark} />
+                      <Text size="l1" className="font-semibold text-error-dark">
+                        Move to Waste
+                      </Text>
+                    </Pressable>
                   </View>
                 </View>
               ))

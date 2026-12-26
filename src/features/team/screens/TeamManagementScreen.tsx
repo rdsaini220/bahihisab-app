@@ -11,14 +11,21 @@ import { KeyboardSheet } from '@/components/ui/modals/KeyboardSheet';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { BRAND_CONFIG } from '@/core/config/brand';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
+import { useShopSession } from '@/core/providers/ShopProvider';
+import { INDIAN_MOBILE_REGEX } from '@/features/auth/schemas/phoneAuth.schema';
 import {
   useAddShopMember,
   useRemoveShopMember,
   useShopMembers,
   useUpdateShopMember,
 } from '@/features/team/api/useTeamApi';
+import {
+  openStaffWhatsAppInvite,
+  shareStaffInviteText,
+} from '@/features/team/utils/staffInvite';
 import type { ShopMember, ShopRole } from '@/types/pos';
 import { cn } from '@/utils/cn';
 
@@ -39,34 +46,76 @@ const PERMISSION_KEYS: Array<{ key: string; label: string }> = [
 export const TeamManagementScreen: React.FC = () => {
   const { colors, isDark } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
+  const { activeShop } = useShopSession();
+  const shopName = activeShop?.name ?? BRAND_CONFIG.name;
+
   const query = useShopMembers();
   const addMember = useAddShopMember();
   const updateMember = useUpdateShopMember();
   const removeMember = useRemoveShopMember();
 
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [staffName, setStaffName] = useState('');
   const [phone, setPhone] = useState('');
   const [role, setRole] = useState<Exclude<ShopRole, 'owner'>>('cashier');
 
+  const [invitedMember, setInvitedMember] = useState<ShopMember | null>(null);
   const [editingMember, setEditingMember] = useState<ShopMember | null>(null);
   const [editRole, setEditRole] = useState<Exclude<ShopRole, 'owner'>>('cashier');
   const [editPerms, setEditPerms] = useState<Record<string, boolean>>({});
 
+  const phoneDigits = phone.replace(/\D/g, '').slice(0, 10);
+  const isPhoneValid = INDIAN_MOBILE_REGEX.test(phoneDigits);
+  const isPhoneInvalid = phoneDigits.length > 0 && !/^[6-9]/.test(phoneDigits);
+
   const handleInvite = async () => {
-    const digits = phone.replace(/\D/g, '');
-    if (digits.length < 10) {
-      toast.error('Please enter a valid 10-digit mobile number.');
+    const cleanName = staffName.trim();
+    if (cleanName.length < 2) {
+      toast.error('Please enter staff member name.');
+      return;
+    }
+    if (!isPhoneValid) {
+      toast.error('Invalid mobile number');
       return;
     }
     try {
-      await addMember.mutateAsync({
-        mobile_number: phone.trim().startsWith('+') ? phone.trim() : `+91${digits.slice(-10)}`,
+      const created = await addMember.mutateAsync({
+        name: cleanName,
+        mobile_number: `+91${phoneDigits}`,
         role,
       });
       setInviteOpen(false);
+      setStaffName('');
       setPhone('');
+      setInvitedMember(created);
     } catch {
-      // Toasted by hook
+      // Toasted by hook with exact API message
+    }
+  };
+
+  const handleSendWhatsApp = async (member: ShopMember) => {
+    try {
+      await openStaffWhatsAppInvite({
+        staffName: member.user_name,
+        staffPhone: member.user_phone,
+        shopName,
+        role: member.role,
+      });
+    } catch {
+      toast.error('Could not open WhatsApp.');
+    }
+  };
+
+  const handleShareInvite = async (member: ShopMember) => {
+    try {
+      await shareStaffInviteText({
+        staffName: member.user_name,
+        staffPhone: member.user_phone,
+        shopName,
+        role: member.role,
+      });
+    } catch {
+      // Dismissed
     }
   };
 
@@ -138,7 +187,7 @@ export const TeamManagementScreen: React.FC = () => {
           ) : members.length === 0 ? (
             <EmptyState
               title="No staff members yet"
-              description="Tap Add Staff to invite cashiers, managers, or stockkeepers."
+              description="Tap Add Staff to create staff account & share WhatsApp invite."
             />
           ) : (
             members.map((m) => {
@@ -149,15 +198,29 @@ export const TeamManagementScreen: React.FC = () => {
                   disabled={isOwner}
                   onPress={() => openEditDrawer(m)}
                   className="flex-row items-center justify-between rounded-2xl border border-border bg-card p-4 active:opacity-75">
-                  <View className="flex-1 pr-3">
-                    <Text size="p2" className="font-bold text-foreground">
+                  <View className="min-w-0 flex-1 pr-3">
+                    <Text size="p2" numberOfLines={1} className="font-bold text-foreground">
                       {m.user_name}
                     </Text>
                     <Text size="c1" variant="muted" style={{ fontVariant: ['tabular-nums'] }}>
                       {m.user_phone}
                     </Text>
                   </View>
+
                   <View className="flex-row items-center gap-2">
+                    {!isOwner && (
+                      <Pressable
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          void handleSendWhatsApp(m);
+                        }}
+                        hitSlop={6}
+                        accessibilityLabel={`Send WhatsApp invite to ${m.user_name}`}
+                        className="h-8 w-8 items-center justify-center rounded-full bg-emerald-soft active:opacity-70">
+                        <Ionicons name="logo-whatsapp" size={16} color={colors.primary} />
+                      </Pressable>
+                    )}
+
                     <View
                       className={cn(
                         'rounded-full px-3 py-1',
@@ -183,15 +246,20 @@ export const TeamManagementScreen: React.FC = () => {
         </AppContainer>
       </ScrollView>
 
-      {/* Invite Staff Bottom Sheet (keyboard-safe on Android & iOS) */}
+      {/* Add Staff Member Bottom Sheet (Name + Mobile + Role) */}
       <KeyboardSheet
         visible={inviteOpen}
         onClose={() => setInviteOpen(false)}
         header={
           <View className="mb-4 flex-row items-center justify-between">
-            <Text size="s1" className="font-bold text-foreground">
-              Add Staff Member
-            </Text>
+            <View>
+              <Text size="s1" className="font-bold text-foreground">
+                Add Staff Member
+              </Text>
+              <Text size="c1" variant="muted" className="mt-0.5">
+                Account auto-creates so they can login via OTP
+              </Text>
+            </View>
             <Pressable
               onPress={() => setInviteOpen(false)}
               className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-70">
@@ -199,52 +267,139 @@ export const TeamManagementScreen: React.FC = () => {
             </Pressable>
           </View>
         }>
-        <View className="gap-4">
-          <Input
-            value={phone}
-            onChangeText={setPhone}
-            keyboardType="phone-pad"
-            placeholder="10-digit mobile number"
-            leftIcon="call-outline"
-          />
-
-          <View className="flex-row flex-wrap gap-2">
-            {STAFF_ROLES.map((r) => {
-              const active = role === r.key;
-              return (
-                <Pressable
-                  key={r.key}
-                  onPress={() => setRole(r.key)}
-                  className={cn(
-                    'rounded-xl border px-3 py-2 active:opacity-70',
-                    active ? 'border-primary bg-emerald-soft' : 'border-border bg-muted'
-                  )}>
-                  <Text
-                    size="c1"
-                    className={cn('font-semibold', active ? 'text-primary' : 'text-foreground')}>
-                    {r.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+        <View className="gap-3.5">
+          <View className="gap-1.5">
+            <Text size="c1" className="font-semibold text-foreground">
+              Full Name
+            </Text>
+            <Input
+              value={staffName}
+              onChangeText={setStaffName}
+              autoCapitalize="words"
+              placeholder="e.g. Ramesh Kumar"
+              leftIcon="person-outline"
+              className="min-h-13 rounded-xl bg-muted/40"
+            />
           </View>
 
-          <View className="flex-row gap-2.5 pt-1">
-            <Button
-              variant="outline"
-              label="Cancel"
-              className="flex-1"
-              onPress={() => setInviteOpen(false)}
+          <View className="gap-1.5">
+            <Text size="c1" className="font-semibold text-foreground">
+              Mobile Number
+            </Text>
+            <Input
+              value={phoneDigits}
+              onChangeText={(text) => setPhone(text.replace(/\D/g, '').slice(0, 10))}
+              keyboardType="phone-pad"
+              maxLength={10}
+              placeholder="9876543210"
+              className="min-h-13 rounded-xl bg-muted/40"
+              leftSlot={
+                <View className="flex-row items-center gap-1.5 pr-1">
+                  <Text size="p2" className="font-bold text-foreground">+91</Text>
+                  <View className="h-5 w-px bg-border" />
+                </View>
+              }
+              rightSlot={
+                isPhoneValid ? (
+                  <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
+                ) : isPhoneInvalid ? (
+                  <Ionicons name="alert-circle" size={20} color={colors.error} />
+                ) : undefined
+              }
             />
+            {isPhoneInvalid ? (
+              <Text size="c1" className="ml-1 font-semibold text-error">
+                Invalid mobile number
+              </Text>
+            ) : null}
+          </View>
+
+          <View className="gap-1.5">
+            <Text size="c1" className="font-semibold text-foreground">
+              Select Role
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {STAFF_ROLES.map((r) => {
+                const active = role === r.key;
+                return (
+                  <Pressable
+                    key={r.key}
+                    onPress={() => setRole(r.key)}
+                    className={cn(
+                      'rounded-xl border px-3.5 py-2 active:opacity-70',
+                      active ? 'border-primary bg-emerald-soft' : 'border-border bg-muted'
+                    )}>
+                    <Text
+                      size="c1"
+                      className={cn('font-semibold', active ? 'text-primary' : 'text-foreground')}>
+                      {r.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <View className="flex-row gap-2.5 pt-2">
+            <Button variant="outline" label="Cancel" className="flex-1" onPress={() => setInviteOpen(false)} />
             <Button
-              label="Add"
+              label="Add Staff"
               className="flex-1"
               loading={addMember.isPending}
+              disabled={staffName.trim().length < 2 || !isPhoneValid}
               onPress={() => void handleInvite()}
             />
           </View>
         </View>
       </KeyboardSheet>
+
+      {/* Post-Add WhatsApp Download & Login Invite Modal */}
+      <Modal
+        visible={Boolean(invitedMember)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setInvitedMember(null)}>
+        <View
+          className="flex-1 items-center justify-center p-5"
+          style={{ backgroundColor: isDark ? 'rgba(0,0,0,0.78)' : 'rgba(0,0,0,0.55)' }}>
+          <View
+            className={cn(
+              'w-full items-center gap-3 rounded-3xl bg-card p-6',
+              isDark && 'border border-border/70'
+            )}>
+            <View className="h-14 w-14 items-center justify-center rounded-full bg-emerald-soft">
+              <Ionicons name="checkmark-circle" size={32} color={colors.primary} />
+            </View>
+
+            <Text size="s1" className="text-center font-bold text-foreground">
+              {invitedMember?.user_name} Added!
+            </Text>
+            <Text size="p2" variant="muted" className="text-center">
+              Send the {BRAND_CONFIG.name} download link on WhatsApp so they can log in directly with{' '}
+              <Text size="p2" className="font-bold text-foreground" style={{ fontVariant: ['tabular-nums'] }}>
+                {invitedMember?.user_phone}
+              </Text>
+              .
+            </Text>
+
+            <Pressable
+              onPress={() => {
+                if (invitedMember) void handleSendWhatsApp(invitedMember);
+              }}
+              className="mt-2 min-h-13 w-full flex-row items-center justify-center gap-2 rounded-full bg-primary px-5 active:opacity-85">
+              <Ionicons name="logo-whatsapp" size={20} color="#FFFFFF" />
+              <Text size="p2" className="font-bold text-white">
+                Send on WhatsApp
+              </Text>
+            </Pressable>
+
+            <View className="w-full flex-row gap-2.5 pt-1">
+              <Button variant="outline" label="Share Link" className="flex-1" onPress={() => { if (invitedMember) void handleShareInvite(invitedMember); }} />
+              <Button variant="secondary" label="Done" className="flex-1" onPress={() => setInvitedMember(null)} />
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       {/* Edit Staff Permissions Modal */}
       <Modal
@@ -317,19 +472,8 @@ export const TeamManagementScreen: React.FC = () => {
             </View>
 
             <View className="flex-row gap-2.5 pt-1">
-              <Button
-                variant="danger"
-                label="Remove"
-                className="flex-1"
-                loading={removeMember.isPending}
-                onPress={() => void handleRemove()}
-              />
-              <Button
-                label="Save Changes"
-                className="flex-1"
-                loading={updateMember.isPending}
-                onPress={() => void handleSaveEdit()}
-              />
+              <Button variant="danger" label="Remove" className="flex-1" loading={removeMember.isPending} onPress={() => void handleRemove()} />
+              <Button label="Save Changes" className="flex-1" loading={updateMember.isPending} onPress={() => void handleSaveEdit()} />
             </View>
           </View>
         </View>

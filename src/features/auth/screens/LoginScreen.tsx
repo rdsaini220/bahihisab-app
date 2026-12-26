@@ -3,16 +3,15 @@ import { Controller, useForm } from 'react-hook-form';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { StatusBar } from 'expo-status-bar';
 
 import LogoSVG from '@/assets/logo/logo.svg';
 import { toast } from '@/components/primitives/toast';
-import { Button } from '@/components/ui/atoms/Button';
 import { Input } from '@/components/ui/atoms/Input';
 import { Text } from '@/components/ui/atoms/Text';
+import { AmbientLeafGradient } from '@/components/ui/decorations/AmbientLeafGradient';
 import { OTPInput } from '@/components/ui/molecules/OTPInput';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
-import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
-import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { BRAND_CONFIG } from '@/core/config/brand';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
@@ -20,7 +19,11 @@ import { httpClient } from '@/core/lib/axios';
 import { routes } from '@/core/navigation/routes';
 import { useAuthStore } from '@/core/store/auth.store';
 import { useShopStore } from '@/core/store/shop.store';
+import { getApiErrorMessage } from '@/core/utils/apiError';
+import { TermsConsentCheckbox } from '@/features/auth/components/TermsConsentCheckbox';
 import {
+  getIndianMobileError,
+  INDIAN_MOBILE_REGEX,
   phoneLoginSchema,
   type PhoneLoginFormValues,
 } from '@/features/auth/schemas/phoneAuth.schema';
@@ -46,24 +49,30 @@ interface ShopAuthPayload {
 const DEFAULT_OTP_LENGTH = 4;
 const RESEND_SECONDS = 30;
 const AUTH_MAX_WIDTH = 480;
+const TERMS_POLICY_VERSION = '1.0';
+
+const HERO_PILLS = [
+  { icon: 'cloud-offline-outline' as const, label: 'Offline Ready' },
+  { icon: 'qr-code-outline' as const, label: 'UPI QR Bills' },
+  { icon: 'storefront-outline' as const, label: 'Multi-Shop' },
+];
 
 function formatIndianPhone(digits: string): string {
   const clean = digits.replace(/\D/g, '').slice(0, 10);
-  if (clean.length <= 5) return clean;
-  return `${clean.slice(0, 5)} ${clean.slice(5)}`;
+  return clean.length <= 5 ? clean : `${clean.slice(0, 5)} ${clean.slice(5)}`;
 }
 
 export const LoginScreen: React.FC = () => {
   const router = useRouter();
-  const { colors } = useTheme();
-  const { normalScrollStyle } = useSafeAreaPadding();
+  const { colors, isDark } = useTheme();
+  const { headerTopPadding, footerBottomPadding } = useSafeAreaPadding();
   const login = useAuthStore((s) => s.login);
   const setActiveShop = useShopStore((s) => s.setActiveShop);
 
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [otp, setOtp] = useState('');
   const [otpLength, setOtpLength] = useState<number>(DEFAULT_OTP_LENGTH);
-  const [otpError, setOtpError] = useState(false);
+  const [otpErrorMessage, setOtpErrorMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [resendIn, setResendIn] = useState(0);
 
@@ -74,12 +83,18 @@ export const LoginScreen: React.FC = () => {
     clearErrors,
     formState: { errors },
   } = useForm<PhoneLoginFormValues>({
-    defaultValues: { phone: '' },
+    defaultValues: { phone: '', terms_accepted: false },
     mode: 'onChange',
   });
 
   const rawPhone = watch('phone') ?? '';
+  const termsAccepted = watch('terms_accepted') ?? false;
   const phoneDigits = rawPhone.replace(/\D/g, '').slice(0, 10);
+  const isValidIndianPhone = INDIAN_MOBILE_REGEX.test(phoneDigits);
+  const startsWithInvalidDigit = phoneDigits.length > 0 && !/^[6-9]/.test(phoneDigits);
+  const livePhoneError =
+    errors.phone?.message ??
+    (startsWithInvalidDigit ? getIndianMobileError(phoneDigits) : null);
   const normalizedPhone = `+91${phoneDigits}`;
   const formattedDisplayPhone = `+91 ${formatIndianPhone(phoneDigits)}`;
 
@@ -90,16 +105,21 @@ export const LoginScreen: React.FC = () => {
   }, [resendIn]);
 
   const handleSendOtp = useCallback(async () => {
-    const parsed = phoneLoginSchema.safeParse({ phone: rawPhone });
+    const parsed = phoneLoginSchema.safeParse({
+      phone: rawPhone,
+      terms_accepted: termsAccepted,
+    });
     if (!parsed.success) {
-      const msg = parsed.error.issues[0]?.message ?? 'Enter a valid 10-digit mobile number.';
-      setError('phone', { message: msg });
-      toast.error(msg);
+      const phoneIssue = parsed.error.issues.find((i) => i.path[0] === 'phone');
+      const termsIssue = parsed.error.issues.find((i) => i.path[0] === 'terms_accepted');
+      if (phoneIssue) setError('phone', { message: phoneIssue.message });
+      if (termsIssue) setError('terms_accepted', { message: termsIssue.message });
+      toast.error(parsed.error.issues[0]?.message ?? 'Please review the form and try again.');
       return;
     }
-    clearErrors('phone');
+    clearErrors(['phone', 'terms_accepted']);
     setLoading(true);
-    setOtpError(false);
+    setOtpErrorMessage(null);
     try {
       const res = await httpClient.post<ApiResponse<SendOtpPayload>>('/auth/otp/send', {
         mobile_number: `+91${parsed.data.phone}`,
@@ -109,30 +129,33 @@ export const LoginScreen: React.FC = () => {
       setOtp('');
       setStep('otp');
       setResendIn(RESEND_SECONDS);
-      toast.success('OTP sent to your mobile number');
-    } catch {
-      toast.error('Unable to send OTP. Please check your number and try again.');
+      toast.success(res.data?.message || 'OTP sent to your mobile number');
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Unable to send OTP. Please try again.'));
     } finally {
       setLoading(false);
     }
-  }, [clearErrors, rawPhone, setError]);
+  }, [clearErrors, rawPhone, setError, termsAccepted]);
 
   const handleVerifyOtp = useCallback(
     async (submittedOtp?: string) => {
       const cleanOtp = (submittedOtp ?? otp).replace(/\D/g, '');
       if (cleanOtp.length !== otpLength) {
-        setOtpError(true);
-        toast.error(`Please enter the ${otpLength}-digit OTP.`);
+        const msg = `Please enter the ${otpLength}-digit OTP.`;
+        setOtpErrorMessage(msg);
+        toast.error(msg);
         return;
       }
       setLoading(true);
-      setOtpError(false);
+      setOtpErrorMessage(null);
       try {
         const deviceInfo = await getDeviceInfo();
         const res = await httpClient.post<ApiResponse<ShopAuthPayload>>('/auth/otp/verify', {
           mobile_number: normalizedPhone,
           otp_code: cleanOtp,
           device_info: deviceInfo,
+          terms_accepted: true,
+          policy_version: TERMS_POLICY_VERSION,
         });
 
         const payload = res.data.data;
@@ -158,9 +181,10 @@ export const LoginScreen: React.FC = () => {
           // Fallback to shop setup if shop profile fetch fails on first sign-in
         }
         router.replace(routes.auth.shopSetup);
-      } catch {
-        setOtpError(true);
-        toast.error('Invalid or expired OTP. Please try again.');
+      } catch (err) {
+        const msg = getApiErrorMessage(err, 'Invalid or expired OTP.');
+        setOtpErrorMessage(msg);
+        toast.error(msg);
       } finally {
         setLoading(false);
       }
@@ -168,245 +192,298 @@ export const LoginScreen: React.FC = () => {
     [login, normalizedPhone, otp, otpLength, router, setActiveShop]
   );
 
+  const handleBackToPhone = () => {
+    setStep('phone');
+    setOtpErrorMessage(null);
+  };
+
   const formattedTimer = `00:${String(resendIn).padStart(2, '0')}`;
-
-  if (step === 'otp') {
-    const canVerify = otp.replace(/\D/g, '').length === otpLength && !loading;
-    return (
-      <ScreenContainer includeSafeArea>
-        <KeyboardAvoidingView
-          className="flex-1"
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView
-            contentContainerStyle={[normalScrollStyle, { flexGrow: 1 }]}
-            keyboardShouldPersistTaps="handled">
-            <AppContainer maxWidth={AUTH_MAX_WIDTH} className="flex-1 py-4">
-              {/* Top Header — matches docs/row/v2/2._otp_verification */}
-              <View className="flex-row items-center gap-3 pb-6">
-                <Pressable
-                  onPress={() => {
-                    setStep('phone');
-                    setOtpError(false);
-                  }}
-                  hitSlop={8}
-                  className="h-10 w-10 items-center justify-center rounded-full border border-border bg-muted active:opacity-75"
-                  accessibilityLabel="Back to mobile number">
-                  <Ionicons name="arrow-back" size={20} color={colors.foreground} />
-                </Pressable>
-                <Text size="h4" className="font-bold text-foreground">
-                  Verify Mobile Number
-                </Text>
-              </View>
-
-              <View className="mb-6 flex-row flex-wrap items-center">
-                <Text size="p2" variant="muted">
-                  Enter {otpLength}-digit OTP sent to{' '}
-                </Text>
-                <Text
-                  size="p2"
-                  className="font-bold text-foreground"
-                  style={{ fontVariant: ['tabular-nums'] }}>
-                  {formattedDisplayPhone}
-                </Text>
-                <Pressable
-                  onPress={() => {
-                    setStep('phone');
-                    setOtpError(false);
-                  }}
-                  hitSlop={8}
-                  className="ml-2">
-                  <Text size="p2" variant="primary" className="font-bold underline">
-                    Edit
-                  </Text>
-                </Pressable>
-              </View>
-
-              <OTPInput
-                length={otpLength}
-                value={otp}
-                error={otpError}
-                autoFocus
-                onChange={(val) => {
-                  setOtpError(false);
-                  setOtp(val);
-                }}
-                onComplete={(fullOtp) => {
-                  if (!loading) void handleVerifyOtp(fullOtp);
-                }}
-              />
-
-              {otpError && (
-                <Text size="c1" className="mt-3 text-center font-semibold text-error">
-                  Incorrect OTP. Please double-check and try again.
-                </Text>
-              )}
-
-              <View className="mt-5 flex-row items-center justify-between">
-                {resendIn > 0 ? (
-                  <Text size="p2" variant="muted" style={{ fontVariant: ['tabular-nums'] }}>
-                    Resend OTP in{' '}
-                    <Text size="p2" className="font-bold text-foreground">
-                      {formattedTimer}
-                    </Text>
-                  </Text>
-                ) : (
-                  <Pressable
-                    onPress={() => void handleSendOtp()}
-                    disabled={loading}
-                    hitSlop={8}
-                    className="rounded-full bg-emerald-soft px-4 py-1.5 active:opacity-75">
-                    <Text size="p2" variant="primary" className="font-bold">
-                      Resend OTP
-                    </Text>
-                  </Pressable>
-                )}
-
-                <View className="flex-row items-center gap-1 rounded-full bg-emerald-soft px-3 py-1">
-                  <Ionicons name="chatbubble-ellipses-outline" size={13} color={colors.primary} />
-                  <Text size="c1" variant="primary" className="font-semibold">
-                    Auto-read SMS
-                  </Text>
-                </View>
-              </View>
-            </AppContainer>
-          </ScrollView>
-        </KeyboardAvoidingView>
-
-        <ScreenFooter variant="background" withBorder={false}>
-          <AppContainer maxWidth={AUTH_MAX_WIDTH} className="px-0">
-            <Button
-              label={loading ? 'Verifying...' : 'Verify & Continue'}
-              variant="secondary"
-              loading={loading}
-              disabled={!canVerify}
-              onPress={() => void handleVerifyOtp()}
-              rightIcon={
-                <Ionicons name="arrow-forward" size={18} color={colors.highlight} />
-              }
-            />
-            <View className="mt-3 flex-row items-center justify-center gap-1.5">
-              <Ionicons name="shield-checkmark-outline" size={14} color={colors.primary} />
-              <Text size="c1" variant="muted">
-                Safe &amp; Secure • {BRAND_CONFIG.slug}.com
-              </Text>
-            </View>
-          </AppContainer>
-        </ScreenFooter>
-      </ScreenContainer>
-    );
-  }
-
-  const canSend = phoneDigits.length === 10 && !loading;
+  const canSend = isValidIndianPhone && termsAccepted && !loading;
+  const canVerify = otp.replace(/\D/g, '').length === otpLength && !loading;
+  const glassPillClass = isDark ? 'border-white/15 bg-white/10' : 'border-border/60 bg-white/80';
 
   return (
-    <ScreenContainer includeSafeArea>
+    <View className="flex-1 bg-background">
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={[normalScrollStyle, { flexGrow: 1, justifyContent: 'center' }]}
-          keyboardShouldPersistTaps="handled">
-          <AppContainer maxWidth={AUTH_MAX_WIDTH} className="gap-8 py-6">
-            {/* Brand Header — matches docs/row/v2/1._login_otp_verification */}
-            <View className="items-center">
-              <View className="h-20 w-20 items-center justify-center overflow-hidden rounded-3xl border border-border bg-card p-2">
-                <LogoSVG width={62} height={62} />
-              </View>
-              <Text size="h1" className="mt-4 font-bold tracking-tight text-foreground">
-                {BRAND_CONFIG.namePrefix}
-                <Text size="h1" className="font-bold tracking-tight text-primary">
-                  {BRAND_CONFIG.nameAccent}
-                </Text>
-              </Text>
-              <Text size="p2" variant="muted" className="mt-1 text-center">
-                Simple Scan &amp; Bill for Your Shop
-              </Text>
-            </View>
+          bounces={false}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ flexGrow: 1 }}>
+          {/* Shared fixed-height BahiPen LandscapeBackground hero (no jump between Login & OTP) */}
+          <View
+            className="relative overflow-hidden"
+            style={{
+              paddingTop: headerTopPadding + 14,
+              paddingBottom: 48,
+              minHeight: headerTopPadding + 260,
+            }}>
+            <AmbientLeafGradient variant="hero" />
 
-            {/* Mobile Login Card using global <Input /> & React Hook Form + Zod */}
-            <View className="rounded-3xl border border-border bg-card p-5">
-              <Text size="s1" className="font-bold text-foreground">
-                Login with Mobile
-              </Text>
-              <Text size="p2" variant="muted" className="mt-1">
-                We will send a {otpLength}-digit OTP to verify your shop
-              </Text>
+            <AppContainer maxWidth={AUTH_MAX_WIDTH} className="flex-1 justify-center">
+              {step === 'otp' ? (
+                <View className="flex-1 justify-between py-1">
+                  <View className="flex-row items-center justify-between">
+                    <Pressable
+                      onPress={handleBackToPhone}
+                      hitSlop={8}
+                      className={cn(
+                        'h-10 w-10 items-center justify-center rounded-full border active:opacity-75',
+                        glassPillClass
+                      )}
+                      accessibilityLabel="Back to mobile number">
+                      <Ionicons name="arrow-back" size={20} color={colors.foreground} />
+                    </Pressable>
 
-              <Text size="l1" className="mb-2 mt-5 font-semibold text-foreground">
-                Mobile Number
-              </Text>
+                    <View
+                      className={cn(
+                        'flex-row items-center gap-1.5 rounded-full border px-3 py-1',
+                        isDark ? 'border-white/15 bg-white/10' : 'border-border/60 bg-white/95'
+                      )}>
+                      <Ionicons name="chatbox-ellipses-outline" size={13} color={colors.primary} />
+                      <Text size="c1" variant="primary" className="font-bold">SMS OTP</Text>
+                    </View>
+                  </View>
 
-              <Controller
-                control={control}
-                name="phone"
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <Input
-                    value={formatIndianPhone(value)}
-                    onChangeText={(text) => {
-                      clearErrors('phone');
-                      onChange(text.replace(/\D/g, '').slice(0, 10));
-                    }}
-                    onBlur={onBlur}
-                    placeholder="98765 43210"
-                    keyboardType="phone-pad"
-                    maxLength={11}
-                    textContentType="telephoneNumber"
-                    autoComplete="tel"
-                    returnKeyType="done"
-                    error={Boolean(errors.phone)}
-                    onSubmitEditing={() => void handleSendOtp()}
-                    leftSlot={
-                      <View className="flex-row items-center border-r border-border pr-3">
-                        <Text
-                          size="p1"
-                          className="font-bold text-foreground"
-                          style={{ fontVariant: ['tabular-nums'] }}>
-                          +91
-                        </Text>
+                  <View className="pb-1 pt-8">
+                    <Text size="h2" className="font-bold tracking-tight text-foreground">
+                      Verify Mobile
+                    </Text>
+
+                    <Text size="p2" variant="muted" className="mt-1.5">
+                      Enter {otpLength}-digit OTP sent to
+                    </Text>
+                    <View className="mt-1 flex-row items-center gap-2">
+                      <Text
+                        size="p1"
+                        className="font-bold text-foreground"
+                        style={{ fontVariant: ['tabular-nums'] }}>
+                        {formattedDisplayPhone}
+                      </Text>
+                      <Pressable
+                        onPress={handleBackToPhone}
+                        hitSlop={8}
+                        className={cn('rounded-full border px-2.5 py-0.5 active:opacity-75', glassPillClass)}>
+                        <Text size="c1" variant="primary" className="font-bold">Edit</Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                </View>
+              ) : (
+                <View className="items-center py-3">
+                  <View
+                    className={cn(
+                      'h-20 w-20 items-center justify-center rounded-3xl border bg-white p-2.5',
+                      isDark ? 'border-white/15' : 'border-primary/15'
+                    )}>
+                    <LogoSVG width={54} height={54} />
+                  </View>
+
+                  <Text size="h1" className="mt-4 font-bold tracking-tight text-foreground">
+                    {BRAND_CONFIG.namePrefix}
+                    <Text size="h1" className="font-bold tracking-tight text-primary">{BRAND_CONFIG.nameAccent}</Text>
+                  </Text>
+                  <Text size="p2" variant="muted" className="mt-1 text-center">Simple Scan &amp; Bill for Your Shop</Text>
+
+                  <View className="mt-5 flex-row flex-wrap items-center justify-center gap-2">
+                    {HERO_PILLS.map((pill) => (
+                      <View
+                        key={pill.label}
+                        className={cn('flex-row items-center gap-1.5 rounded-full border px-3 py-1.5', glassPillClass)}>
+                        <Ionicons name={pill.icon} size={13} color={colors.primary} />
+                        <Text size="c1" className="font-semibold text-foreground">{pill.label}</Text>
                       </View>
-                    }
-                    rightSlot={
-                      phoneDigits.length === 10 ? (
-                        <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
-                      ) : undefined
-                    }
-                    inputStyle={{ fontVariant: ['tabular-nums'], fontWeight: '700' }}
-                  />
-                )}
-              />
-
-              {errors.phone?.message && (
-                <Text size="c1" className="mt-2 font-semibold text-error">
-                  {errors.phone.message}
-                </Text>
+                    ))}
+                  </View>
+                </View>
               )}
-            </View>
-          </AppContainer>
+            </AppContainer>
+          </View>
+
+          {/* Elevated overlapping sheet — clean open canvas inside */}
+          <View
+            className="-mt-6 flex-1 rounded-t-3xl border-t border-border/60 bg-background pt-7"
+            style={{ paddingBottom: Math.max(footerBottomPadding, 22) }}>
+            <AppContainer maxWidth={AUTH_MAX_WIDTH} className="flex-1 justify-between">
+              {step === 'otp' ? (
+                <View>
+                  <Text size="l1" className="mb-3 font-semibold text-foreground">
+                    Enter {otpLength}-Digit OTP
+                  </Text>
+
+                  <OTPInput
+                    length={otpLength}
+                    value={otp}
+                    error={Boolean(otpErrorMessage)}
+                    autoFocus
+                    onChange={(val) => {
+                      setOtpErrorMessage(null);
+                      setOtp(val);
+                    }}
+                    onComplete={(fullOtp) => {
+                      if (!loading) void handleVerifyOtp(fullOtp);
+                    }}
+                  />
+
+                  {otpErrorMessage ? (
+                    <Text size="c1" className="mt-3 text-center font-semibold text-error">
+                      {otpErrorMessage}
+                    </Text>
+                  ) : null}
+
+                  <View className="mt-6 flex-row items-center justify-between">
+                    {resendIn > 0 ? (
+                      <Text size="c1" variant="muted" style={{ fontVariant: ['tabular-nums'] }}>
+                        Resend OTP in <Text size="c1" className="font-bold text-foreground">{formattedTimer}</Text>
+                      </Text>
+                    ) : (
+                      <Pressable onPress={() => void handleSendOtp()} disabled={loading} hitSlop={8} className="rounded-full bg-emerald-soft px-3.5 py-1.5 active:opacity-75">
+                        <Text size="c1" variant="primary" className="font-bold">Resend OTP</Text>
+                      </Pressable>
+                    )}
+                    <View className="flex-row items-center gap-1 rounded-full bg-emerald-soft px-3 py-1">
+                      <Ionicons name="flash-outline" size={12} color={colors.primary} />
+                      <Text size="c1" variant="primary" className="font-semibold">Auto-read SMS</Text>
+                    </View>
+                  </View>
+                </View>
+              ) : (
+                <View>
+                  <Text size="h3" className="font-bold tracking-tight text-foreground">
+                    Login with Mobile
+                  </Text>
+                  <Text size="p2" variant="muted" className="mt-1">
+                    Get a {otpLength}-digit OTP to verify your shop.
+                  </Text>
+
+                  <Text size="l1" className="mb-2 mt-6 font-semibold text-foreground">
+                    Mobile Number
+                  </Text>
+
+                  <Controller
+                    control={control}
+                    name="phone"
+                    render={({ field: { onChange, onBlur, value } }) => (
+                      <Input
+                        value={formatIndianPhone(value)}
+                        onChangeText={(text) => {
+                          clearErrors('phone');
+                          onChange(text.replace(/\D/g, '').slice(0, 10));
+                        }}
+                        onBlur={onBlur}
+                        placeholder="98765 43210"
+                        placeholderTextColor={
+                          isDark ? `${colors.dark.mutedForeground}80` : `${colors.mutedForeground}85`
+                        }
+                        keyboardType="phone-pad"
+                        maxLength={11}
+                        textContentType="telephoneNumber"
+                        autoComplete="tel"
+                        returnKeyType="done"
+                        onSubmitEditing={() => void handleSendOtp()}
+                        className="min-h-16 rounded-2xl bg-muted/45"
+                        leftSlot={
+                          <View className="flex-row items-center gap-2 pr-1">
+                            <Text size="p1">🇮🇳</Text>
+                            <Text
+                              size="p1"
+                              className="font-bold text-foreground"
+                              style={{ fontVariant: ['tabular-nums'], fontSize: 17 }}>
+                              +91
+                            </Text>
+                            <View className="ml-1 h-6 w-px bg-border" />
+                          </View>
+                        }
+                        rightSlot={
+                          isValidIndianPhone ? (
+                            <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
+                          ) : livePhoneError ? (
+                            <Ionicons name="alert-circle" size={22} color={colors.error} />
+                          ) : undefined
+                        }
+                        inputStyle={{
+                          fontVariant: ['tabular-nums'],
+                          fontWeight: phoneDigits.length > 0 ? '700' : '400',
+                          fontSize: 17,
+                          letterSpacing: 0.6,
+                          paddingVertical: 15,
+                        }}
+                      />
+                    )}
+                  />
+
+                  {livePhoneError ? (
+                    <View className="ml-1 mt-2 flex-row items-center gap-1.5">
+                      <Ionicons name="alert-circle-outline" size={14} color={colors.error} />
+                      <Text size="c1" className="font-semibold text-error">
+                        {livePhoneError}
+                      </Text>
+                    </View>
+                  ) : null}
+
+                  <Controller
+                    control={control}
+                    name="terms_accepted"
+                    render={({ field: { value, onChange } }) => (
+                      <TermsConsentCheckbox
+                        value={value}
+                        error={errors.terms_accepted?.message}
+                        onToggle={() => {
+                          const next = !value;
+                          onChange(next);
+                          if (next) clearErrors('terms_accepted');
+                        }}
+                      />
+                    )}
+                  />
+                </View>
+              )}
+
+              {/* Anchored Bottom CTA & Trust Line */}
+              <View className="gap-3 pt-8">
+                {step === 'otp' ? (
+                  <Pressable
+                    onPress={() => void handleVerifyOtp()}
+                    disabled={!canVerify}
+                    className={cn(
+                      'min-h-14 flex-row items-center justify-center gap-2 rounded-full px-6 active:opacity-85',
+                      canVerify ? 'bg-highlight' : 'border border-border bg-muted'
+                    )}>
+                    <Text size="p1" className={cn('font-bold', canVerify ? 'text-secondary' : 'text-muted-foreground')}>
+                      {loading ? 'Verifying...' : 'Verify & Continue'}
+                    </Text>
+                    <Ionicons name="arrow-forward" size={18} color={canVerify ? colors.secondary : colors.mutedForeground} />
+                  </Pressable>
+                ) : (
+                  <Pressable
+                    onPress={() => void handleSendOtp()}
+                    disabled={!canSend}
+                    className={cn(
+                      'min-h-14 flex-row items-center justify-center gap-2 rounded-full px-6 active:opacity-85',
+                      canSend ? 'bg-secondary' : 'border border-border bg-muted'
+                    )}>
+                    <Text size="p1" className={cn('font-bold', canSend ? 'text-white' : 'text-muted-foreground')}>
+                      {loading ? 'Sending OTP...' : 'Send OTP'}
+                    </Text>
+                    <Ionicons name="arrow-forward" size={18} color={canSend ? colors.highlight : colors.mutedForeground} />
+                  </Pressable>
+                )}
+
+                <View className="flex-row items-center justify-center gap-1.5">
+                  <Ionicons name="shield-checkmark-outline" size={14} color={colors.primary} />
+                  <Text size="c1" variant="muted" className="font-medium">
+                    Works Offline • Free to Start • Made for India
+                  </Text>
+                </View>
+              </View>
+            </AppContainer>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
-
-      <ScreenFooter variant="background" withBorder={false}>
-        <AppContainer maxWidth={AUTH_MAX_WIDTH} className="px-0">
-          <Pressable
-            onPress={() => void handleSendOtp()}
-            disabled={!canSend}
-            className={cn(
-              'min-h-14 flex-row items-center justify-center gap-2 rounded-2xl bg-secondary px-5 active:opacity-85',
-              !canSend && 'opacity-50'
-            )}>
-            <Text size="p1" className="font-bold text-white">
-              {loading ? 'Sending OTP...' : 'Send OTP'}
-            </Text>
-            <Ionicons name="arrow-forward" size={18} color={colors.highlight} />
-          </Pressable>
-          <View className="mt-3 flex-row items-center justify-center gap-1.5">
-            <Ionicons name="shield-checkmark-outline" size={15} color={colors.primary} />
-            <Text size="c1" variant="muted" className="font-medium">
-              Works Offline • Free to Start
-            </Text>
-          </View>
-        </AppContainer>
-      </ScreenFooter>
-    </ScreenContainer>
+    </View>
   );
 };
