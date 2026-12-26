@@ -30,7 +30,7 @@ export function useAddShopMember() {
     method: 'POST',
     invalidateKeys: [posQueryKeys.shop.members],
     showSuccessToast: true,
-    showErrorToast: true,
+    showErrorToast: false,
     successMessage: 'Staff member added',
   });
 }

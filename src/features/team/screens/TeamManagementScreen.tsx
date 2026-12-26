@@ -15,6 +15,8 @@ import { BRAND_CONFIG } from '@/core/config/brand';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useShopSession } from '@/core/providers/ShopProvider';
+import { isUpgradeRequiredError } from '@/core/store/upgradePrompt.store';
+import { getApiErrorMessage } from '@/core/utils/apiError';
 import { INDIAN_MOBILE_REGEX } from '@/features/auth/schemas/phoneAuth.schema';
 import {
   useAddShopMember,
@@ -22,10 +24,7 @@ import {
   useShopMembers,
   useUpdateShopMember,
 } from '@/features/team/api/useTeamApi';
-import {
-  openStaffWhatsAppInvite,
-  shareStaffInviteText,
-} from '@/features/team/utils/staffInvite';
+import { openStaffWhatsAppInvite, shareStaffInviteText } from '@/features/team/utils/staffInvite';
 import type { ShopMember, ShopRole } from '@/types/pos';
 import { cn } from '@/utils/cn';
 
@@ -58,6 +57,7 @@ export const TeamManagementScreen: React.FC = () => {
   const [staffName, setStaffName] = useState('');
   const [phone, setPhone] = useState('');
   const [role, setRole] = useState<Exclude<ShopRole, 'owner'>>('cashier');
+  const [inviteError, setInviteError] = useState<string | null>(null);
 
   const [invitedMember, setInvitedMember] = useState<ShopMember | null>(null);
   const [editingMember, setEditingMember] = useState<ShopMember | null>(null);
@@ -69,13 +69,14 @@ export const TeamManagementScreen: React.FC = () => {
   const isPhoneInvalid = phoneDigits.length > 0 && !/^[6-9]/.test(phoneDigits);
 
   const handleInvite = async () => {
+    setInviteError(null);
     const cleanName = staffName.trim();
     if (cleanName.length < 2) {
-      toast.error('Please enter staff member name.');
+      setInviteError('Please enter staff member name.');
       return;
     }
     if (!isPhoneValid) {
-      toast.error('Invalid mobile number');
+      setInviteError('Invalid mobile number');
       return;
     }
     try {
@@ -87,9 +88,15 @@ export const TeamManagementScreen: React.FC = () => {
       setInviteOpen(false);
       setStaffName('');
       setPhone('');
+      setInviteError(null);
       setInvitedMember(created);
-    } catch {
-      // Toasted by hook with exact API message
+    } catch (err) {
+      if (isUpgradeRequiredError(err).isUpgrade) {
+        // Close Add Staff sheet so the global UpgradePlanModal displays cleanly
+        setInviteOpen(false);
+        return;
+      }
+      setInviteError(getApiErrorMessage(err, 'Could not add staff member.'));
     }
   };
 
@@ -260,9 +267,7 @@ export const TeamManagementScreen: React.FC = () => {
                 Account auto-creates so they can login via OTP
               </Text>
             </View>
-            <Pressable
-              onPress={() => setInviteOpen(false)}
-              className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-70">
+            <Pressable onPress={() => { setInviteError(null); setInviteOpen(false); }} className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-70">
               <Ionicons name="close" size={20} color={colors.foreground} />
             </Pressable>
           </View>
@@ -340,8 +345,17 @@ export const TeamManagementScreen: React.FC = () => {
             </View>
           </View>
 
-          <View className="flex-row gap-2.5 pt-2">
-            <Button variant="outline" label="Cancel" className="flex-1" onPress={() => setInviteOpen(false)} />
+          {inviteError ? (
+            <View className="flex-row items-center gap-2 rounded-xl border border-error/25 bg-error-soft px-3 py-2.5">
+              <Ionicons name="alert-circle-outline" size={16} color={colors.errorDark} />
+              <Text size="c1" className="flex-1 font-semibold text-error-dark">
+                {inviteError}
+              </Text>
+            </View>
+          ) : null}
+
+          <View className="flex-row gap-2.5 pt-1">
+            <Button variant="outline" label="Cancel" className="flex-1" onPress={() => { setInviteError(null); setInviteOpen(false); }} />
             <Button
               label="Add Staff"
               className="flex-1"

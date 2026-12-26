@@ -4,6 +4,7 @@ import { Stack, useRouter, useSegments, ErrorBoundaryProps } from 'expo-router';
 import { AppProvider } from '@/core/providers/AppProvider';
 import { NotificationProvider } from '@/core/providers/NotificationProvider';
 import { GlobalErrorScreen } from '@/features/error/screens/GlobalErrorScreen';
+import { UpgradePlanModal } from '@/components/feedback/UpgradePlanModal';
 import { initSentry, Sentry } from '@/core/sentry/sentry';
 import { useNotificationListener } from '@/features/notifications/hooks/useNotificationListener';
 import { useErrorStore } from '@/core/store/error.store';
@@ -30,6 +31,7 @@ function RootLayoutNav() {
     <NotificationProvider>
       <View style={{ flex: 1 }}>
         <Stack screenOptions={STACK_SCREEN_OPTIONS} />
+        <UpgradePlanModal />
       </View>
     </NotificationProvider>
   );

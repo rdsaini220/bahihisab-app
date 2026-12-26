@@ -29,6 +29,10 @@ import {
 } from '@/core/config/queryPolicies';
 import { useRefreshOnFocus } from '@/core/hooks/useRefreshOnFocus';
 import { generateIdempotencyKey } from '@/core/utils/idempotency';
+import {
+  isUpgradeRequiredError,
+  useUpgradePromptStore,
+} from '@/core/store/upgradePrompt.store';
 
 const getErrorMessage = (error: unknown): string => {
   const axiosError = error as AxiosError<{ message?: string; error?: unknown }>;
@@ -124,7 +128,10 @@ export function useAppQuery<TData = unknown>(opts: UseAppQueryOptions<TData>) {
         const msg = getErrorMessage(error);
         logger.info('Error in useAppQuery', msg);
 
-        if (showErrorToast) {
+        const upgradeCheck = isUpgradeRequiredError(error);
+        if (upgradeCheck.isUpgrade) {
+          useUpgradePromptStore.getState().open(msg, upgradeCheck.code);
+        } else if (showErrorToast) {
           toast.error(msg);
         }
         throw new Error(msg);
@@ -252,11 +259,21 @@ export function useAppMutation<TData = unknown, TVariables = unknown, TContext =
         if (isCancel(error)) throw error;
         const msg = getErrorMessage(error);
         logger.info('Error in useAppMutation', msg);
-        if (showErrorToast) toast.error(msg);
-        const customError = new Error(msg) as Error & { response?: unknown; status?: number };
+        const upgradeCheck = isUpgradeRequiredError(error);
+        if (upgradeCheck.isUpgrade) {
+          useUpgradePromptStore.getState().open(msg, upgradeCheck.code);
+        } else if (showErrorToast) {
+          toast.error(msg);
+        }
+        const customError = new Error(msg) as Error & {
+          response?: unknown;
+          status?: number;
+          code?: string;
+        };
         if (isAxiosError(error)) {
           customError.response = error.response;
           customError.status = error.response?.status;
+          customError.code = upgradeCheck.code;
         }
         throw customError;
       }
@@ -504,7 +521,12 @@ export function useAppInfiniteQuery<TData = unknown>(opts: UseAppInfiniteQueryOp
           throw error;
         }
         const msg = getErrorMessage(error);
-        toast.error(msg);
+        const upgradeCheck = isUpgradeRequiredError(error);
+        if (upgradeCheck.isUpgrade) {
+          useUpgradePromptStore.getState().open(msg, upgradeCheck.code);
+        } else {
+          toast.error(msg);
+        }
         throw new Error(msg);
       }
     },
