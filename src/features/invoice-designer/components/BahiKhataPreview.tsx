@@ -5,9 +5,10 @@ import { Ionicons } from '@expo/vector-icons';
 import LogoSVG from '@/assets/logo/logo.svg';
 import { Text } from '@/components/ui/atoms/Text';
 import { useTheme } from '@/core/hooks/useTheme';
-import type { InvoiceTemplateType } from '@/types/pos';
+import type { BusinessType, InvoiceTemplateType } from '@/types/pos';
 
 interface BahiKhataPreviewProps {
+  businessType?: BusinessType;
   shopName: string;
   shopLogoUrl?: string | null;
   shopGstin?: string | null;
@@ -47,13 +48,49 @@ function getDisplayAccent(hex: string, isDark: boolean): string {
   return isVeryDarkHex(normalized) ? '#F9FAFB' : hex;
 }
 
-const SAMPLE_ITEMS = [
-  { name: 'Basmati Rice (5kg)', qty: '1', rate: '480', amt: '480.00' },
-  { name: 'Fortune Oil (1L)', qty: '2', rate: '145', amt: '290.00' },
-  { name: 'Tata Salt (1kg)', qty: '1', rate: '28', amt: '28.00' },
-];
+interface SampleLineItem {
+  name: string;
+  qty: number;
+  rate: number;
+}
+
+const SAMPLE_ITEMS_BY_TYPE: Record<BusinessType, SampleLineItem[]> = {
+  kirana: [
+    { name: 'Basmati Rice (5kg)', qty: 1, rate: 480 },
+    { name: 'Fortune Oil (1L)', qty: 2, rate: 145 },
+    { name: 'Tata Salt (1kg)', qty: 1, rate: 28 },
+  ],
+  mechanic: [
+    { name: 'Full Engine Service', qty: 1, rate: 850 },
+    { name: 'Engine Oil (1L)', qty: 2, rate: 420 },
+    { name: 'Air Filter Change', qty: 1, rate: 260 },
+  ],
+  autoparts: [
+    { name: 'Brake Pad Set (Front)', qty: 1, rate: 650 },
+    { name: 'Clutch Cable OEM', qty: 2, rate: 180 },
+    { name: 'Spark Plug (NGK)', qty: 2, rate: 125 },
+  ],
+  garments: [
+    { name: 'Cotton Shirt (L)', qty: 2, rate: 699 },
+    { name: 'Denim Jeans (32)', qty: 1, rate: 1299 },
+    { name: 'Basic Tee (M)', qty: 1, rate: 349 },
+  ],
+  general: [
+    { name: 'LED Bulb 9W (Pack)', qty: 2, rate: 120 },
+    { name: 'Extension Board 4-Way', qty: 1, rate: 450 },
+    { name: 'Adhesive Tape Roll', qty: 3, rate: 45 },
+  ],
+};
+
+function fmtInr(amount: number): string {
+  return `₹${amount.toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
 
 export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
+  businessType = 'general',
   shopName,
   shopLogoUrl,
   shopGstin,
@@ -90,6 +127,9 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
   const displayAccent = getDisplayAccent(accentColor, isDark);
   const paidColor = isDark ? '#12D18E' : '#0B8057';
   const paidBg = isDark ? 'rgba(0,175,102,0.18)' : '#E6F7EF';
+
+  const sampleItems = SAMPLE_ITEMS_BY_TYPE[businessType] ?? SAMPLE_ITEMS_BY_TYPE.general;
+  const sampleTotal = sampleItems.reduce((sum, item) => sum + item.qty * item.rate, 0);
 
   return (
     <View>
@@ -297,17 +337,17 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
           <Text size="c1" className="w-12 text-right font-bold uppercase" style={{ color: displayAccent }}>
             Rate
           </Text>
-          <Text size="c1" className="w-16 text-right font-bold uppercase" style={{ color: displayAccent }}>
+          <Text size="c1" className="w-20 text-right font-bold uppercase" style={{ color: displayAccent }}>
             Amt
           </Text>
         </View>
 
-        {SAMPLE_ITEMS.map((row, idx) => (
+        {sampleItems.map((row, idx) => (
           <View
             key={row.name}
             style={{
               borderBottomColor: ruleColor,
-              borderBottomWidth: idx < SAMPLE_ITEMS.length - 1 ? 1 : 0,
+              borderBottomWidth: idx < sampleItems.length - 1 ? 1 : 0,
               borderStyle: 'dashed',
             }}
             className="flex-row items-center px-2 py-1.5">
@@ -319,10 +359,10 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
               {row.qty}
             </Text>
             <Text size="c1" className="w-12 text-right" style={{ color: textMuted, fontVariant: ['tabular-nums'] }}>
-              {row.rate}
+              {row.rate.toLocaleString('en-IN')}
             </Text>
-            <Text size="c1" className="w-16 text-right font-bold" style={{ color: textPrimary, fontVariant: ['tabular-nums'] }}>
-              ₹{row.amt}
+            <Text size="c1" className="w-20 text-right font-bold" style={{ color: textPrimary, fontVariant: ['tabular-nums'] }}>
+              {fmtInr(row.qty * row.rate)}
             </Text>
           </View>
         ))}
@@ -338,7 +378,7 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
             size="s2"
             className="font-bold"
             style={{ color: isKhata ? displayAccent : textPrimary, fontVariant: ['tabular-nums'] }}>
-            ₹798.00
+            {fmtInr(sampleTotal)}
           </Text>
         </View>
 
@@ -347,7 +387,7 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
           <View className="mt-3.5 flex-row items-center justify-center gap-3 px-2 py-1">
             <View className="shrink-0 rounded-lg bg-white p-1">
               <QRCode
-                value="upi://pay?pa=shop@okaxis&am=798"
+                value={`upi://pay?pa=shop@okaxis&am=${sampleTotal}`}
                 size={52}
                 color={accentColor}
                 backgroundColor="#FFFFFF"

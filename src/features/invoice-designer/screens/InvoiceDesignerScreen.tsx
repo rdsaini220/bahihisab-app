@@ -99,6 +99,7 @@ export const InvoiceDesignerScreen: React.FC<InvoiceDesignerScreenProps> = ({ on
       <ScrollView contentContainerStyle={normalScrollStyle}>
         <AppContainer className="gap-5 pt-4">
           <BahiKhataPreview
+            businessType={activeShop?.business_type}
             shopName={activeShop?.name ?? 'Your Shop Name'}
             shopLogoUrl={activeShop?.logo_url}
             shopGstin={activeShop?.gstin}
