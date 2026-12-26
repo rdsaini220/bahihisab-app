@@ -28,6 +28,25 @@ interface BahiKhataPreviewProps {
   footerNote: string;
 }
 
+function isVeryDarkHex(hex: string): boolean {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 < 95;
+}
+
+function getDisplayAccent(hex: string, isDark: boolean): string {
+  if (!isDark) return hex;
+  const normalized = hex.trim().toLowerCase();
+  if (normalized === '#111827') return '#F9FAFB';
+  if (normalized === '#07382d') return '#34D399';
+  if (normalized === '#1474ba') return '#60A5FA';
+  if (normalized === '#9f2d2d') return '#F87171';
+  return isVeryDarkHex(normalized) ? '#F9FAFB' : hex;
+}
+
 const SAMPLE_ITEMS = [
   { name: 'Basmati Rice (5kg)', qty: '1', rate: '480', amt: '480.00' },
   { name: 'Fortune Oil (1L)', qty: '2', rate: '145', amt: '290.00' },
@@ -66,7 +85,11 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
   const textPrimary = isDark ? '#F9FAFB' : '#1A1A1A';
   const textMuted = isDark ? '#A1A1AA' : '#4B5563';
   const ruleColor = isDark ? 'rgba(255,255,255,0.12)' : '#D1D5DB';
-  const softTint = isDark ? 'rgba(255,255,255,0.04)' : '#F7F8FA';
+  const softTint = isDark ? 'rgba(255,255,255,0.05)' : '#F7F8FA';
+  const headerStripBg = isDark ? 'rgba(255,255,255,0.10)' : '#F1F5F9';
+  const displayAccent = getDisplayAccent(accentColor, isDark);
+  const paidColor = isDark ? '#12D18E' : '#0B8057';
+  const paidBg = isDark ? 'rgba(0,175,102,0.18)' : '#E6F7EF';
 
   return (
     <View>
@@ -86,7 +109,7 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
       <View
         style={{
           backgroundColor: paperBg,
-          borderColor: isKhata ? accentColor : ruleColor,
+          borderColor: isKhata ? displayAccent : ruleColor,
           borderWidth: 1,
           borderLeftWidth: isKhata ? 5 : 1,
         }}
@@ -96,7 +119,7 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
           <Text
             size="c1"
             className="mb-2 text-center font-bold"
-            style={{ color: accentColor, letterSpacing: 0.4 }}>
+            style={{ color: displayAccent, letterSpacing: 0.4 }}>
             {auspiciousText || '॥ श्री गणेशाय नमः ॥'}
           </Text>
         ) : null}
@@ -106,11 +129,11 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
           <View className="min-w-0 flex-1 justify-between pr-1">
             <View>
               <View
-                style={{ backgroundColor: softTint }}
+                style={{ backgroundColor: headerStripBg }}
                 className="mb-1 self-start rounded px-1.5 py-0.5">
                 <Text
                   style={{
-                    color: accentColor,
+                    color: displayAccent,
                     fontSize: 9,
                     fontWeight: '700',
                     fontVariant: ['tabular-nums'],
@@ -139,7 +162,7 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
                   numberOfLines={1}
                   className="min-w-0 flex-1 uppercase"
                   style={{
-                    color: isKhata ? accentColor : textPrimary,
+                    color: isKhata ? displayAccent : textPrimary,
                     fontSize: 15,
                     fontWeight: '800',
                     letterSpacing: 0.2,
@@ -207,7 +230,7 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
                 />
                 <Text
                   className="mt-0.5 text-center font-bold"
-                  style={{ color: textMuted, fontSize: 7, lineHeight: 9 }}>
+                  style={{ color: '#4B5563', fontSize: 7, lineHeight: 9 }}>
                   Bill QR
                 </Text>
               </View>
@@ -218,8 +241,8 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
         {/* Customer + Status Strip */}
         <View
           style={{
-            borderTopColor: accentColor,
-            borderBottomColor: accentColor,
+            borderTopColor: displayAccent,
+            borderBottomColor: displayAccent,
             backgroundColor: softTint,
           }}
           className="my-2.5 flex-row items-center justify-between gap-2 border-y px-2 py-1.5">
@@ -229,9 +252,20 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
             </Text>
             Ramesh Sharma{showCustomerPhone ? ' • 98765 43210' : ''}
           </Text>
-          <Text size="c1" className="font-bold uppercase" style={{ color: accentColor }}>
-            Paid
-          </Text>
+          <View
+            style={{ backgroundColor: paidBg, borderColor: paidColor }}
+            className="rounded border px-1.5 py-0.5">
+            <Text
+              style={{
+                color: paidColor,
+                fontSize: 9,
+                fontWeight: '800',
+                letterSpacing: 0.4,
+                lineHeight: 12,
+              }}>
+              PAID
+            </Text>
+          </View>
         </View>
 
         {showVehicleSample ? (
@@ -249,18 +283,21 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
 
         {/* Ruled Ledger Table */}
         <View
-          style={{ borderBottomColor: accentColor }}
-          className="flex-row border-b pb-1">
-          <Text size="c1" className="flex-1 font-bold uppercase" style={{ color: accentColor }}>
+          style={{
+            backgroundColor: headerStripBg,
+            borderBottomColor: displayAccent,
+          }}
+          className="flex-row items-center rounded-t-md border-b px-2 py-1.5">
+          <Text size="c1" className="flex-1 font-bold uppercase" style={{ color: displayAccent }}>
             {isKhata ? 'विवरण / Item' : 'Item'}
           </Text>
-          <Text size="c1" className="w-10 text-right font-bold uppercase" style={{ color: accentColor }}>
+          <Text size="c1" className="w-10 text-right font-bold uppercase" style={{ color: displayAccent }}>
             Qty
           </Text>
-          <Text size="c1" className="w-12 text-right font-bold uppercase" style={{ color: accentColor }}>
+          <Text size="c1" className="w-12 text-right font-bold uppercase" style={{ color: displayAccent }}>
             Rate
           </Text>
-          <Text size="c1" className="w-16 text-right font-bold uppercase" style={{ color: accentColor }}>
+          <Text size="c1" className="w-16 text-right font-bold uppercase" style={{ color: displayAccent }}>
             Amt
           </Text>
         </View>
@@ -273,7 +310,7 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
               borderBottomWidth: idx < SAMPLE_ITEMS.length - 1 ? 1 : 0,
               borderStyle: 'dashed',
             }}
-            className="flex-row items-center py-1.5">
+            className="flex-row items-center px-2 py-1.5">
             <Text size="c1" numberOfLines={1} className="flex-1 pr-1" style={{ color: textPrimary }}>
               {isKhata ? `${idx + 1}. ` : ''}
               {row.name}
@@ -292,15 +329,15 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
 
         {/* Grand Total Band */}
         <View
-          style={{ borderTopColor: accentColor, borderBottomColor: accentColor }}
-          className="mt-2 flex-row items-center justify-between border-y py-2">
-          <Text size="p2" className="font-bold" style={{ color: isKhata ? accentColor : textPrimary }}>
+          style={{ borderTopColor: displayAccent, borderBottomColor: displayAccent }}
+          className="mt-2 flex-row items-center justify-between border-y px-2 py-2">
+          <Text size="p2" className="font-bold" style={{ color: isKhata ? displayAccent : textPrimary }}>
             {isKhata ? 'कुल योग / Total' : 'Total'}
           </Text>
           <Text
             size="s2"
             className="font-bold"
-            style={{ color: isKhata ? accentColor : textPrimary, fontVariant: ['tabular-nums'] }}>
+            style={{ color: isKhata ? displayAccent : textPrimary, fontVariant: ['tabular-nums'] }}>
             ₹798.00
           </Text>
         </View>
@@ -358,8 +395,8 @@ export const BahiKhataPreview: React.FC<BahiKhataPreviewProps> = ({
         {/* Perforated tear-off cut line */}
         {isKhata ? (
           <View className="mt-3 flex-row items-center justify-center gap-1.5 opacity-70">
-            <Ionicons name="cut-outline" size={13} color={accentColor} />
-            <Text size="c1" style={{ color: accentColor, letterSpacing: 1.5 }}>
+            <Ionicons name="cut-outline" size={13} color={displayAccent} />
+            <Text size="c1" style={{ color: displayAccent, letterSpacing: 1.5 }}>
               - - - - - - - - - - - - -
             </Text>
           </View>

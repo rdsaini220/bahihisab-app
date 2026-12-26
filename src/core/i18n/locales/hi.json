@@ -114,6 +114,9 @@
     "languageSubtitle": "{{name}} ({{preview}})",
     "pickLanguage": "भाषा चुनें",
     "pickLanguageSubtitle": "ऐप और मैसेज तुरंत चुनी भाषा में दिखेंगे।",
+    "darkModeTitle": "डार्क मोड",
+    "darkModeOn": "डार्क थीम चालू है",
+    "darkModeOff": "लाइट थीम चालू है",
     "signOut": "लॉग आउट",
     "comingSoon": "जल्द आ रहा है",
     "menu": {

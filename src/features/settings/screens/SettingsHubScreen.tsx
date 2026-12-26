@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/ui/atoms/Text';
@@ -61,7 +61,7 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
   onNavigate,
   onLogout,
 }) => {
-  const { colors } = useTheme();
+  const { colors, isDark, setTheme } = useTheme();
   const { tabScrollStyle } = useSafeAreaPadding();
   const activeShop = useShopStore((s) => s.activeShop);
   const role = useShopStore((s) => s.activeShopRole);
@@ -151,6 +151,33 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
                 {currentLang.nativeLabel}
               </Text>
               <Ionicons name="chevron-forward" size={18} color={colors.mutedForeground} />
+            </Pressable>
+
+            {/* 1-Tap Dark Mode Theme Switch */}
+            <Pressable
+              onPress={() => setTheme(isDark ? 'light' : 'dark')}
+              className="min-h-14 flex-row items-center gap-3 border-t border-border/50 px-4 py-3 active:opacity-70">
+              <View className="h-9 w-9 items-center justify-center rounded-xl bg-emerald-soft">
+                <Ionicons
+                  name={isDark ? 'moon' : 'moon-outline'}
+                  size={18}
+                  color={colors.primary}
+                />
+              </View>
+              <View className="flex-1">
+                <Text size="p2" className="font-semibold text-foreground">
+                  {t('settings.darkModeTitle')}
+                </Text>
+                <Text size="c1" variant="muted" numberOfLines={1}>
+                  {isDark ? t('settings.darkModeOn') : t('settings.darkModeOff')}
+                </Text>
+              </View>
+              <Switch
+                value={isDark}
+                onValueChange={(next) => setTheme(next ? 'dark' : 'light')}
+                trackColor={{ false: colors.border, true: colors.primary }}
+                thumbColor={colors.white}
+              />
             </Pressable>
           </View>
 

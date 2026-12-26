@@ -139,8 +139,8 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
                 We&apos;ve sent an OTP to <Text variant="default" size="p2" className="font-semibold">{displayIdentifier || savedEmail}</Text>
               </Text>
               {apiMessage && (
-                <View className="mt-2 p-2 bg-orange-100 dark:bg-orange-900/30 rounded-md">
-                  <Text size="p2" className="text-orange-600 dark:text-orange-400">
+                <View className="mt-2 p-2 bg-warning-soft border border-warning/30 rounded-md">
+                  <Text size="p2" className="text-warning-dark">
                     {apiMessage}
                   </Text>
                 </View>

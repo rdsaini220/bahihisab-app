@@ -66,6 +66,7 @@ const RIGHT_TABS: TabConfig[] = [
 ];
 
 interface CachedAlertsPayload {
+  expiring?: unknown[];
   expiring_soon?: unknown[];
   out_of_stock?: unknown[];
   low_stock?: unknown[];
@@ -88,7 +89,7 @@ function checkCachedInventoryAlerts(queryClient: ReturnType<typeof useQueryClien
   const data = queryClient.getQueryData<CachedAlertsPayload>(posQueryKeys.inventory.alerts);
   if (!data) return false;
   const total =
-    (data.expiring_soon?.length ?? 0) +
+    (data.expiring?.length ?? data.expiring_soon?.length ?? 0) +
     (data.out_of_stock?.length ?? 0) +
     (data.low_stock?.length ?? 0);
   return total > 0;

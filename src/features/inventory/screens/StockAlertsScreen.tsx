@@ -10,8 +10,10 @@ import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
-import { useInventoryAlerts } from '@/features/inventory/api/useInventoryApi';
-import type { Product } from '@/types/pos';
+import {
+  useInventoryAlerts,
+  type InventoryAlertProduct,
+} from '@/features/inventory/api/useInventoryApi';
 import { cn } from '@/utils/cn';
 import { formatQty } from '@/utils/money';
 
@@ -33,7 +35,7 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
   const didAutoSelectTab = useRef(false);
   const query = useInventoryAlerts();
 
-  const expiring = query.data?.expiring_soon ?? [];
+  const expiring = query.data?.expiring ?? query.data?.expiring_soon ?? [];
   const outOfStock = query.data?.out_of_stock ?? [];
   const lowStock = query.data?.low_stock ?? [];
 
@@ -54,10 +56,11 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
     { key: 'low_stock', label: t('stock.tabLow'), count: lowStock.length },
   ];
 
-  const renderProductCard = (p: Product, tone: 'error' | 'warning') => {
+  const renderProductCard = (p: InventoryAlertProduct, tone: 'error' | 'warning', idx: number) => {
     const isError = tone === 'error';
+    const productId = p.product_id || p.id || `alert-${tone}-${idx}`;
     return (
-      <View key={p.id} className="mb-2.5 rounded-2xl border border-border/80 bg-card p-3.5">
+      <View key={productId} className="mb-2.5 rounded-2xl border border-border/80 bg-card p-3.5">
         <View className="flex-row items-center gap-3">
           <View
             className={cn(
@@ -105,7 +108,7 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
           className="mt-3 flex-row gap-2 pt-2.5"
           style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: dividerColor }}>
           <Pressable
-            onPress={() => onRestock(p.id)}
+            onPress={() => onRestock(p.product_id || p.id || '')}
             className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-secondary px-3 active:opacity-85">
             <Ionicons name="add-circle-outline" size={16} color={colors.highlight} />
             <Text size="l1" className="font-bold text-white">
@@ -116,7 +119,11 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
           {!isError && (
             <Pressable
               onPress={() =>
-                onMoveToWaste({ id: p.id, name: p.name, unitCost: p.purchase_price })
+                onMoveToWaste({
+                  id: p.product_id || p.id || '',
+                  name: p.name,
+                  unitCost: p.purchase_price ?? '0.00',
+                })
               }
               className="min-h-10 flex-row items-center justify-center gap-1.5 rounded-xl border border-error/25 bg-error-soft px-3.5 active:opacity-75">
               <Ionicons name="trash-outline" size={15} color={colors.errorDark} />
@@ -197,7 +204,7 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
             ) : (
               expiring.map((row, idx) => (
                 <View
-                  key={String(row.batch_id ?? row.id ?? idx)}
+                  key={String(row.batch_id ?? row.product_id ?? idx)}
                   className="mb-2.5 rounded-2xl border border-border/80 bg-card p-3.5">
                   <View className="flex-row items-center gap-3">
                     <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-error-soft">
@@ -242,7 +249,7 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
                 className="mt-2"
               />
             ) : (
-              outOfStock.map((p) => renderProductCard(p, 'error'))
+              outOfStock.map((p, idx) => renderProductCard(p, 'error', idx))
             )
           ) : lowStock.length === 0 ? (
             <EmptyState
@@ -252,7 +259,7 @@ export const StockAlertsScreen: React.FC<StockAlertsScreenProps> = ({
               className="mt-2"
             />
           ) : (
-            lowStock.map((p) => renderProductCard(p, 'warning'))
+            lowStock.map((p, idx) => renderProductCard(p, 'warning', idx))
           )}
         </AppContainer>
       </ScrollView>

@@ -1,11 +1,33 @@
 import { posQueryKeys } from '@/core/constants/posQueryKeys';
 import { useAppQuery } from '@/core/hooks/useAppQuery';
-import type { Product } from '@/types/pos';
+
+export interface InventoryAlertProduct {
+  product_id: string;
+  id?: string;
+  name: string;
+  barcode?: string | null;
+  unit: string;
+  stock_qty: string;
+  low_stock_threshold: string;
+  purchase_price?: string;
+}
+
+export interface ExpiringBatchAlert {
+  batch_id: string;
+  product_id: string;
+  product_name: string;
+  batch_number?: string | null;
+  expiry_date: string;
+  days_remaining: number;
+  qty_available: string;
+  purchase_price?: string;
+}
 
 export interface InventoryAlertsResponse {
-  expiring_soon: Array<Record<string, unknown>>;
-  out_of_stock: Product[];
-  low_stock: Product[];
+  expiring?: ExpiringBatchAlert[];
+  expiring_soon?: ExpiringBatchAlert[];
+  out_of_stock: InventoryAlertProduct[];
+  low_stock: InventoryAlertProduct[];
 }
 
 export function useInventoryAlerts() {

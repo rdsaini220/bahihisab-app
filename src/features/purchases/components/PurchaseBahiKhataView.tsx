@@ -41,7 +41,8 @@ export const PurchaseBahiKhataView: React.FC<PurchaseBahiKhataViewProps> = ({
   const textPrimary = isDark ? colors.foreground : '#111827';
   const textMuted = colors.mutedForeground;
   const ruleColor = isDark ? colors.border : '#D1D5DB';
-  const softTint = isDark ? 'rgba(255,255,255,0.04)' : '#F7F8FA';
+  const softTint = isDark ? 'rgba(255,255,255,0.05)' : '#F7F8FA';
+  const headerStripBg = isDark ? 'rgba(255,255,255,0.10)' : '#F1F5F9';
 
   const statusLabel = isReturn
     ? 'RETURN'
@@ -221,7 +222,9 @@ export const PurchaseBahiKhataView: React.FC<PurchaseBahiKhataViewProps> = ({
         </View>
 
         {/* Ruled Inward Items Table */}
-        <View style={{ borderBottomColor: accentColor }} className="flex-row border-b pb-1.5">
+        <View
+          style={{ backgroundColor: headerStripBg, borderBottomColor: accentColor }}
+          className="flex-row items-center rounded-t-md border-b px-2 py-1.5">
           <Text size="c1" className="flex-1 font-bold uppercase" style={{ color: accentColor }}>
             विवरण / Item
           </Text>
@@ -260,7 +263,7 @@ export const PurchaseBahiKhataView: React.FC<PurchaseBahiKhataViewProps> = ({
                 borderBottomWidth: idx < items.length - 1 ? 1 : 0,
                 borderStyle: 'dashed',
               }}
-              className="flex-row items-start py-2">
+              className="flex-row items-start px-2 py-2">
               <View className="min-w-0 flex-1 pr-2">
                 <Text size="c1" className="font-semibold" style={{ color: textPrimary }}>
                   {idx + 1}. {row.name_extracted}

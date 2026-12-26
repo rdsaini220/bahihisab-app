@@ -73,7 +73,8 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
   const textPrimary = useDarkPaper ? '#F9FAFB' : '#1A1A1A';
   const textMuted = useDarkPaper ? '#A1A1AA' : '#4B5563';
   const ruleColor = useDarkPaper ? 'rgba(255,255,255,0.12)' : '#D1D5DB';
-  const softTint = useDarkPaper ? 'rgba(255,255,255,0.04)' : '#F7F8FA';
+  const softTint = useDarkPaper ? 'rgba(255,255,255,0.05)' : '#F7F8FA';
+  const headerStripBg = useDarkPaper ? 'rgba(255,255,255,0.10)' : '#F1F5F9';
 
   const billDate = invoice.created_at ? invoice.created_at.slice(0, 10) : '—';
   const discount = Number(invoice.discount_amount ?? 0);
@@ -291,7 +292,9 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
         ) : null}
 
         {/* Ruled Ledger Table */}
-        <View style={{ borderBottomColor: accentColor }} className="flex-row border-b pb-1">
+        <View
+          style={{ backgroundColor: headerStripBg, borderBottomColor: accentColor }}
+          className="flex-row items-center rounded-t-md border-b px-2 py-1.5">
           <Text size="c1" className="flex-1 font-bold uppercase" style={{ color: accentColor }}>
             {isKhata ? 'विवरण / Item' : 'Item'}
           </Text>
@@ -309,7 +312,7 @@ export const SaleInvoiceBahiKhataView: React.FC<SaleInvoiceBahiKhataViewProps> =
             <View
               key={row.id || `${idx}`}
               style={{ borderBottomColor: ruleColor, borderBottomWidth: idx < invoice.items.length - 1 ? 1 : 0, borderStyle: 'dashed' }}
-              className="flex-row items-center py-1.5">
+              className="flex-row items-center px-2 py-1.5">
               <Text size="c1" numberOfLines={2} className="flex-1 pr-1" style={{ color: textPrimary }}>
                 {isKhata ? `${idx + 1}. ` : ''}{row.name_snapshot}
               </Text>

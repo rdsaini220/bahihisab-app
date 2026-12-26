@@ -30,8 +30,8 @@ export const OfflineState: React.FC<OfflineStateProps> = ({
         className
       )}
     >
-      <View className="w-16 h-16 bg-amber-500/10 500/5 rounded-2xl mb-4 items-center justify-center border border-amber-500/20">
-        <Ionicons name="wifi-outline" size={32} color={colors.warning} />
+      <View className="w-16 h-16 bg-warning-soft rounded-2xl mb-4 items-center justify-center border border-warning/30">
+        <Ionicons name="wifi-outline" size={32} color={colors.warningDark} />
       </View>
 
       <Text size="s1" className="font-extrabold text-foreground text-center mb-1.5">

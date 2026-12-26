@@ -114,6 +114,9 @@
     "languageSubtitle": "{{name}} ({{preview}})",
     "pickLanguage": "Bhasha Chunein",
     "pickLanguageSubtitle": "App ke labels aur API messages is bhasha mein dikhenge.",
+    "darkModeTitle": "Dark Mode",
+    "darkModeOn": "Dark theme active hai",
+    "darkModeOff": "Light theme active hai",
     "signOut": "Sign Out",
     "comingSoon": "Jald Aa Raha",
     "menu": {

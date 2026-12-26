@@ -190,8 +190,8 @@ export const ImagePickerModal: React.FC<ImagePickerModalProps> = ({
     {
       id: 'gallery',
       icon: 'images',
-      iconColor: '#3B82F6',
-      iconBgClass: 'bg-blue-500/10 border-blue-500/25',
+      iconColor: themeColors.infoDark,
+      iconBgClass: 'bg-info-soft border-info/25',
       title: 'Choose from Gallery',
       subtitle: 'Select saved bills or photos from device',
       onPress: handlePickGallery,

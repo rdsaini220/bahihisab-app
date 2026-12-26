@@ -67,10 +67,25 @@ const lightThemeVars = {
   '--color-input': colors.input,
   '--color-ring': colors.ring,
 
+  '--color-highlight': colors.highlight,
+  '--color-highlight-foreground': colors.highlightForeground,
+  '--color-emerald-soft': colors.emeraldSoft,
+  '--color-success-dark': colors.successDark,
+  '--color-warning-dark': colors.warningDark,
+  '--color-error-dark': colors.errorDark,
+  '--color-info-dark': colors.infoDark,
+
   '--color-success': colors.success,
+  '--color-success-soft': colors.successSoft,
   '--color-warning': colors.warning,
+  '--color-warning-soft': colors.warningSoft,
   '--color-error': colors.error,
+  '--color-error-soft': colors.errorSoft,
   '--color-info': colors.info,
+  '--color-info-soft': colors.infoSoft,
+  '--color-primary-soft': colors.finance.primarySoft,
+  '--color-muted-foreground-soft': colors.mutedForegroundSoft,
+  '--color-tab-active-bg': colors.tabActiveBg,
 };
 
 // Generate dark theme variables dynamically from theme files (Exact 1:1 match with global.css .dark)
@@ -101,10 +116,25 @@ const darkThemeVars = {
   '--color-input': colors.dark.input,
   '--color-ring': colors.dark.ring,
 
+  '--color-highlight': colors.dark.highlight,
+  '--color-highlight-foreground': colors.dark.highlightForeground,
+  '--color-emerald-soft': colors.dark.emeraldSoft,
+  '--color-success-dark': colors.dark.successDark,
+  '--color-warning-dark': colors.dark.warningDark,
+  '--color-error-dark': colors.dark.errorDark,
+  '--color-info-dark': colors.dark.infoDark,
+
   '--color-success': colors.success,
+  '--color-success-soft': colors.dark.successSoft,
   '--color-warning': colors.warning,
+  '--color-warning-soft': colors.dark.warningSoft,
   '--color-error': colors.error,
+  '--color-error-soft': colors.dark.errorSoft,
   '--color-info': colors.info,
+  '--color-info-soft': colors.dark.infoSoft,
+  '--color-primary-soft': colors.dark.primarySoft,
+  '--color-muted-foreground-soft': colors.dark.mutedForegroundSoft,
+  '--color-tab-active-bg': colors.dark.tabActiveBg,
 };
 
 export function ThemeProvider({ children }: PropsWithChildren) {

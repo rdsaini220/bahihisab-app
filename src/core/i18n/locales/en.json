@@ -114,6 +114,9 @@
     "languageSubtitle": "{{name}} ({{preview}})",
     "pickLanguage": "Choose Language",
     "pickLanguageSubtitle": "App labels and API messages will update immediately.",
+    "darkModeTitle": "Dark Mode",
+    "darkModeOn": "Dark theme is active",
+    "darkModeOff": "Light theme is active",
     "signOut": "Sign Out",
     "comingSoon": "Coming Soon",
     "menu": {

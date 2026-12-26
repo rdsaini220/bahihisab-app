@@ -135,7 +135,8 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
     await Promise.all([summaryQuery.refetch(), alertsQuery.refetch(), recentQuery.refetch()]);
   }, [alertsQuery, recentQuery, summaryQuery]);
 
-  const expiringCount = alertsQuery.data?.expiring_soon?.length ?? 0;
+  const expiringCount =
+    alertsQuery.data?.expiring?.length ?? alertsQuery.data?.expiring_soon?.length ?? 0;
   const lowStockCount = alertsQuery.data?.low_stock?.length ?? 0;
   const recentInvoices = recentQuery.data?.items ?? [];
 
