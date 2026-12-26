@@ -14,6 +14,7 @@ import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
+import { VALIDATION_LIMITS } from '@/core/constants/validation.constants';
 import {
   useCheckoutSubscription,
   useMySubscription,
@@ -21,6 +22,7 @@ import {
   useValidateCoupon,
 } from '@/features/subscriptions/api/useSubscriptionsApi';
 import { cn } from '@/utils/cn';
+import { sanitizeInputText } from '@/utils/inputSanitizer';
 
 interface PlanPriceRow {
   id: string;
@@ -51,11 +53,17 @@ interface PlanRow {
 
 const DURATION_OPTIONS = [1, 3, 6, 9, 12];
 
-function formatFeatureLabel(f: PlanFeatureRow): string {
-  if (f.value_type === 'limit' && typeof f.limit_value === 'number') {
-    return f.limit_value < 0 ? `Unlimited ${f.name}` : `Up to ${f.limit_value} ${f.name}`;
+function formatFeatureLabel(f: PlanFeatureRow): { label: string; value: string } {
+  if (!f.is_enabled) {
+    return { label: f.name, value: 'Locked' };
   }
-  return f.name;
+  if (f.value_type === 'limit') {
+    if (f.limit_value === null || f.limit_value === undefined || f.limit_value < 0) {
+      return { label: f.name, value: 'Unlimited' };
+    }
+    return { label: f.name, value: String(f.limit_value) };
+  }
+  return { label: f.name, value: 'Included' };
 }
 
 export const SubscriptionScreen: React.FC = () => {
@@ -71,6 +79,7 @@ export const SubscriptionScreen: React.FC = () => {
   const [couponStatus, setCouponStatus] = useState<string | null>(null);
   const [selectedDuration, setSelectedDuration] = useState<number>(12);
   const [selectedPriceId, setSelectedPriceId] = useState<string | null>(null);
+  const [expandedPlanId, setExpandedPlanId] = useState<string | null>(null);
 
   const plans = (plansQuery.data ?? []) as unknown as PlanRow[];
   const activePlanCode = String(meQuery.data?.plan_code ?? 'free').toLowerCase();
@@ -78,6 +87,15 @@ export const SubscriptionScreen: React.FC = () => {
   const billsUsed = Number(meQuery.data?.monthly_bills_used ?? 0);
   const billsLimit = meQuery.data?.monthly_bills_limit as number | null | undefined;
   const quotaPct = billsLimit && billsLimit > 0 ? Math.min(100, (billsUsed / billsLimit) * 100) : 0;
+
+  const usageMeters: Array<{ key: string; label: string; used: number; limit: number | null | undefined }> = [
+    { key: 'bills', label: 'Sales Bills / mo', used: billsUsed, limit: billsLimit },
+    { key: 'purch', label: 'Purchases / mo', used: Number(meQuery.data?.monthly_purchases_used ?? 0), limit: meQuery.data?.monthly_purchases_limit as number | null | undefined },
+    { key: 'prod', label: 'Catalog Items', used: Number(meQuery.data?.products_used ?? 0), limit: meQuery.data?.products_limit as number | null | undefined },
+    { key: 'party', label: 'Parties (Udhar)', used: Number(meQuery.data?.parties_used ?? 0), limit: meQuery.data?.parties_limit as number | null | undefined },
+    { key: 'team', label: 'Team Staff', used: Number(meQuery.data?.team_used ?? 0), limit: meQuery.data?.team_limit as number | null | undefined },
+    { key: 'shops', label: 'Shops Owned', used: Number(meQuery.data?.shops_used ?? 1), limit: meQuery.data?.shops_limit as number | null | undefined },
+  ];
 
   const firstPaidPriceId = plans
     .flatMap((p) => p.prices ?? [])
@@ -186,6 +204,58 @@ export const SubscriptionScreen: React.FC = () => {
             </Text>
           </View>
 
+          {/* Active Plan Live Usage Meters (100% DB-driven) */}
+          <View className="rounded-2xl border border-border/80 bg-card p-3.5">
+            <View className="mb-2.5 flex-row items-center justify-between">
+              <Text size="c1" className="font-bold uppercase tracking-wider text-muted-foreground">
+                Current Usage vs Plan Limits
+              </Text>
+              <Text size="c1" variant="primary" className="font-semibold capitalize">
+                {activePlanName}
+              </Text>
+            </View>
+            <View className="flex-row flex-wrap gap-2">
+              {usageMeters.map((m) => {
+                const hasCap = typeof m.limit === 'number' && m.limit > 0;
+                const pct = hasCap ? Math.min(100, (m.used / (m.limit as number)) * 100) : 0;
+                const nearLimit = hasCap && pct >= 85;
+                return (
+                  <View
+                    key={m.key}
+                    className="min-w-[47%] flex-1 rounded-xl border border-border/60 bg-muted/40 p-2.5">
+                    <Text size="c1" variant="muted" numberOfLines={1}>
+                      {m.label}
+                    </Text>
+                    <Text
+                      size="p2"
+                      className={cn(
+                        'mt-0.5 font-bold',
+                        nearLimit ? 'text-destructive' : 'text-foreground'
+                      )}
+                      style={{ fontVariant: ['tabular-nums'] }}>
+                      {m.used}
+                      <Text size="c1" variant="muted" className="font-medium">
+                        {' '}
+                        / {hasCap ? m.limit : '∞'}
+                      </Text>
+                    </Text>
+                    {hasCap ? (
+                      <View className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-border">
+                        <View
+                          className={cn(
+                            'h-full rounded-full',
+                            nearLimit ? 'bg-destructive' : 'bg-primary'
+                          )}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </View>
+                    ) : null}
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+
           {/* Clean Segmented Billing Cycle Selector */}
           <View className="flex-row rounded-xl border border-border/80 bg-muted p-1">
             {DURATION_OPTIONS.map((m) => {
@@ -217,8 +287,14 @@ export const SubscriptionScreen: React.FC = () => {
               <View className="flex-1">
                 <Input
                   value={couponCode}
+                  maxLength={VALIDATION_LIMITS.MAX_COUPON_LENGTH}
                   onChangeText={(v) => {
-                    setCouponCode(v.toUpperCase());
+                    setCouponCode(
+                      sanitizeInputText(v, {
+                        fieldName: 'coupon',
+                        maxLength: VALIDATION_LIMITS.MAX_COUPON_LENGTH,
+                      }).toUpperCase()
+                    );
                     setCouponStatus(null);
                   }}
                   autoCapitalize="characters"
@@ -276,7 +352,11 @@ export const SubscriptionScreen: React.FC = () => {
               const isBuying = Boolean(priceRow && checkout.isPending && selectedPriceId === priceRow.id);
               const discountPct = Number(priceRow?.discount_percent ?? 0);
               const gstNum = Number(priceRow?.gst_percent ?? 18);
-              const enabledFeatures = (plan.features ?? []).filter((f) => f.is_enabled).slice(0, 4);
+              const allFeatures = [...(plan.features ?? [])].sort((a, b) =>
+                a.is_enabled === b.is_enabled ? a.name.localeCompare(b.name) : a.is_enabled ? -1 : 1
+              );
+              const isExpanded = expandedPlanId === plan.id;
+              const visibleFeatures = isExpanded ? allFeatures : allFeatures.slice(0, 6);
 
               return (
                 <View
@@ -358,19 +438,57 @@ export const SubscriptionScreen: React.FC = () => {
                     </Text>
                   ) : null}
 
-                  {/* Real API Plan Features */}
-                  {enabledFeatures.length > 0 ? (
+                  {/* Full Dynamic API Plan Features & Limits */}
+                  {allFeatures.length > 0 ? (
                     <View
-                      className="mt-3 gap-1.5 pt-3"
+                      className="mt-3 gap-2 pt-3"
                       style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: dividerColor }}>
-                      {enabledFeatures.map((feat) => (
-                        <View key={feat.code} className="flex-row items-center gap-2">
-                          <Ionicons name="checkmark-circle" size={15} color={colors.primary} />
-                          <Text size="c1" className="flex-1 text-foreground">
-                            {formatFeatureLabel(feat)}
+                      {visibleFeatures.map((feat) => {
+                        const fmt = formatFeatureLabel(feat);
+                        return (
+                          <View key={feat.code} className="flex-row items-center gap-2">
+                            <Ionicons
+                              name={feat.is_enabled ? 'checkmark-circle' : 'lock-closed-outline'}
+                              size={15}
+                              color={feat.is_enabled ? colors.primary : colors.mutedForeground}
+                            />
+                            <Text
+                              size="c1"
+                              className={cn(
+                                'flex-1',
+                                feat.is_enabled ? 'text-foreground' : 'text-muted-foreground'
+                              )}
+                              numberOfLines={1}>
+                              {fmt.label}
+                            </Text>
+                            <Text
+                              size="c1"
+                              className={cn(
+                                'font-semibold',
+                                feat.is_enabled ? 'text-primary' : 'text-muted-foreground'
+                              )}
+                              style={{ fontVariant: ['tabular-nums'] }}>
+                              {fmt.value}
+                            </Text>
+                          </View>
+                        );
+                      })}
+                      {allFeatures.length > 6 ? (
+                        <Pressable
+                          onPress={() => setExpandedPlanId(isExpanded ? null : plan.id)}
+                          className="mt-0.5 flex-row items-center justify-center gap-1 py-1 active:opacity-75">
+                          <Text size="c1" variant="primary" className="font-semibold">
+                            {isExpanded
+                              ? 'Show fewer features'
+                              : `View all ${allFeatures.length} features & limits`}
                           </Text>
-                        </View>
-                      ))}
+                          <Ionicons
+                            name={isExpanded ? 'chevron-up' : 'chevron-down'}
+                            size={14}
+                            color={colors.primary}
+                          />
+                        </Pressable>
+                      ) : null}
                     </View>
                   ) : null}
 
