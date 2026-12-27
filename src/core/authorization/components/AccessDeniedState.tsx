@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/atoms/Button';
 import { Text } from '@/components/ui/atoms/Text';
 import { useTheme } from '@/core/hooks/useTheme';
@@ -34,7 +35,12 @@ export const AccessDeniedState: React.FC<AccessDeniedStateProps> = memo(
     className,
   }) => {
     const { colors } = useTheme();
+    const { t } = useTranslation();
+    // Subscribe to language changes via t() while falling back cleanly to i18n-backed defaults
     const defaults = getPermissionFallback(permission);
+    const resolvedTitle = title ?? defaults.title;
+    const resolvedDesc = description ?? defaults.message;
+    const resolvedAction = actionLabel === 'Wapas Jayein' ? t('authorization.goBack') : actionLabel;
 
     return (
       <View
@@ -47,14 +53,14 @@ export const AccessDeniedState: React.FC<AccessDeniedStateProps> = memo(
           <Ionicons name="lock-closed-outline" size={26} color={colors.warningDark} />
         </View>
         <Text size={compact ? 'p1' : 's2'} className="text-center font-bold text-foreground">
-          {title ?? defaults.title}
+          {resolvedTitle}
         </Text>
         <Text size="c1" variant="muted" className="mt-1.5 max-w-xs text-center leading-5">
-          {description ?? defaults.message}
+          {resolvedDesc}
         </Text>
-        {actionLabel && onAction ? (
+        {resolvedAction && onAction ? (
           <Button
-            label={actionLabel}
+            label={resolvedAction}
             variant="secondary"
             onPress={onAction}
             className="mt-5 min-w-36 rounded-full px-6"

@@ -300,7 +300,7 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
 
         {/* List */}
         {query.isLoading ? (
-          <LoadingState title="Loading parties..." />
+          <LoadingState title={t('loading.parties')} />
         ) : (
           <FlatList
             data={parties}

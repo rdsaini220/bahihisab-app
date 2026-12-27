@@ -11,6 +11,7 @@ import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { useAppDialog } from '@/core/alert-dialog/useAppDialogStore';
 import { PERMISSIONS, checkShopPermission } from '@/core/authorization';
 import { BRAND_CONFIG } from '@/core/config/brand';
+import { useInventoryMode } from '@/core/hooks/useInventoryMode';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { getLocaleOption } from '@/core/i18n';
@@ -62,6 +63,7 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
   const role = useShopStore((s) => s.activeShopRole);
   const permissions = useShopStore((s) => s.permissions);
   const locale = useShopStore((s) => s.locale);
+  const { isBillingOnly } = useInventoryMode();
   const currentLang = getLocaleOption(locale);
   const [langOpen, setLangOpen] = useState(false);
   const { openSwitcher, quota } = useShopSession();
@@ -140,7 +142,7 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
             },
           ]
         : []),
-      ...(can(PERMISSIONS.VIEW_STOCK)
+      ...(can(PERMISSIONS.VIEW_STOCK) && !isBillingOnly
         ? [
             {
               key: 'purchases',
@@ -160,7 +162,7 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
         : []),
     ];
     return items;
-  }, [onNavigate, permissions, role, t]);
+  }, [isBillingOnly, onNavigate, permissions, role, t]);
 
   const shopItems = useMemo<SettingsMenuItem[]>(() => {
     const can = (p: (typeof PERMISSIONS)[keyof typeof PERMISSIONS]) =>

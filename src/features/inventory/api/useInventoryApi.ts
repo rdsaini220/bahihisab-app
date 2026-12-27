@@ -28,6 +28,7 @@ export interface InventoryAlertsResponse {
   expiring_soon?: ExpiringBatchAlert[];
   out_of_stock: InventoryAlertProduct[];
   low_stock: InventoryAlertProduct[];
+  negative_count?: number;
 }
 
 export function useInventoryAlerts(enabled = true) {

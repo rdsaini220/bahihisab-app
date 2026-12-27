@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import {
   DateRangeFilterChips,
   resolveDateRange,
@@ -54,6 +55,7 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
   initialDateTo,
 }) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const { normalScrollStyle } = useSafeAreaPadding();
   const [filter, setFilter] = useState<FilterTab>('all');
   const [datePreset, setDatePreset] = useState<DateRangePreset>(
@@ -334,7 +336,7 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
         )}
 
         {query.isLoading && accumulated.length === 0 ? (
-          <LoadingState title="Loading purchases..." />
+          <LoadingState title={t('loading.purchases')} />
         ) : (
           <FlatList
             data={accumulated}

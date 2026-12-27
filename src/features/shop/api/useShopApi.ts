@@ -23,6 +23,8 @@ export interface CreateShopPayload {
   email?: string | null;
   address?: string | null;
   invoice_prefix?: string;
+  track_inventory?: boolean;
+  allow_negative_stock?: boolean;
 }
 
 export interface ShopOnboardingResult {

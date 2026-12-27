@@ -131,3 +131,15 @@ src/features/<feature-name>/
 ## 🔒 6. Git Safety Rule
 
 - **Never** auto-stage (`git add`) or auto-commit (`git commit`) without explicit user request. Always leave changes unstaged for user review.
+
+---
+
+## 🌐 7. Mandatory 3-Language i18n Rule (Hinglish, English, Hindi)
+
+- **NO hardcoded user-facing text** in new or updated screens, modals, loaders, badges, empty/error states, permission messages, or toasts.
+- Every new visible string MUST use `useTranslation()` (`t('namespace.key')`) or `i18n.t('namespace.key')` (for non-component helpers).
+- Always add **every** new key to **ALL 3 locale files with exact 100% key parity** in the same change:
+  1. `src/core/i18n/locales/hi-Latn.json` *(default — natural everyday Hinglish: "Lena Hai", "Dena Hai", "Kaccha Bill", "Sirf Billing")*
+  2. `src/core/i18n/locales/en.json` *(clear simple English)*
+  3. `src/core/i18n/locales/hi.json` *(easy everyday spoken Hindi Devanagari — avoid stiff/rare Sanskritized words)*
+- Verify key parity across all 3 JSON files before finishing any feature task.

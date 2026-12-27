@@ -8,6 +8,7 @@ import {
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { Text } from '@/components/ui/atoms/Text';
@@ -56,6 +57,7 @@ export const PartyStatementScreen: React.FC<PartyStatementScreenProps> = ({
   onRecordPayment,
 }) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const { normalScrollStyle } = useSafeAreaPadding();
   const activeShop = useShopStore((s) => s.activeShop);
   const [rangeFilter, setRangeFilter] = useState<'month' | 'all'>('month');
@@ -177,7 +179,7 @@ export const PartyStatementScreen: React.FC<PartyStatementScreenProps> = ({
   if (query.isLoading) {
     return (
       <ScreenContainer>
-        <LoadingState title="Loading statement..." />
+        <LoadingState title={t('loading.statement')} />
       </ScreenContainer>
     );
   }

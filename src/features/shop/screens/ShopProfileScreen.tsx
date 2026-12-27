@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/primitives/toast';
 import { Button } from '@/components/ui/atoms/Button';
 import { Input } from '@/components/ui/atoms/Input';
@@ -10,6 +11,13 @@ import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { VERTICAL_LIST } from '@/core/config/verticalConfig';
+import {
+  inventoryModeToFlags,
+  resolveInventoryMode,
+  type InventoryMode,
+} from '@/core/hooks/useInventoryMode';
+import { useInventoryAlerts } from '@/features/inventory/api/useInventoryApi';
+import { InventoryModePicker } from '@/features/shop/components/InventoryModePicker';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useShopSession } from '@/core/providers/ShopProvider';
@@ -41,6 +49,7 @@ interface ShopProfileScreenProps {
 
 export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved }) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const { normalScrollStyle } = useSafeAreaPadding();
   const activeShop = useShopStore((s) => s.activeShop);
   const activeShopRole = useShopStore((s) => s.activeShopRole);
@@ -76,8 +85,26 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
     loose_items: true,
     gst_billing: true,
     smart_qr: true,
+    track_inventory: true,
+    allow_negative_stock: true,
     ...(liveShop?.modules_config_json ?? {}),
   }));
+  const currentInventoryMode = resolveInventoryMode(modules).mode;
+  const alertsForMode = useInventoryAlerts(
+    isOwner && currentInventoryMode === 'strict' && liveShop?.modules_config_json?.track_inventory !== false
+  );
+  const negativeCount =
+    alertsForMode.data?.negative_count ??
+    (alertsForMode.data?.out_of_stock ?? []).filter((p) => Number(p.stock_qty) < 0).length;
+
+  const handleInventoryModeChange = (nextMode: InventoryMode) => {
+    const flags = inventoryModeToFlags(nextMode);
+    setModules((prev) => ({
+      ...prev,
+      track_inventory: flags.track_inventory,
+      allow_negative_stock: flags.allow_negative_stock,
+    }));
+  };
   const [isLogoBusy, setIsLogoBusy] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -389,6 +416,23 @@ export const ShopProfileScreen: React.FC<ShopProfileScreenProps> = ({ onSaved })
               />
             </View>
           </View>
+
+          {/* Inventory & Billing Mode (Owner only) */}
+          {isOwner ? (
+            <View className="gap-2.5">
+              <View className="flex-row items-center gap-2 px-1">
+                <Ionicons name="cube-outline" size={18} color={colors.primary} />
+                <Text size="p2" className="font-bold text-foreground">
+                  {t('inventoryMode.sectionTitle')}
+                </Text>
+              </View>
+              <InventoryModePicker
+                value={currentInventoryMode}
+                onChange={handleInventoryModeChange}
+                negativeCount={negativeCount}
+              />
+            </View>
+          ) : null}
 
           {/* Feature Modules */}
           <View className="overflow-hidden rounded-2xl border border-border bg-card">

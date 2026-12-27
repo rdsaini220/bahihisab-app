@@ -15,6 +15,7 @@ import {
   formatShopRoleLabel,
   useCan,
 } from '@/core/authorization';
+import { useInventoryMode } from '@/core/hooks/useInventoryMode';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useOfflineQueueStore } from '@/core/store/offlineQueue.store';
@@ -134,24 +135,29 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
   const canViewStock = useCan(PERMISSIONS.VIEW_STOCK);
   const canCreateBill = useCan(PERMISSIONS.CREATE_BILL);
   const canScanPurchase = useCan(PERMISSIONS.SCAN_PURCHASE);
+  const { isBillingOnly } = useInventoryMode();
 
   const visibleQuickActions = useMemo(() => {
-    const allowed = QUICK_ACTIONS.filter((item) =>
-      checkShopPermission(role, permissions, item.permission)
-    );
+    const allowed = QUICK_ACTIONS.filter((item) => {
+      if (!checkShopPermission(role, permissions, item.permission)) return false;
+      if (isBillingOnly && (item.key === 'ocr' || item.key === 'waste' || item.key === 'alerts')) {
+        return false;
+      }
+      return true;
+    });
     // For Owners/Managers/Accountants with Reports access keep the classic 6-tile grid (hide extra waste/alerts tiles)
     if (canViewReports) {
       return allowed.filter((item) => item.key !== 'waste' && item.key !== 'alerts');
     }
     // For Stock Manager / Cashier show their exact relevant actions (up to 6 crisp tiles)
     return allowed.slice(0, 6);
-  }, [canViewReports, permissions, role]);
+  }, [canViewReports, isBillingOnly, permissions, role]);
 
   const isSyncing = useOfflineQueueStore((s) => s.isSyncing);
   const pendingCount = useOfflineQueueStore((s) => s.getPendingCount(activeShop?.id));
 
   const summaryQuery = useSalesSummary('today', canViewReports);
-  const alertsQuery = useInventoryAlerts(canViewStock);
+  const alertsQuery = useInventoryAlerts(canViewStock && !isBillingOnly);
   const recentQuery = useInvoices({ doc_type: 'bill', limit: 5 }, canCreateBill);
 
   const syncStatus: SyncPillStatus = isSyncing
@@ -164,10 +170,10 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
     await runPosSync();
     await Promise.all([
       canViewReports ? summaryQuery.refetch() : Promise.resolve(),
-      canViewStock ? alertsQuery.refetch() : Promise.resolve(),
+      canViewStock && !isBillingOnly ? alertsQuery.refetch() : Promise.resolve(),
       canCreateBill ? recentQuery.refetch() : Promise.resolve(),
     ]);
-  }, [alertsQuery, canCreateBill, canViewReports, canViewStock, recentQuery, summaryQuery]);
+  }, [alertsQuery, canCreateBill, canViewReports, canViewStock, isBillingOnly, recentQuery, summaryQuery]);
 
   const expiringCount =
     alertsQuery.data?.expiring?.length ?? alertsQuery.data?.expiring_soon?.length ?? 0;
@@ -333,7 +339,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
               </View>
             </View>
           </View>
-          ) : canViewStock ? (
+          ) : canViewStock && !isBillingOnly ? (
             <View className="relative overflow-hidden rounded-2xl border border-secondary bg-secondary p-4">
               <AmbientLeafGradient variant="forest" />
               <View className="flex-row items-center justify-between">
@@ -411,8 +417,8 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
             </View>
           )}
 
-          {/* Alert Strip (Actionable soft pills with border & chevron) */}
-          {(expiringCount > 0 || lowStockCount > 0) && (
+          {/* Alert Strip (Hidden in Billing Only mode) */}
+          {!isBillingOnly && (expiringCount > 0 || lowStockCount > 0) && (
             <View className="flex-row flex-wrap gap-2">
               {expiringCount > 0 && (
                 <Pressable
@@ -453,7 +459,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
                 {t('home.scanAndBill')}
               </Text>
             </Pressable>
-          ) : canScanPurchase ? (
+          ) : canScanPurchase && !isBillingOnly ? (
             <Pressable
               onPress={() => onQuickAction('ocr')}
               className="min-h-14 flex-row items-center justify-center gap-2.5 rounded-2xl bg-highlight px-5 active:opacity-80">
@@ -462,7 +468,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
                 Scan Purchase Bill (OCR)
               </Text>
             </Pressable>
-          ) : canViewStock ? (
+          ) : canViewStock && !isBillingOnly ? (
             <Pressable
               onPress={() => onQuickAction('alerts')}
               className="min-h-14 flex-row items-center justify-center gap-2.5 rounded-2xl bg-highlight px-5 active:opacity-80">
@@ -537,7 +543,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
                 ))
               )}
             </View>
-          ) : canViewStock ? (
+          ) : canViewStock && !isBillingOnly ? (
             <View>
               <View className="mb-3 flex-row items-center justify-between">
                 <Text size="s2" className="font-bold text-foreground">
@@ -590,8 +596,16 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({
             </View>
           ) : visibleQuickActions.length === 0 ? (
             <AccessDeniedState
-              title="Koi Module Enabled Nahi Hai"
-              description="Aapke role par abhi koi dashboard action enabled nahi hai. Access ke liye apne shop owner se baat karein."
+              title={
+                isBillingOnly
+                  ? t('inventoryMode.billingOnlyRoleTitle')
+                  : t('authorization.defaultTitle')
+              }
+              description={
+                isBillingOnly
+                  ? t('inventoryMode.billingOnlyRoleDesc')
+                  : t('authorization.defaultMessage')
+              }
               compact
             />
           ) : null}

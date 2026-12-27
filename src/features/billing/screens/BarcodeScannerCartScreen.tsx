@@ -15,6 +15,7 @@ import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { useVerticalConfig } from '@/core/config/verticalConfig';
 import { useAppQuery } from '@/core/hooks/useAppQuery';
 import { useSearchQuery } from '@/core/hooks/useDebounce';
+import { useInventoryMode } from '@/core/hooks/useInventoryMode';
 import { useTheme } from '@/core/hooks/useTheme';
 import { httpClient } from '@/core/lib/axios';
 import { useCartStore } from '@/core/store/cart.store';
@@ -140,6 +141,7 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
   const { colors } = useTheme();
   const { t } = useTranslation();
   const vertical = useVerticalConfig();
+  const { isBillingOnly, isFlexible, allowNegativeStock } = useInventoryMode();
   const [permission, requestPermission] = useCameraPermissions();
   const [torch, setTorch] = useState(false);
   const [vehicleSheetOpen, setVehicleSheetOpen] = useState(false);
@@ -282,6 +284,7 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
       payment_mode: paymentMode,
       doc_type: docType,
       price_tier: priceTier,
+      allow_negative_stock: allowNegativeStock,
       bill_discount_amount: billDiscountAmount,
       vehicle_info: vehicleInfo ?? undefined,
       items: items.map((it) => ({
@@ -514,9 +517,28 @@ export const BarcodeScannerCartScreen: React.FC<BarcodeScannerCartScreenProps> =
                     <Text size="p2" numberOfLines={1} className="font-semibold text-foreground">
                       {prod.name}
                     </Text>
-                    <Text size="c1" variant="muted">
-                      Stock: {formatQty(Number(prod.stock_qty))} {prod.unit}
-                    </Text>
+                    {!isBillingOnly ? (
+                      <Text
+                        size="c1"
+                        variant="muted"
+                        style={
+                          Number(prod.stock_qty) <= 0
+                            ? { color: isFlexible ? colors.warningDark : colors.error }
+                            : undefined
+                        }>
+                        {Number(prod.stock_qty) <= 0 && isFlexible
+                          ? t('inventoryMode.willGoNegativeHint', {
+                              qty: formatQty(Number(prod.stock_qty)),
+                              unit: prod.unit,
+                            })
+                          : Number(prod.stock_qty) <= 0
+                            ? t('inventoryMode.outOfStockHint')
+                            : t('inventoryMode.stockLabel', {
+                                qty: formatQty(Number(prod.stock_qty)),
+                                unit: prod.unit,
+                              })}
+                      </Text>
+                    ) : null}
                   </View>
                   <View className="flex-row items-center gap-2">
                     <MoneyText

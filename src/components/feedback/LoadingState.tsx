@@ -1,5 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { LoaderDots, OrbitLoader } from '../ui/atoms/OrbitLoader';
 import { Text } from '../ui/atoms/Text';
 import { cn } from '@/utils/cn';
@@ -65,7 +66,7 @@ interface LoadingStateProps {
 
 export const LoadingState: React.FC<LoadingStateProps> = ({
   variant = 'spinner',
-  title = 'Loading...',
+  title,
   description,
   placement = 'top',
   size = 108,
@@ -74,6 +75,8 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
   hasSubtitle = true,
   className = '',
 }) => {
+  const { t } = useTranslation();
+  const resolvedTitle = title === undefined ? t('loading.default') : title;
   if (variant === 'skeleton' || variant === 'list') {
     return (
       <View className={cn('w-full py-4', className)}>
@@ -90,9 +93,9 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
         className
       )}>
       <OrbitLoader size={size} />
-      {title ? (
+      {resolvedTitle ? (
         <Text size="p1" className="mt-4 text-center font-semibold tracking-tight text-foreground">
-          {title}
+          {resolvedTitle}
         </Text>
       ) : null}
       {description ? (

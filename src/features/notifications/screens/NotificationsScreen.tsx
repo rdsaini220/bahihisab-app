@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { Text } from '@/components/ui/atoms/Text';
@@ -40,6 +41,7 @@ const CATEGORIES: Array<{ key: NotifCategory; label: string }> = [
 
 export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({ onBack }) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const { normalScrollStyle } = useSafeAreaPadding();
   const [category, setCategory] = useState<NotifCategory>('ALL');
 
@@ -131,7 +133,7 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({ onBack
         </View>
 
         {query.isLoading ? (
-          <LoadingState title="Loading notifications..." />
+          <LoadingState title={t('loading.notifications')} />
         ) : (
           <FlatList
             data={items}

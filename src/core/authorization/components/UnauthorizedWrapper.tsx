@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { AlertDialog } from '@/components/primitives/alert-dialog';
 import { Text } from '@/components/ui/atoms/Text';
 import { useTheme } from '@/core/hooks/useTheme';
@@ -14,13 +15,14 @@ interface UnauthorizedWrapperProps extends SharedGateProps {
 export const UnauthorizedWrapper: React.FC<UnauthorizedWrapperProps> = ({
   fallbackMode = 'hide',
   fallbackTitle,
-  fallbackMessage = 'Is feature ka access aapke account par enable nahi hai. Shop owner se baat karein.',
+  fallbackMessage,
   fallbackRoute,
   fallback = null,
   children,
 }) => {
   const router = useRouter();
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const [isAlertVisible, setIsAlertVisible] = useState(false);
 
   const handlePress = useCallback(() => {
@@ -38,7 +40,11 @@ export const UnauthorizedWrapper: React.FC<UnauthorizedWrapperProps> = ({
   }
 
   const dialogTitle =
-    fallbackTitle ?? (fallbackMode === 'paywall' ? 'Pro Feature' : 'Access Restricted');
+    fallbackTitle ??
+    (fallbackMode === 'paywall'
+      ? t('authorization.proFeature')
+      : t('authorization.defaultTitle'));
+  const dialogMessage = fallbackMessage ?? t('authorization.defaultMessage');
 
   return (
     <>
@@ -73,8 +79,8 @@ export const UnauthorizedWrapper: React.FC<UnauthorizedWrapperProps> = ({
         visible={isAlertVisible}
         onClose={closeAlert}
         title={dialogTitle}
-        description={fallbackMessage}
-        confirmLabel="Theek Hai"
+        description={dialogMessage}
+        confirmLabel={t('authorization.okay')}
         onConfirm={closeAlert}
       />
     </>

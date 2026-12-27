@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/primitives/toast';
 import { Button } from '@/components/ui/atoms/Button';
 import { Input } from '@/components/ui/atoms/Input';
@@ -11,9 +12,14 @@ import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { BRAND_CONFIG } from '@/core/config/brand';
 import { VERTICAL_LIST } from '@/core/config/verticalConfig';
+import {
+  inventoryModeToFlags,
+  type InventoryMode,
+} from '@/core/hooks/useInventoryMode';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useShopSession } from '@/core/providers/ShopProvider';
+import { InventoryModePicker } from '@/features/shop/components/InventoryModePicker';
 import { ShopLogoAvatar } from '@/features/shop/components/ShopLogoAvatar';
 import { pickShopLogo } from '@/features/shop/utils/pickShopLogo';
 import type { BusinessType, LocalImageAsset } from '@/types/pos';
@@ -31,10 +37,12 @@ export const ShopSetupScreen: React.FC<ShopSetupScreenProps> = ({
   onComplete,
 }) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const { normalScrollStyle } = useSafeAreaPadding();
   const { createAndEnterShop, quota } = useShopSession();
 
   const [businessType, setBusinessType] = useState<BusinessType>('kirana');
+  const [inventoryMode, setInventoryMode] = useState<InventoryMode>('flexible');
   const [shopName, setShopName] = useState('');
   const [gstin, setGstin] = useState('');
   const [upiId, setUpiId] = useState('');
@@ -74,6 +82,7 @@ export const ShopSetupScreen: React.FC<ShopSetupScreenProps> = ({
 
     setIsSubmitting(true);
     try {
+      const modeFlags = inventoryModeToFlags(inventoryMode);
       const created = await createAndEnterShop(
         {
           name: cleanName,
@@ -83,6 +92,8 @@ export const ShopSetupScreen: React.FC<ShopSetupScreenProps> = ({
           phone: phone.trim() || null,
           email: cleanEmail || null,
           address: address.trim() || null,
+          track_inventory: modeFlags.track_inventory,
+          allow_negative_stock: modeFlags.allow_negative_stock,
         },
         logoAsset
       );
@@ -188,6 +199,19 @@ export const ShopSetupScreen: React.FC<ShopSetupScreenProps> = ({
                 </Pressable>
               );
             })}
+          </View>
+
+          {/* Inventory Tracking Mode Selector */}
+          <View className="gap-2 border-t border-border/60 pt-3">
+            <View>
+              <Text size="s2" className="font-bold text-foreground">
+                {t('inventoryMode.sectionTitle')}
+              </Text>
+              <Text size="c1" variant="muted" className="mt-0.5">
+                {t('inventoryMode.sectionSubtitle')}
+              </Text>
+            </View>
+            <InventoryModePicker value={inventoryMode} onChange={setInventoryMode} />
           </View>
 
           <View className="gap-3.5">

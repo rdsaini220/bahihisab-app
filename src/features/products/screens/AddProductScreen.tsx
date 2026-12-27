@@ -12,6 +12,7 @@ import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
 import { useVerticalConfig } from '@/core/config/verticalConfig';
+import { useInventoryMode } from '@/core/hooks/useInventoryMode';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import {
@@ -42,6 +43,7 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
   const { colors } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
   const vertical = useVerticalConfig();
+  const { isBillingOnly } = useInventoryMode();
   const isEditing = Boolean(productId);
 
   const productQuery = useProduct(productId);
@@ -493,32 +495,34 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
 
           {!isService && (
             <>
-              <View className="flex-row gap-3">
-                {!isEditing && (
+              {!isBillingOnly ? (
+                <View className="flex-row gap-3">
+                  {!isEditing && (
+                    <View className="flex-1 gap-1.5">
+                      <Text size="l1" className="font-semibold text-foreground">
+                        Opening Stock
+                      </Text>
+                      <Input
+                        value={openingStock}
+                        onChangeText={setOpeningStock}
+                        keyboardType="decimal-pad"
+                        placeholder="0"
+                      />
+                    </View>
+                  )}
                   <View className="flex-1 gap-1.5">
                     <Text size="l1" className="font-semibold text-foreground">
-                      Opening Stock
+                      Low Stock Alert
                     </Text>
                     <Input
-                      value={openingStock}
-                      onChangeText={setOpeningStock}
+                      value={lowStockAlert}
+                      onChangeText={setLowStockAlert}
                       keyboardType="decimal-pad"
-                      placeholder="0"
+                      placeholder="5"
                     />
                   </View>
-                )}
-                <View className="flex-1 gap-1.5">
-                  <Text size="l1" className="font-semibold text-foreground">
-                    Low Stock Alert
-                  </Text>
-                  <Input
-                    value={lowStockAlert}
-                    onChangeText={setLowStockAlert}
-                    keyboardType="decimal-pad"
-                    placeholder="5"
-                  />
                 </View>
-              </View>
+              ) : null}
 
               {vertical.supportsLooseItems && (
                 <View className="flex-row items-center justify-between rounded-2xl border border-border bg-card p-3.5">

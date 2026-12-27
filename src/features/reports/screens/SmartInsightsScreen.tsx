@@ -129,7 +129,7 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
         </View>
 
         {query.isLoading ? (
-          <LoadingState title="Loading insights..." />
+          <LoadingState title={t('loading.insights')} />
         ) : (
           <ScrollView
             showsVerticalScrollIndicator={false}

@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useState } from 'react';
 import { Image, Pressable, RefreshControl, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { FlashList, type FlashListProps } from '@shopify/flash-list';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -12,6 +13,7 @@ import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { useVerticalConfig } from '@/core/config/verticalConfig';
 import { useSearchQuery } from '@/core/hooks/useDebounce';
+import { useInventoryMode } from '@/core/hooks/useInventoryMode';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useProducts } from '@/features/products/api/useProductsApi';
@@ -31,13 +33,20 @@ const BASE_FILTERS: Array<{ key: StockFilter; label: string }> = [
 
 const SafeFlashList = FlashList as unknown as React.ComponentType<FlashListProps<Product>>;
 
-const ProductRow = memo<{ product: Product; iconColor: string; onPress: (id: string) => void }>(
-  ({ product, iconColor, onPress }) => {
+const ProductRow = memo<{
+  product: Product;
+  iconColor: string;
+  isBillingOnly: boolean;
+  isFlexible: boolean;
+  onPress: (id: string) => void;
+}>(({ product, iconColor, isBillingOnly, isFlexible, onPress }) => {
+    const { t } = useTranslation();
     const isService = product.item_type === 'service';
     const qty = Number(product.stock_qty);
     const threshold = Number(product.low_stock_threshold);
-    const isOut = !isService && qty <= 0;
-    const isLow = !isService && !isOut && qty <= threshold;
+    const isNegative = !isService && !isBillingOnly && qty < 0;
+    const isOut = !isService && !isBillingOnly && qty <= 0;
+    const isLow = !isService && !isBillingOnly && !isOut && qty <= threshold;
 
     return (
       <Pressable
@@ -71,33 +80,55 @@ const ProductRow = memo<{ product: Product; iconColor: string; onPress: (id: str
             ) : null}
           </View>
         </View>
-        <View
-          className={cn(
-            'rounded-full px-2.5 py-1',
-            isService
-              ? 'bg-info-soft'
-              : isOut
-                ? 'bg-error-soft'
-                : isLow
-                  ? 'bg-warning-soft'
-                  : 'bg-emerald-soft'
-          )}>
-          <Text
-            size="c1"
+        {isBillingOnly ? (
+          <View className="rounded-full bg-muted px-2.5 py-1">
+            <Text size="c1" variant="muted" className="font-semibold uppercase">
+              {product.unit}
+            </Text>
+          </View>
+        ) : (
+          <View
             className={cn(
-              'font-bold',
+              'rounded-full px-2.5 py-1',
               isService
-                ? 'text-info-dark dark:text-primary'
-                : isOut
-                  ? 'text-error-dark'
-                  : isLow
-                    ? 'text-warning-dark'
-                    : 'text-primary'
-            )}
-            style={{ fontVariant: ['tabular-nums'] }}>
-            {isService ? 'Service' : isOut ? 'Out' : `${formatQty(product.stock_qty)} left`}
-          </Text>
-        </View>
+                ? 'bg-info-soft'
+                : isNegative
+                  ? isFlexible
+                    ? 'bg-warning-soft'
+                    : 'bg-error-soft'
+                  : isOut
+                    ? 'bg-error-soft'
+                    : isLow
+                      ? 'bg-warning-soft'
+                      : 'bg-emerald-soft'
+            )}>
+            <Text
+              size="c1"
+              className={cn(
+                'font-bold',
+                isService
+                  ? 'text-info-dark dark:text-primary'
+                  : isNegative
+                    ? isFlexible
+                      ? 'text-warning-dark dark:text-warning'
+                      : 'text-error-dark'
+                    : isOut
+                      ? 'text-error-dark'
+                      : isLow
+                        ? 'text-warning-dark'
+                        : 'text-primary'
+              )}
+              style={{ fontVariant: ['tabular-nums'] }}>
+              {isService
+                ? 'Service'
+                : isNegative
+                  ? t('inventoryMode.pendingPurchaseTag', { qty: formatQty(product.stock_qty) })
+                  : isOut
+                    ? t('inventoryMode.outOfStockTag')
+                    : t('inventoryMode.leftTag', { qty: formatQty(product.stock_qty) })}
+            </Text>
+          </View>
+        )}
       </Pressable>
     );
   }
@@ -117,28 +148,41 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
   onSelectProduct,
 }) => {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const { tabScrollStyle } = useSafeAreaPadding();
   const vertical = useVerticalConfig();
+  const { isBillingOnly, isFlexible } = useInventoryMode();
   const [search, setSearch] = useState('');
   const debouncedSearch = useSearchQuery(search);
   const [filter, setFilter] = useState<StockFilter>('all');
   const [importOpen, setImportOpen] = useState(false);
 
-  const filters = vertical.supportsServices
-    ? [
-        { key: 'all' as StockFilter, label: 'All' },
-        { key: 'product' as StockFilter, label: vertical.key === 'mechanic' ? 'Parts' : 'Items' },
-        { key: 'service' as StockFilter, label: 'Services' },
-        { key: 'low_stock' as StockFilter, label: 'Low Stock' },
-      ]
-    : vertical.supportsExpiry
-      ? BASE_FILTERS
-      : BASE_FILTERS.filter((f) => f.key !== 'expiring');
+  const filters = isBillingOnly
+    ? vertical.supportsServices
+      ? [
+          { key: 'all' as StockFilter, label: 'All' },
+          { key: 'product' as StockFilter, label: vertical.key === 'mechanic' ? 'Parts' : 'Items' },
+          { key: 'service' as StockFilter, label: 'Services' },
+        ]
+      : []
+    : vertical.supportsServices
+      ? [
+          { key: 'all' as StockFilter, label: 'All' },
+          { key: 'product' as StockFilter, label: vertical.key === 'mechanic' ? 'Parts' : 'Items' },
+          { key: 'service' as StockFilter, label: 'Services' },
+          { key: 'low_stock' as StockFilter, label: 'Low Stock' },
+        ]
+      : vertical.supportsExpiry
+        ? BASE_FILTERS
+        : BASE_FILTERS.filter((f) => f.key !== 'expiring');
 
   const query = useProducts({
     search: debouncedSearch || undefined,
     item_type: filter === 'service' || filter === 'product' ? filter : undefined,
-    filter: filter === 'low_stock' || filter === 'out_of_stock' || filter === 'expiring' ? filter : undefined,
+    filter:
+      !isBillingOnly && (filter === 'low_stock' || filter === 'out_of_stock' || filter === 'expiring')
+        ? filter
+        : undefined,
   });
 
   const renderItem = useCallback(
@@ -146,18 +190,22 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
       <ProductRow
         product={item}
         iconColor={isDark ? colors.highlight : colors.secondary}
+        isBillingOnly={isBillingOnly}
+        isFlexible={isFlexible}
         onPress={onSelectProduct}
       />
     ),
-    [colors.highlight, colors.secondary, isDark, onSelectProduct]
+    [colors.highlight, colors.secondary, isBillingOnly, isDark, isFlexible, onSelectProduct]
   );
 
   const keyExtractor = useCallback((item: Product) => item.id, []);
 
+  const headerBaseTitle = isBillingOnly ? t('inventoryMode.itemsAndRatesTitle') : vertical.stockTabTitle;
+
   return (
     <ScreenContainer>
       <Header
-        title={`${vertical.stockTabTitle} (${query.data?.total ?? query.data?.items?.length ?? 0})`}
+        title={`${headerBaseTitle} (${query.data?.total ?? query.data?.items?.length ?? 0})`}
         showBackButton={false}
         rightActions={
           <View className="flex-row items-center gap-2">

@@ -1,4 +1,5 @@
 import React, { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PERMISSION_FALLBACKS } from '../constants/fallbacks';
 import { useCan, useCanAny } from '../hooks/useCan';
 import type { FallbackMode, PermissionCode, SharedGateProps } from '../types/permission';
@@ -11,6 +12,7 @@ interface CanProps extends SharedGateProps {
 
 export const Can: React.FC<CanProps> = memo(
   ({ I, children, fallbackMode, fallbackTitle, fallbackMessage, fallbackRoute, fallback }) => {
+    const { t } = useTranslation();
     const allowed = useCan(I);
     if (allowed) return <>{children}</>;
 
@@ -18,8 +20,8 @@ export const Can: React.FC<CanProps> = memo(
     return (
       <UnauthorizedWrapper
         fallbackMode={fallbackMode ?? policy?.mode ?? 'hide'}
-        fallbackTitle={fallbackTitle ?? policy?.title}
-        fallbackMessage={fallbackMessage ?? policy?.message}
+        fallbackTitle={fallbackTitle ?? (policy ? t(policy.titleKey) : undefined)}
+        fallbackMessage={fallbackMessage ?? (policy ? t(policy.messageKey) : undefined)}
         fallbackRoute={fallbackRoute ?? policy?.route}
         fallback={fallback}>
         {children}
@@ -37,6 +39,7 @@ interface CanAnyProps extends SharedGateProps {
 
 export const CanAny: React.FC<CanAnyProps> = memo(
   ({ I, children, fallbackMode, fallbackTitle, fallbackMessage, fallbackRoute, fallback }) => {
+    const { t } = useTranslation();
     const allowed = useCanAny(I);
     if (allowed) return <>{children}</>;
 
@@ -47,8 +50,8 @@ export const CanAny: React.FC<CanAnyProps> = memo(
     return (
       <UnauthorizedWrapper
         fallbackMode={mode}
-        fallbackTitle={fallbackTitle ?? policy?.title}
-        fallbackMessage={fallbackMessage ?? policy?.message}
+        fallbackTitle={fallbackTitle ?? (policy ? t(policy.titleKey) : undefined)}
+        fallbackMessage={fallbackMessage ?? (policy ? t(policy.messageKey) : undefined)}
         fallbackRoute={fallbackRoute ?? policy?.route}
         fallback={fallback}>
         {children}

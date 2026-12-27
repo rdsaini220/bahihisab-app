@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { Button } from '@/components/ui/atoms/Button';
@@ -36,6 +37,7 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({
   autoOpenAdd = false,
 }) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const { normalScrollStyle } = useSafeAreaPadding();
   const canViewGalla = useCan(PERMISSIONS.CREATE_BILL);
   const canViewExpenses = useCan(PERMISSIONS.VIEW_REPORTS);
@@ -267,7 +269,7 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({
                   compact
                 />
               ) : listExpQuery.isLoading ? (
-                <LoadingState title="Kharch load ho rahe hain..." />
+                <LoadingState title={t('loading.expenses')} />
               ) : listExpQuery.isError ? (
                 <View className="items-center gap-3 rounded-2xl border border-error/30 bg-error-soft p-5">
                   <Ionicons name="alert-circle-outline" size={28} color={colors.error} />

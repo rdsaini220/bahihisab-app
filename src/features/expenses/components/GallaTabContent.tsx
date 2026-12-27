@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { Button } from '@/components/ui/atoms/Button';
 import { Text } from '@/components/ui/atoms/Text';
@@ -33,6 +34,7 @@ export const GallaTabContent: React.FC<GallaTabContentProps> = ({
   onQuickAddExpense,
 }) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const openGalla = useOpenGalla();
   const closeGalla = useCloseGalla();
 
@@ -110,7 +112,7 @@ export const GallaTabContent: React.FC<GallaTabContentProps> = ({
   };
 
   if (isLoading) {
-    return <LoadingState title="Aaj ka Galla load ho raha hai..." />;
+    return <LoadingState title={t('loading.galla')} />;
   }
 
   if (isError) {

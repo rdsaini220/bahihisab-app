@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { PERMISSIONS, checkShopPermission, useCan } from '@/core/authorization';
+import { useInventoryMode } from '@/core/hooks/useInventoryMode';
 import { routes } from '@/core/navigation/routes';
 import { useShopStore } from '@/core/store/shop.store';
 import { AppModal } from '@/components/primitives/modal/AppModal';
@@ -23,6 +24,7 @@ const QuickCaptureSheetComponent: React.FC<QuickCaptureSheetProps> = ({ visible,
   const role = useShopStore((s) => s.activeShopRole);
   const permissions = useShopStore((s) => s.permissions);
   const canCreateBill = useCan(PERMISSIONS.CREATE_BILL);
+  const { isBillingOnly } = useInventoryMode();
 
   const navigateAndClose = useCallback(
     (action: () => void) => {
@@ -47,7 +49,7 @@ const QuickCaptureSheetComponent: React.FC<QuickCaptureSheetProps> = ({ visible,
             },
           ]
         : []),
-      ...(can(PERMISSIONS.SCAN_PURCHASE)
+      ...(can(PERMISSIONS.SCAN_PURCHASE) && !isBillingOnly
         ? [
             {
               label: 'Scan Purchase Bill (OCR)',
@@ -71,7 +73,7 @@ const QuickCaptureSheetComponent: React.FC<QuickCaptureSheetProps> = ({ visible,
             },
           ]
         : []),
-      ...(can(PERMISSIONS.SCAN_PURCHASE)
+      ...(can(PERMISSIONS.SCAN_PURCHASE) && !isBillingOnly
         ? [
             {
               label: 'Scan Supplier Invoice QR',
@@ -83,7 +85,7 @@ const QuickCaptureSheetComponent: React.FC<QuickCaptureSheetProps> = ({ visible,
           ]
         : []),
     ];
-  }, [navigateAndClose, permissions, role, router]);
+  }, [isBillingOnly, navigateAndClose, permissions, role, router]);
 
   return (
     <AppModal
