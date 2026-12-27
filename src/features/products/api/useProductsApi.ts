@@ -1,6 +1,9 @@
+import { useMutation } from '@tanstack/react-query';
 import { posQueryKeys } from '@/core/constants/posQueryKeys';
 import { useAppMutation, useAppQuery } from '@/core/hooks/useAppQuery';
-import type { ItemType, Product } from '@/types/pos';
+import { httpClient } from '@/core/lib/axios';
+import type { ApiResponse } from '@/types/common';
+import type { ItemType, LocalImageAsset, Product } from '@/types/pos';
 
 export interface ProductListResponse {
   items: Product[];
@@ -92,6 +95,34 @@ export function useUpdateProduct(productId: string) {
     showSuccessToast: true,
     showErrorToast: true,
     successMessage: 'Product updated',
+  });
+}
+
+export interface ProductImageUploadResponse {
+  attachment_id: string;
+  image_url: string;
+  original_bytes: number;
+  compressed_bytes: number;
+  saved_percent: number;
+}
+
+export function useUploadProductImage() {
+  return useMutation<ProductImageUploadResponse, Error, LocalImageAsset>({
+    mutationFn: async (asset) => {
+      const formData = new FormData();
+      formData.append('file', {
+        uri: asset.uri,
+        name: asset.fileName || 'product.jpg',
+        type: asset.mimeType || 'image/jpeg',
+      } as unknown as Blob);
+
+      const res = await httpClient.post<ApiResponse<ProductImageUploadResponse>>(
+        '/products/image',
+        formData,
+        { headers: { 'Content-Type': 'multipart/form-data' } }
+      );
+      return res.data.data;
+    },
   });
 }
 

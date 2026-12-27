@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Switch, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { BarcodeScannerModal } from '@/components/pos/BarcodeScannerModal';
 import { toast } from '@/components/primitives/toast';
@@ -19,7 +19,9 @@ import {
   useCreateProduct,
   useProduct,
   useUpdateProduct,
+  useUploadProductImage,
 } from '@/features/products/api/useProductsApi';
+import { pickProductImage } from '@/features/products/utils/pickProductImage';
 import type { ItemType } from '@/types/pos';
 import { normalizeBarcode } from '@/utils/barcode';
 import { cn } from '@/utils/cn';
@@ -45,6 +47,7 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
   const productQuery = useProduct(productId);
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct(productId ?? '');
+  const uploadImage = useUploadProductImage();
 
   const [itemType, setItemType] = useState<ItemType>('product');
   const [name, setName] = useState('');
@@ -121,7 +124,24 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
   );
 
   const canSave = name.trim().length > 0 && Number(sellingPrice) >= 0 && sellingPrice.trim() !== '';
-  const isSaving = createProduct.isPending || updateProduct.isPending;
+  const isSaving = createProduct.isPending || updateProduct.isPending || uploadImage.isPending;
+
+  const handlePickPhoto = async (source: 'camera' | 'gallery') => {
+    const asset = await pickProductImage(source);
+    if (!asset) return;
+    try {
+      const uploaded = await uploadImage.mutateAsync(asset);
+      setImageUrl(uploaded.image_url);
+      toast.success(
+        uploaded.saved_percent > 5
+          ? `Photo added (compressed ${Math.round(uploaded.saved_percent)}%)`
+          : 'Photo added'
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Image upload failed (max 5 MB).';
+      toast.error(msg);
+    }
+  };
 
   const handleSave = async () => {
     if (!canSave) return;
@@ -263,6 +283,64 @@ export const AddProductScreen: React.FC<AddProductScreenProps> = ({
               )}
             </View>
           )}
+
+          {/* Compact optional product photo row (max 5 MB, auto-compressed WebP on backend) */}
+          <View className="flex-row items-center gap-3 rounded-2xl border border-border/80 bg-card p-3">
+            <View className="relative h-14 w-14 overflow-hidden rounded-xl border border-border bg-muted items-center justify-center">
+              {uploadImage.isPending ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : imageUrl ? (
+                <Image
+                  source={{ uri: imageUrl }}
+                  className="h-full w-full"
+                  resizeMode="cover"
+                />
+              ) : (
+                <Ionicons
+                  name={isService ? 'build-outline' : 'image-outline'}
+                  size={22}
+                  color={colors.mutedForeground}
+                />
+              )}
+              {imageUrl && !uploadImage.isPending ? (
+                <Pressable
+                  onPress={() => setImageUrl(null)}
+                  hitSlop={6}
+                  accessibilityLabel="Remove photo"
+                  className="absolute right-0.5 top-0.5 h-5 w-5 items-center justify-center rounded-full bg-black/65">
+                  <Ionicons name="close" size={12} color="#FFFFFF" />
+                </Pressable>
+              ) : null}
+            </View>
+            <View className="min-w-0 flex-1 gap-1.5">
+              <Text size="c1" className="font-semibold text-foreground">
+                {isService ? 'Service Photo' : 'Product Photo'}{' '}
+                <Text size="c1" variant="muted" className="font-normal">
+                  (Optional · Max 5 MB)
+                </Text>
+              </Text>
+              <View className="flex-row items-center gap-2">
+                <Pressable
+                  onPress={() => void handlePickPhoto('camera')}
+                  disabled={uploadImage.isPending}
+                  className="flex-row items-center gap-1 rounded-lg border border-border bg-muted/60 px-2.5 py-1.5 active:opacity-75">
+                  <Ionicons name="camera-outline" size={14} color={colors.foreground} />
+                  <Text size="c1" className="font-semibold text-foreground">
+                    Camera
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => void handlePickPhoto('gallery')}
+                  disabled={uploadImage.isPending}
+                  className="flex-row items-center gap-1 rounded-lg border border-border bg-muted/60 px-2.5 py-1.5 active:opacity-75">
+                  <Ionicons name="images-outline" size={14} color={colors.foreground} />
+                  <Text size="c1" className="font-semibold text-foreground">
+                    Gallery
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
 
           <View className="gap-1.5">
             <Text size="l1" className="font-semibold text-foreground">

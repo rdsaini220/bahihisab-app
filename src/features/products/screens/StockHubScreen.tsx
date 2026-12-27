@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useState } from 'react';
-import { Pressable, RefreshControl, View } from 'react-native';
+import { Image, Pressable, RefreshControl, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { FlashList, type FlashListProps } from '@shopify/flash-list';
 import { MoneyText } from '@/components/pos/MoneyText';
@@ -42,12 +42,20 @@ const ProductRow = memo<{ product: Product; iconColor: string; onPress: (id: str
       <Pressable
         onPress={() => onPress(product.id)}
         className="mx-4 mb-2.5 flex-row items-center gap-3 rounded-xl border border-border bg-card p-3 active:opacity-75">
-        <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background">
-          <Ionicons
-            name={isService ? 'build-outline' : product.is_loose_item ? 'scale-outline' : 'cube-outline'}
-            size={20}
-            color={iconColor}
-          />
+        <View className="h-11 w-11 shrink-0 overflow-hidden items-center justify-center rounded-xl border border-border bg-background">
+          {product.image_url ? (
+            <Image
+              source={{ uri: product.image_url }}
+              className="h-full w-full"
+              resizeMode="cover"
+            />
+          ) : (
+            <Ionicons
+              name={isService ? 'build-outline' : product.is_loose_item ? 'scale-outline' : 'cube-outline'}
+              size={20}
+              color={iconColor}
+            />
+          )}
         </View>
         <View className="min-w-0 flex-1 pr-2">
           <Text size="p2" numberOfLines={1} className="font-bold text-foreground">
