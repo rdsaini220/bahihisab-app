@@ -30,10 +30,11 @@ export interface InventoryAlertsResponse {
   low_stock: InventoryAlertProduct[];
 }
 
-export function useInventoryAlerts() {
+export function useInventoryAlerts(enabled = true) {
   return useAppQuery<InventoryAlertsResponse>({
     queryKey: posQueryKeys.inventory.alerts,
     endpoint: '/inventory/alerts',
     policy: 'realtime',
+    queryOptions: { enabled },
   });
 }

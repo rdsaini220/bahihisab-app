@@ -9,6 +9,7 @@ import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { useAppDialog } from '@/core/alert-dialog/useAppDialogStore';
+import { PERMISSIONS, checkShopPermission } from '@/core/authorization';
 import { BRAND_CONFIG } from '@/core/config/brand';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
@@ -59,6 +60,7 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
 
   const activeShop = useShopStore((s) => s.activeShop);
   const role = useShopStore((s) => s.activeShopRole);
+  const permissions = useShopStore((s) => s.permissions);
   const locale = useShopStore((s) => s.locale);
   const currentLang = getLocaleOption(locale);
   const [langOpen, setLangOpen] = useState(false);
@@ -78,115 +80,157 @@ export const SettingsHubScreen: React.FC<SettingsHubScreenProps> = ({
     });
   }, [confirm, onLogout, t]);
 
-  const businessItems = useMemo<SettingsMenuItem[]>(
-    () => [
-      {
-        key: 'reports',
-        label: t('settings.menu.reports.title'),
-        subLabel: t('settings.menu.reports.subtitle'),
-        icon: 'stats-chart-outline',
-        onPress: () => onNavigate('reports'),
-      },
-      {
-        key: 'analytics',
-        label: t('settings.menu.analytics.title'),
-        subLabel: t('settings.menu.analytics.subtitle'),
-        icon: 'analytics-outline',
-        onPress: () => onNavigate('analytics'),
-      },
-      {
-        key: 'insights',
-        label: t('settings.menu.insights.title'),
-        subLabel: t('settings.menu.insights.subtitle'),
-        icon: 'bulb-outline',
-        onPress: () => onNavigate('insights'),
-      },
-      {
-        key: 'expenses',
-        label: t('settings.menu.expenses.title'),
-        subLabel: t('settings.menu.expenses.subtitle'),
-        icon: 'wallet-outline',
-        onPress: () => onNavigate('expenses'),
-      },
-      {
-        key: 'sales_invoices',
-        label: t('settings.menu.sales_invoices.title'),
-        subLabel: t('settings.menu.sales_invoices.subtitle'),
-        icon: 'documents-outline',
-        onPress: () => onNavigate('sales_invoices'),
-      },
-      {
-        key: 'estimates',
-        label: t('settings.menu.estimates.title'),
-        subLabel: t('settings.menu.estimates.subtitle'),
-        icon: 'document-text-outline',
-        onPress: () => onNavigate('estimates'),
-      },
-      {
-        key: 'purchases',
-        label: t('settings.menu.purchases.title'),
-        subLabel: t('settings.menu.purchases.subtitle'),
-        icon: 'receipt-outline',
-        onPress: () => onNavigate('purchases'),
-      },
-      {
-        key: 'alerts',
-        label: t('settings.menu.alerts.title'),
-        subLabel: t('settings.menu.alerts.subtitle'),
-        icon: 'warning-outline',
-        onPress: () => onNavigate('alerts'),
-      },
-    ],
-    [onNavigate, t]
-  );
+  const businessItems = useMemo<SettingsMenuItem[]>(() => {
+    const can = (p: (typeof PERMISSIONS)[keyof typeof PERMISSIONS]) =>
+      checkShopPermission(role, permissions, p);
+    const items: SettingsMenuItem[] = [
+      ...(can(PERMISSIONS.VIEW_REPORTS)
+        ? [
+            {
+              key: 'reports',
+              label: t('settings.menu.reports.title'),
+              subLabel: t('settings.menu.reports.subtitle'),
+              icon: 'stats-chart-outline' as const,
+              onPress: () => onNavigate('reports'),
+            },
+            {
+              key: 'analytics',
+              label: t('settings.menu.analytics.title'),
+              subLabel: t('settings.menu.analytics.subtitle'),
+              icon: 'analytics-outline' as const,
+              onPress: () => onNavigate('analytics'),
+            },
+            {
+              key: 'insights',
+              label: t('settings.menu.insights.title'),
+              subLabel: t('settings.menu.insights.subtitle'),
+              icon: 'bulb-outline' as const,
+              onPress: () => onNavigate('insights'),
+            },
+          ]
+        : []),
+      ...(can(PERMISSIONS.VIEW_REPORTS) ||
+      can(PERMISSIONS.CREATE_BILL) ||
+      can(PERMISSIONS.LOG_WASTE)
+        ? [
+            {
+              key: 'expenses',
+              label: t('settings.menu.expenses.title'),
+              subLabel: t('settings.menu.expenses.subtitle'),
+              icon: 'wallet-outline' as const,
+              onPress: () => onNavigate('expenses'),
+            },
+          ]
+        : []),
+      ...(can(PERMISSIONS.CREATE_BILL)
+        ? [
+            {
+              key: 'sales_invoices',
+              label: t('settings.menu.sales_invoices.title'),
+              subLabel: t('settings.menu.sales_invoices.subtitle'),
+              icon: 'documents-outline' as const,
+              onPress: () => onNavigate('sales_invoices'),
+            },
+            {
+              key: 'estimates',
+              label: t('settings.menu.estimates.title'),
+              subLabel: t('settings.menu.estimates.subtitle'),
+              icon: 'document-text-outline' as const,
+              onPress: () => onNavigate('estimates'),
+            },
+          ]
+        : []),
+      ...(can(PERMISSIONS.VIEW_STOCK)
+        ? [
+            {
+              key: 'purchases',
+              label: t('settings.menu.purchases.title'),
+              subLabel: t('settings.menu.purchases.subtitle'),
+              icon: 'receipt-outline' as const,
+              onPress: () => onNavigate('purchases'),
+            },
+            {
+              key: 'alerts',
+              label: t('settings.menu.alerts.title'),
+              subLabel: t('settings.menu.alerts.subtitle'),
+              icon: 'warning-outline' as const,
+              onPress: () => onNavigate('alerts'),
+            },
+          ]
+        : []),
+    ];
+    return items;
+  }, [onNavigate, permissions, role, t]);
 
-  const shopItems = useMemo<SettingsMenuItem[]>(
-    () => [
-      {
-        key: 'shop_profile',
-        label: t('settings.menu.shop_profile.title'),
-        subLabel: t('settings.menu.shop_profile.subtitle'),
-        icon: 'storefront-outline',
-        onPress: () => onNavigate('shop_profile'),
-      },
-      {
-        key: 'team',
-        label: t('settings.menu.team.title'),
-        subLabel: t('settings.menu.team.subtitle'),
-        icon: 'people-outline',
-        onPress: () => onNavigate('team'),
-      },
-      {
-        key: 'invoice_designer',
-        label: t('settings.menu.invoice_designer.title'),
-        subLabel: t('settings.menu.invoice_designer.subtitle'),
-        icon: 'color-palette-outline',
-        onPress: () => onNavigate('invoice_designer'),
-      },
-      {
-        key: 'printer',
-        label: t('settings.menu.printer.title'),
-        subLabel: t('settings.menu.printer.subtitle'),
-        icon: 'print-outline',
-        onPress: () => onNavigate('printer'),
-      },
-      {
-        key: 'subscription',
-        label: t('settings.menu.subscription.title'),
-        subLabel: t('settings.menu.subscription.subtitle'),
-        icon: 'card-outline',
-        onPress: () => onNavigate('subscription'),
-      },
-      {
-        key: 'audit_logs',
-        label: t('settings.menu.audit_logs.title'),
-        subLabel: t('settings.menu.audit_logs.subtitle'),
-        icon: 'time-outline',
-        onPress: () => onNavigate('audit_logs'),
-      },
-    ],
-    [onNavigate, t]
-  );
+  const shopItems = useMemo<SettingsMenuItem[]>(() => {
+    const can = (p: (typeof PERMISSIONS)[keyof typeof PERMISSIONS]) =>
+      checkShopPermission(role, permissions, p);
+    const items: SettingsMenuItem[] = [
+      ...(can(PERMISSIONS.MANAGE_SETTINGS)
+        ? [
+            {
+              key: 'shop_profile',
+              label: t('settings.menu.shop_profile.title'),
+              subLabel: t('settings.menu.shop_profile.subtitle'),
+              icon: 'storefront-outline' as const,
+              onPress: () => onNavigate('shop_profile'),
+            },
+          ]
+        : []),
+      ...(can(PERMISSIONS.MANAGE_TEAM)
+        ? [
+            {
+              key: 'team',
+              label: t('settings.menu.team.title'),
+              subLabel: t('settings.menu.team.subtitle'),
+              icon: 'people-outline' as const,
+              onPress: () => onNavigate('team'),
+            },
+          ]
+        : []),
+      ...(can(PERMISSIONS.MANAGE_SETTINGS)
+        ? [
+            {
+              key: 'invoice_designer',
+              label: t('settings.menu.invoice_designer.title'),
+              subLabel: t('settings.menu.invoice_designer.subtitle'),
+              icon: 'color-palette-outline' as const,
+              onPress: () => onNavigate('invoice_designer'),
+            },
+          ]
+        : []),
+      ...(can(PERMISSIONS.CREATE_BILL)
+        ? [
+            {
+              key: 'printer',
+              label: t('settings.menu.printer.title'),
+              subLabel: t('settings.menu.printer.subtitle'),
+              icon: 'print-outline' as const,
+              onPress: () => onNavigate('printer'),
+            },
+          ]
+        : []),
+      ...(can(PERMISSIONS.MANAGE_SETTINGS)
+        ? [
+            {
+              key: 'subscription',
+              label: t('settings.menu.subscription.title'),
+              subLabel: t('settings.menu.subscription.subtitle'),
+              icon: 'card-outline' as const,
+              onPress: () => onNavigate('subscription'),
+            },
+            {
+              key: 'audit_logs',
+              label: t('settings.menu.audit_logs.title'),
+              subLabel: t('settings.menu.audit_logs.subtitle'),
+              icon: 'time-outline' as const,
+              onPress: () => onNavigate('audit_logs'),
+            },
+          ]
+        : []),
+    ];
+    return items;
+  }, [onNavigate, permissions, role, t]);
 
   const preferenceItems = useMemo<SettingsMenuItem[]>(
     () => [

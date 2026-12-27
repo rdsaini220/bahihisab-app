@@ -11,21 +11,23 @@ export interface TopProductItem {
   revenue: string;
 }
 
-export function useSalesSummary(range: ReportRange = 'today') {
+export function useSalesSummary(range: ReportRange = 'today', enabled = true) {
   return useAppQuery<SalesSummary>({
     queryKey: posQueryKeys.reports.summary(range),
     endpoint: '/reports/summary',
     apiOptions: { params: { range } },
     policy: 'realtime',
+    queryOptions: { enabled },
   });
 }
 
-export function useTopProducts(range: ReportRange = 'month') {
+export function useTopProducts(range: ReportRange = 'month', enabled = true) {
   return useAppQuery<TopProductItem[]>({
     queryKey: posQueryKeys.reports.topProducts(range),
     endpoint: '/reports/top-products',
     apiOptions: { params: { range } },
     policy: 'list',
+    queryOptions: { enabled },
   });
 }
 
@@ -63,19 +65,21 @@ export interface SmartInsightsResponse {
   };
 }
 
-export function useGstSummary(range: ReportRange = 'month') {
+export function useGstSummary(range: ReportRange = 'month', enabled = true) {
   return useAppQuery<GstSummary>({
     queryKey: posQueryKeys.reports.gstSummary(range),
     endpoint: '/reports/gst-summary',
     apiOptions: { params: { range } },
     policy: 'list',
+    queryOptions: { enabled },
   });
 }
 
-export function useSmartInsights() {
+export function useSmartInsights(enabled = true) {
   return useAppQuery<SmartInsightsResponse>({
     queryKey: posQueryKeys.reports.insights,
     endpoint: '/reports/insights',
     policy: 'realtime',
+    queryOptions: { enabled },
   });
 }

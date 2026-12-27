@@ -23,7 +23,9 @@ interface SettingsMenuGroupProps {
  * BahiPen-style open-canvas grouped menu section.
  * Uses uppercase tracked section label + clean icon squares with subtle border.
  */
-export const SettingsMenuGroup: React.FC<SettingsMenuGroupProps> = memo(({ title, items }) => (
+export const SettingsMenuGroup: React.FC<SettingsMenuGroupProps> = memo(({ title, items }) => {
+  if (items.length === 0) return null;
+  return (
   <View className="mb-3">
     <Text
       variant="muted"
@@ -54,6 +56,7 @@ export const SettingsMenuGroup: React.FC<SettingsMenuGroupProps> = memo(({ title
       ))}
     </View>
   </View>
-));
+  );
+});
 
 SettingsMenuGroup.displayName = 'SettingsMenuGroup';

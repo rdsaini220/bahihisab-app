@@ -44,6 +44,7 @@ export interface ShopPermissions {
   can_edit_price?: boolean;
   can_give_discount?: boolean;
   can_view_stock?: boolean;
+  can_manage_stock?: boolean;
   can_edit_stock?: boolean;
   can_scan_purchase?: boolean;
   can_log_waste?: boolean;

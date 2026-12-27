@@ -11,7 +11,11 @@ import type {
   ShopExpenseItem,
 } from '../types';
 
-export function useExpenses(range: ExpenseRange = 'month', category?: ExpenseCategory) {
+export function useExpenses(
+  range: ExpenseRange = 'month',
+  category?: ExpenseCategory,
+  enabled = true
+) {
   const params: Record<string, string> = { range };
   if (category) params.category = category;
   return useAppQuery<ExpenseListResponse>({
@@ -19,6 +23,7 @@ export function useExpenses(range: ExpenseRange = 'month', category?: ExpenseCat
     endpoint: '/expenses',
     apiOptions: { params },
     policy: 'realtime',
+    queryOptions: { enabled },
   });
 }
 
@@ -33,11 +38,12 @@ export function useCreateExpense() {
   });
 }
 
-export function useGallaToday() {
+export function useGallaToday(enabled = true) {
   return useAppQuery<GallaStatusResponse>({
     queryKey: posQueryKeys.galla.today,
     endpoint: '/galla/today',
     policy: 'realtime',
+    queryOptions: { enabled },
   });
 }
 

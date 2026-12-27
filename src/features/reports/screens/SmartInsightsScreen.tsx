@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { AccessDeniedState, PERMISSIONS, useCan } from '@/core/authorization';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useSmartInsights, type AgingBucketBreakdown } from '../api/useReportsApi';
@@ -45,7 +46,8 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
   const [agingTarget, setAgingTarget] = useState<'customers' | 'suppliers'>('customers');
   const [activeSection, setActiveSection] = useState<'overview' | 'low_demand' | 'top'>('overview');
 
-  const query = useSmartInsights();
+  const canViewReports = useCan(PERMISSIONS.VIEW_REPORTS);
+  const query = useSmartInsights(canViewReports);
   const data = query.data;
   const currentMonth = new Date().toLocaleDateString('en-IN', {
     month: 'short',
@@ -67,6 +69,21 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
     { label: '31–60 Days (Overdue)', val: Number(activeBuckets?.bucket_31_60 ?? 0), barColor: '#F97316' },
     { label: '60+ Days (Critical)', val: Number(activeBuckets?.bucket_60_plus ?? 0), barColor: colors.error },
   ];
+
+  if (!canViewReports) {
+    return (
+      <ScreenContainer>
+        <Header title={t('insights.title')} onBackPress={onBack} />
+        <AppContainer className="pt-6">
+          <AccessDeniedState
+            permission={PERMISSIONS.VIEW_REPORTS}
+            actionLabel="Wapas Jayein"
+            onAction={onBack}
+          />
+        </AppContainer>
+      </ScreenContainer>
+    );
+  }
 
   return (
     <ScreenContainer>

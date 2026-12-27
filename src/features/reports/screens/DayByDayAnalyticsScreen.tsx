@@ -17,6 +17,7 @@ import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { AccessDeniedState, PERMISSIONS, useCan } from '@/core/authorization';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { httpClient } from '@/core/lib/axios';
@@ -56,6 +57,7 @@ export const DayByDayAnalyticsScreen: React.FC = () => {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const { normalScrollStyle } = useSafeAreaPadding();
+  const canViewReports = useCan(PERMISSIONS.VIEW_REPORTS);
   const canViewProfit = useShopStore((s) => s.hasPermission('can_view_profit'));
 
   const [preset, setPreset] = useState<DateRangePreset>('30d');
@@ -71,16 +73,19 @@ export const DayByDayAnalyticsScreen: React.FC = () => {
   const dateParams = useMemo(() => resolveDateRange(preset, customRange), [customRange, preset]);
   const apiRange = mapPresetToApiRange(preset);
 
-  const query = useTimelineAnalytics({
-    range: apiRange,
-    date_from: apiRange === 'custom' ? dateParams.date_from : undefined,
-    date_to: apiRange === 'custom' ? dateParams.date_to : undefined,
-    granularity,
-    include_zero_days: !hideZeroDays,
-    sort,
-    limit: 366,
-    offset: 0,
-  });
+  const query = useTimelineAnalytics(
+    {
+      range: apiRange,
+      date_from: apiRange === 'custom' ? dateParams.date_from : undefined,
+      date_to: apiRange === 'custom' ? dateParams.date_to : undefined,
+      granularity,
+      include_zero_days: !hideZeroDays,
+      sort,
+      limit: 366,
+      offset: 0,
+    },
+    canViewReports
+  );
 
   const data = query.data;
   const rows = data?.rows ?? [];
@@ -306,6 +311,21 @@ export const DayByDayAnalyticsScreen: React.FC = () => {
       </ScrollView>
     </AppContainer>
   );
+
+  if (!canViewReports) {
+    return (
+      <ScreenContainer>
+        <Header title="Sales & Purchase Analytics" showBackButton />
+        <AppContainer className="pt-6">
+          <AccessDeniedState
+            permission={PERMISSIONS.VIEW_REPORTS}
+            actionLabel="Wapas Jayein"
+            onAction={() => router.back()}
+          />
+        </AppContainer>
+      </ScreenContainer>
+    );
+  }
 
   return (
     <ScreenContainer>

@@ -46,23 +46,27 @@ export interface CreateInvoicePayload {
   }>;
 }
 
-export function useInvoices(filters?: {
-  search?: string;
-  doc_type?: 'bill' | 'estimate' | 'sales_return';
-  payment_status?: PaymentStatus;
-  payment_mode?: PaymentMode;
-  party_id?: string;
-  date_from?: string;
-  date_to?: string;
-  limit?: number;
-  offset?: number;
-}) {
+export function useInvoices(
+  filters?: {
+    search?: string;
+    doc_type?: 'bill' | 'estimate' | 'sales_return';
+    payment_status?: PaymentStatus;
+    payment_mode?: PaymentMode;
+    party_id?: string;
+    date_from?: string;
+    date_to?: string;
+    limit?: number;
+    offset?: number;
+  },
+  enabled = true
+) {
   return useAppQuery<InvoiceListResponse>({
     queryKey: posQueryKeys.invoices.list(filters),
     endpoint: '/invoices',
     apiOptions: { params: filters },
     policy: 'realtime',
     refreshOnFocus: true,
+    queryOptions: { enabled },
   });
 }
 

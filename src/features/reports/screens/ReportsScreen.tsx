@@ -11,6 +11,7 @@ import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { AccessDeniedState, PERMISSIONS, useCan } from '@/core/authorization';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { routes } from '@/core/navigation/routes';
 import { httpClient } from '@/core/lib/axios';
@@ -38,13 +39,14 @@ export const ReportsScreen: React.FC = () => {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const { tabScrollStyle } = useSafeAreaPadding();
+  const canViewReports = useCan(PERMISSIONS.VIEW_REPORTS);
   const canViewProfit = useShopStore((s) => s.hasPermission('can_view_profit'));
   const [period, setPeriod] = useState<ReportRange>('week');
   const [exporting, setExporting] = useState(false);
 
-  const summaryQuery = useSalesSummary(period);
-  const gstQuery = useGstSummary(period);
-  const topQuery = useTopProducts(period);
+  const summaryQuery = useSalesSummary(period, canViewReports);
+  const gstQuery = useGstSummary(period, canViewReports);
+  const topQuery = useTopProducts(period, canViewReports);
 
   const summary = summaryQuery.data;
   const slabs = gstQuery.data?.slabs ?? [];
@@ -87,6 +89,21 @@ export const ReportsScreen: React.FC = () => {
       setExporting(false);
     }
   };
+
+  if (!canViewReports) {
+    return (
+      <ScreenContainer>
+        <Header title="Reports & Hisab" />
+        <AppContainer className="pt-6">
+          <AccessDeniedState
+            permission={PERMISSIONS.VIEW_REPORTS}
+            actionLabel="Wapas Jayein"
+            onAction={() => router.back()}
+          />
+        </AppContainer>
+      </ScreenContainer>
+    );
+  }
 
   return (
     <ScreenContainer>

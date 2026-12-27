@@ -106,12 +106,13 @@ export interface TimelineQueryParams {
   offset?: number;
 }
 
-export function useTimelineAnalytics(params: TimelineQueryParams) {
+export function useTimelineAnalytics(params: TimelineQueryParams, enabled = true) {
   return useAppQuery<TimelineAnalyticsResponse>({
     queryKey: posQueryKeys.reports.timeline(params as unknown as Record<string, unknown>),
     endpoint: '/reports/timeline',
     apiOptions: { params },
     policy: 'realtime',
     refreshOnFocus: true,
+    queryOptions: { enabled },
   });
 }
