@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Spinner } from '../ui/atoms/Spinner';
+import { LoaderDots, OrbitLoader } from '../ui/atoms/OrbitLoader';
 import { Text } from '../ui/atoms/Text';
 import { cn } from '@/utils/cn';
 
@@ -52,6 +52,11 @@ export const AppSkeleton = {
 interface LoadingStateProps {
   variant?: 'spinner' | 'skeleton' | 'list';
   title?: string;
+  description?: string;
+  /** Consistent vertical placement across screens. Default `'top'` keeps loader in a calm, fixed spot below headers/filters. */
+  placement?: 'top' | 'center';
+  /** Outer diameter of the orbital loader (default 108). */
+  size?: number;
   count?: number;
   hasAvatar?: boolean;
   hasSubtitle?: boolean;
@@ -61,6 +66,9 @@ interface LoadingStateProps {
 export const LoadingState: React.FC<LoadingStateProps> = ({
   variant = 'spinner',
   title = 'Loading...',
+  description,
+  placement = 'top',
+  size = 108,
   count = 5,
   hasAvatar = true,
   hasSubtitle = true,
@@ -75,13 +83,24 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
   }
 
   return (
-    <View className={cn('flex-1 justify-center items-center p-6 min-h-[150px]', className)}>
-      <Spinner size="large" className="mb-3" />
+    <View
+      className={cn(
+        'w-full items-center px-6',
+        placement === 'center' ? 'flex-1 justify-center py-8' : 'pb-12 pt-16',
+        className
+      )}>
+      <OrbitLoader size={size} />
       {title ? (
-        <Text size="p2" variant="muted" className="font-medium text-center">
+        <Text size="p1" className="mt-4 text-center font-semibold tracking-tight text-foreground">
           {title}
         </Text>
       ) : null}
+      {description ? (
+        <Text size="c1" variant="muted" className="mt-1.5 max-w-[260px] text-center leading-5">
+          {description}
+        </Text>
+      ) : null}
+      <LoaderDots />
     </View>
   );
 };

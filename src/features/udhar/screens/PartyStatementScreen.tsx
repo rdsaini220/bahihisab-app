@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -10,6 +9,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { LoadingState } from '@/components/feedback/LoadingState';
 import { Text } from '@/components/ui/atoms/Text';
 import { toast } from '@/components/primitives/toast';
 import { Header } from '@/components/ui/organisms/Header';
@@ -177,9 +177,7 @@ export const PartyStatementScreen: React.FC<PartyStatementScreenProps> = ({
   if (query.isLoading) {
     return (
       <ScreenContainer>
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
+        <LoadingState title="Loading statement..." />
       </ScreenContainer>
     );
   }

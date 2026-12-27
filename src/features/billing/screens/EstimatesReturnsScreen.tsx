@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { LoadingState } from '@/components/feedback/LoadingState';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
@@ -179,7 +180,7 @@ export const EstimatesReturnsScreen: React.FC<EstimatesReturnsScreenProps> = ({
         </View>
 
         {query.isLoading ? (
-          <ActivityIndicator className="mt-12" size="large" color={colors.primary} />
+          <LoadingState title="Loading..." />
         ) : (
           <FlatList
             data={items}

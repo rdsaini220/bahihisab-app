@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { LoadingState } from '@/components/feedback/LoadingState';
 import { Button } from '@/components/ui/atoms/Button';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
@@ -266,7 +267,7 @@ export const ExpensesGallaScreen: React.FC<ExpensesGallaScreenProps> = ({
                   compact
                 />
               ) : listExpQuery.isLoading ? (
-                <ActivityIndicator className="mt-8" size="large" color={colors.primary} />
+                <LoadingState title="Kharch load ho rahe hain..." />
               ) : listExpQuery.isError ? (
                 <View className="items-center gap-3 rounded-2xl border border-error/30 bg-error-soft p-5">
                   <Ionicons name="alert-circle-outline" size={28} color={colors.error} />

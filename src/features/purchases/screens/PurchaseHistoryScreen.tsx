@@ -9,6 +9,7 @@ import {
 } from '@/components/pos/DateRangeFilterChips';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { LoadingState } from '@/components/feedback/LoadingState';
 import { toast } from '@/components/primitives/toast';
 import { SearchBar } from '@/components/ui/molecules/SearchBar';
 import { Text } from '@/components/ui/atoms/Text';
@@ -333,9 +334,7 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
         )}
 
         {query.isLoading && accumulated.length === 0 ? (
-          <View className="flex-1 items-center justify-center py-20">
-            <ActivityIndicator color={colors.primary} />
-          </View>
+          <LoadingState title="Loading purchases..." />
         ) : (
           <FlatList
             data={accumulated}

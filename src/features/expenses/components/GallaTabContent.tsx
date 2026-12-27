@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LoadingState } from '@/components/feedback/LoadingState';
 import { Button } from '@/components/ui/atoms/Button';
 import { Text } from '@/components/ui/atoms/Text';
 import { toast } from '@/components/primitives/toast';
@@ -109,7 +110,7 @@ export const GallaTabContent: React.FC<GallaTabContentProps> = ({
   };
 
   if (isLoading) {
-    return <ActivityIndicator className="mt-12" size="large" color={colors.primary} />;
+    return <LoadingState title="Aaj ka Galla load ho raha hai..." />;
   }
 
   if (isError) {

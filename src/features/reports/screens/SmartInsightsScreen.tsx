@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { LoadingState } from '@/components/feedback/LoadingState';
 import { formatQty } from '@/utils/money';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
@@ -128,7 +129,7 @@ export const SmartInsightsScreen: React.FC<SmartInsightsScreenProps> = ({
         </View>
 
         {query.isLoading ? (
-          <ActivityIndicator className="mt-12" size="large" color={colors.primary} />
+          <LoadingState title="Loading insights..." />
         ) : (
           <ScrollView
             showsVerticalScrollIndicator={false}

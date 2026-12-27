@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -10,6 +9,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { LoadingState } from '@/components/feedback/LoadingState';
 import { SearchBar } from '@/components/ui/molecules/SearchBar';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
@@ -300,9 +300,7 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
 
         {/* List */}
         {query.isLoading ? (
-          <View className="flex-1 items-center justify-center">
-            <ActivityIndicator color={colors.primary} size="large" />
-          </View>
+          <LoadingState title="Loading parties..." />
         ) : (
           <FlatList
             data={parties}
