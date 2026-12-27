@@ -40,7 +40,7 @@
     "actions": {
       "ocr": "Purchase OCR",
       "add_product": "Naya Product",
-      "estimate": "Estimate / Quote",
+      "estimate": "Kaccha Bill",
       "expense": "Kharcha Add",
       "galla": "Galla Match",
       "reports": "Reports & Hisab"
@@ -138,7 +138,7 @@
       "expenses": { "title": "Kharcha & Galla Match", "subtitle": "Roz ka kharcha aur galla milaan" },
       "sales_invoices": { "title": "Sales Bills (Sabhi)", "subtitle": "Sabhi sell bills, date filter, QR & PDF" },
       "analytics": { "title": "Day-by-Day Analytics", "subtitle": "Sale vs Purchase chart aur custom date" },
-      "estimates": { "title": "Estimates & Returns", "subtitle": "Quote, bill convert aur returns" },
+      "estimates": { "title": "Kaccha Bill & Returns", "subtitle": "Kaccha bill, pakka bill convert aur returns" },
       "purchases": { "title": "Purchase Bill List", "subtitle": "Supplier bills, dena baki aur returns" },
       "notifications": { "title": "Notifications Center", "subtitle": "Udhar due, stock aur system alerts" },
       "shop_profile": { "title": "Shop Profile & UPI", "subtitle": "Naam, GSTIN, UPI ID aur category" },
@@ -213,5 +213,28 @@
     "s3Eyebrow": "UPI & Bill Share",
     "s3Title": "UPI Lein & Bill Share Karein",
     "s3Desc": "Turant UPI payment lein aur crisp bill image WhatsApp par bhejein."
+  },
+  "billing": {
+    "kacchaBillBtn": "Kaccha Bill",
+    "pakkaBillBtn": "Pakka Bill",
+    "creatingBill": "Ban raha hai...",
+    "total": "Total",
+    "wholesale": "Wholesale",
+    "quoteSavedToast": "Kaccha Bill {{number}} save hua (stock cut nahi)",
+    "quoteConvertedToast": "Kaccha bill ab pakka bill ban gaya!",
+    "estimatesReturnsTitle": "Kaccha Bill & Returns",
+    "tabQuotes": "Kaccha Bill",
+    "tabReturns": "Mal Wapsi",
+    "newQuoteBtn": "Kaccha",
+    "quoteOnlyBadge": "Sirf Kaccha Bill",
+    "validTill": "{{date}} tak valid",
+    "stockAddedBack": "Stock wapas juda",
+    "convertToBill": "Pakka Bill",
+    "viewReceipt": "Bill Dekhein",
+    "emptyQuotesTitle": "Abhi koi kaccha bill nahi",
+    "emptyQuotesDesc": "Bina stock kate kaccha bill save karein — 1 tap mein pakka bill banayein.",
+    "emptyReturnsTitle": "Abhi koi mal wapsi nahi",
+    "emptyReturnsDesc": "Mal wapsi se stock wapas judta hai aur customer balance adjust hota hai.",
+    "shareQuoteHeader": "Kaccha Bill / Quote"
   }
 }

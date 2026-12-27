@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { posQueryKeys } from '@/core/constants/posQueryKeys';
 import { useAppMutation, useAppQuery } from '@/core/hooks/useAppQuery';
 import type { Invoice, PaymentMode, PaymentStatus, VehicleInfo, VehicleSuggestion } from '@/types/pos';
@@ -107,6 +108,7 @@ export function useUpdatePaymentStatus() {
 }
 
 export function useConvertEstimateToBill() {
+  const { t } = useTranslation();
   return useAppMutation<Invoice, { invoiceId: string; payment_mode?: PaymentMode }>({
     endpoint: (vars) =>
       `/invoices/${vars.invoiceId}/convert-to-bill?payment_mode=${vars.payment_mode ?? 'upi'}`,
@@ -119,7 +121,7 @@ export function useConvertEstimateToBill() {
     ],
     showSuccessToast: true,
     showErrorToast: true,
-    successMessage: 'Estimate converted to Cash Memo!',
+    successMessage: t('billing.quoteConvertedToast'),
   });
 }
 

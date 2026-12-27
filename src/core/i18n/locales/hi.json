@@ -40,7 +40,7 @@
     "actions": {
       "ocr": "खरीद बिल स्कैन",
       "add_product": "नया सामान जोड़ें",
-      "estimate": "एस्टिमेट / कच्चा बिल",
+      "estimate": "कच्चा बिल",
       "expense": "खर्च लिखें",
       "galla": "गल्ला मिलान",
       "reports": "रिपोर्ट और हिसाब"
@@ -138,7 +138,7 @@
       "expenses": { "title": "खर्च और गल्ला मिलान", "subtitle": "रोज़ का खर्च और शाम का गल्ला मिलान" },
       "sales_invoices": { "title": "बिक्री के सभी बिल", "subtitle": "सभी बिल, तारीख फ़िल्टर, QR और PDF" },
       "analytics": { "title": "रोज़ाना बिक्री और खरीद", "subtitle": "बिक्री-खरीद चार्ट और कस्टम तारीख फ़िल्टर" },
-      "estimates": { "title": "एस्टिमेट और वापसी", "subtitle": "कच्चा बिल, पक्का बिल और माल वापसी" },
+      "estimates": { "title": "कच्चा बिल और वापसी", "subtitle": "कच्चा बिल, पक्का बिल और माल वापसी" },
       "purchases": { "title": "खरीद बिल लिस्ट", "subtitle": "सप्लायर के बिल, बाकी पेमेंट और वापसी" },
       "notifications": { "title": "नोटिफ़िकेशन", "subtitle": "उधार बाकी, स्टॉक और ज़रूरी अलर्ट" },
       "shop_profile": { "title": "दुकान की जानकारी और UPI", "subtitle": "नाम, GST, UPI ID और कैटेगरी" },
@@ -213,5 +213,28 @@
     "s3Eyebrow": "UPI और बिल शेयर",
     "s3Title": "UPI लें और बिल भेजें",
     "s3Desc": "तुरंत UPI पेमेंट लें और साफ़ बिल फोटो WhatsApp पर भेजें।"
+  },
+  "billing": {
+    "kacchaBillBtn": "कच्चा बिल",
+    "pakkaBillBtn": "पक्का बिल",
+    "creatingBill": "बन रहा है...",
+    "total": "कुल",
+    "wholesale": "थोक",
+    "quoteSavedToast": "कच्चा बिल {{number}} सेव हुआ (स्टॉक कम नहीं हुआ)",
+    "quoteConvertedToast": "कच्चा बिल अब पक्का बिल बन गया!",
+    "estimatesReturnsTitle": "कच्चा बिल और वापसी",
+    "tabQuotes": "कच्चा बिल",
+    "tabReturns": "माल वापसी",
+    "newQuoteBtn": "नया कच्चा",
+    "quoteOnlyBadge": "सिर्फ कच्चा बिल",
+    "validTill": "{{date}} तक मान्य",
+    "stockAddedBack": "स्टॉक वापस जुड़ा",
+    "convertToBill": "पक्का बिल",
+    "viewReceipt": "बिल देखें",
+    "emptyQuotesTitle": "अभी कोई कच्चा बिल नहीं",
+    "emptyQuotesDesc": "बिना स्टॉक घटाए कच्चा बिल सेव करें — 1 टैप में पक्का बिल बनाएं।",
+    "emptyReturnsTitle": "अभी कोई माल वापसी नहीं",
+    "emptyReturnsDesc": "माल वापसी से स्टॉक वापस जुड़ता है और ग्राहक का हिसाब अपडेट होता है।",
+    "shareQuoteHeader": "कच्चा बिल / कोट"
   }
 }

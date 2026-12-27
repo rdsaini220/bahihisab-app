@@ -40,7 +40,7 @@
     "actions": {
       "ocr": "Purchase OCR",
       "add_product": "Add Product",
-      "estimate": "Estimate / Quote",
+      "estimate": "Save Quote",
       "expense": "Add Expense",
       "galla": "Galla Match",
       "reports": "Reports"
@@ -138,7 +138,7 @@
       "expenses": { "title": "Expenses & Galla Match", "subtitle": "Daily shop expenses & cash drawer close" },
       "sales_invoices": { "title": "Sales Invoices (All Bills)", "subtitle": "All sell bills, date filter, QR & PDF" },
       "analytics": { "title": "Day-by-Day Analytics", "subtitle": "Sales vs Purchase charts & custom dates" },
-      "estimates": { "title": "Estimates & Returns", "subtitle": "Quotes, convert to bill & returns" },
+      "estimates": { "title": "Quotes & Returns", "subtitle": "Draft quotes, convert to bill & returns" },
       "purchases": { "title": "Purchase History", "subtitle": "Supplier bills, dues & returns" },
       "notifications": { "title": "Notifications Center", "subtitle": "Due alerts, stock & system updates" },
       "shop_profile": { "title": "Shop Profile & UPI", "subtitle": "Name, GSTIN, UPI ID & category" },
@@ -213,5 +213,28 @@
     "s3Eyebrow": "UPI & Bill Share",
     "s3Title": "Accept UPI & Share Bills",
     "s3Desc": "Collect instant UPI payments & share crisp PNG receipts right on WhatsApp."
+  },
+  "billing": {
+    "kacchaBillBtn": "Save Quote",
+    "pakkaBillBtn": "Generate Bill",
+    "creatingBill": "Creating...",
+    "total": "Total",
+    "wholesale": "Wholesale",
+    "quoteSavedToast": "Quote {{number}} saved (no stock deducted)",
+    "quoteConvertedToast": "Quote converted to final bill!",
+    "estimatesReturnsTitle": "Quotes & Returns",
+    "tabQuotes": "Quotes",
+    "tabReturns": "Sales Returns",
+    "newQuoteBtn": "Quote",
+    "quoteOnlyBadge": "Quote Only",
+    "validTill": "Valid till {{date}}",
+    "stockAddedBack": "Stock Added Back",
+    "convertToBill": "Make Bill",
+    "viewReceipt": "View Receipt",
+    "emptyQuotesTitle": "No quotes saved yet",
+    "emptyQuotesDesc": "Save quotes without deducting stock — convert to a final bill in 1 tap.",
+    "emptyReturnsTitle": "No sales returns yet",
+    "emptyReturnsDesc": "Sales returns automatically add stock back & adjust customer balance.",
+    "shareQuoteHeader": "Quote / Draft Bill"
   }
 }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
@@ -32,6 +33,7 @@ export const EstimatesReturnsScreen: React.FC<EstimatesReturnsScreenProps> = ({
   onCreateNewEstimate,
 }) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const { normalScrollStyle } = useSafeAreaPadding();
   const activeShop = useShopStore((s) => s.activeShop);
   const [tab, setTab] = useState<'estimate' | 'sales_return'>('estimate');
@@ -42,7 +44,7 @@ export const EstimatesReturnsScreen: React.FC<EstimatesReturnsScreenProps> = ({
 
   const handleShareEstimate = (inv: Invoice) => {
     const msg = [
-      `*${activeShop?.name ?? BRAND_CONFIG.name}* — Estimate / Quote`,
+      `*${activeShop?.name ?? BRAND_CONFIG.name}* — ${t('billing.shareQuoteHeader')}`,
       `Ref: ${inv.invoice_number}`,
       inv.customer_name ? `Customer: ${inv.customer_name}` : '',
       `Total: *${fmtMoney(inv.total_amount)}*`,
@@ -96,9 +98,9 @@ export const EstimatesReturnsScreen: React.FC<EstimatesReturnsScreenProps> = ({
               }`}>
               {isEstimate
                 ? item.valid_until
-                  ? `Valid till ${item.valid_until}`
-                  : 'Quote Only'
-                : 'Stock Added Back'}
+                  ? t('billing.validTill', { date: item.valid_until })
+                  : t('billing.quoteOnlyBadge')
+                : t('billing.stockAddedBack')}
             </Text>
           </View>
 
@@ -115,7 +117,7 @@ export const EstimatesReturnsScreen: React.FC<EstimatesReturnsScreenProps> = ({
                 className="min-h-9 flex-row items-center gap-1 rounded-full bg-secondary px-3.5 active:opacity-80">
                 <Ionicons name="flash-outline" size={14} color={colors.highlight} />
                 <Text size="c1" className="font-bold text-white">
-                  Convert to Bill
+                  {t('billing.convertToBill')}
                 </Text>
               </Pressable>
             </View>
@@ -124,7 +126,7 @@ export const EstimatesReturnsScreen: React.FC<EstimatesReturnsScreenProps> = ({
               onPress={() => onOpenInvoice(item.id)}
               className="rounded-full border border-border px-3.5 py-1.5 active:opacity-75">
               <Text size="c1" className="font-bold text-foreground">
-                View Receipt
+                {t('billing.viewReceipt')}
               </Text>
             </Pressable>
           )}
@@ -136,7 +138,7 @@ export const EstimatesReturnsScreen: React.FC<EstimatesReturnsScreenProps> = ({
   return (
     <ScreenContainer>
       <Header
-        title="Estimates & Returns"
+        title={t('billing.estimatesReturnsTitle')}
         onBackPress={onBack}
         rightActions={
           <Pressable
@@ -144,7 +146,7 @@ export const EstimatesReturnsScreen: React.FC<EstimatesReturnsScreenProps> = ({
             className="min-h-9 flex-row items-center gap-1 rounded-full bg-secondary px-3.5 active:opacity-80">
             <Ionicons name="add" size={16} color={colors.highlight} />
             <Text size="c1" className="font-bold text-white">
-              Quote
+              {t('billing.newQuoteBtn')}
             </Text>
           </Pressable>
         }
@@ -154,22 +156,22 @@ export const EstimatesReturnsScreen: React.FC<EstimatesReturnsScreenProps> = ({
         <View className="mb-4 flex-row rounded-full border border-border bg-muted p-1">
           {(
             [
-              { key: 'estimate', label: 'Estimates' },
-              { key: 'sales_return', label: 'Sales Returns' },
+              { key: 'estimate', label: t('billing.tabQuotes') },
+              { key: 'sales_return', label: t('billing.tabReturns') },
             ] as const
-          ).map((t) => {
-            const active = tab === t.key;
+          ).map((tabOption) => {
+            const active = tab === tabOption.key;
             return (
               <Pressable
-                key={t.key}
-                onPress={() => setTab(t.key)}
+                key={tabOption.key}
+                onPress={() => setTab(tabOption.key)}
                 className={`min-h-10 flex-1 items-center justify-center rounded-full ${
                   active ? 'bg-secondary' : 'bg-transparent'
                 }`}>
                 <Text
                   size="c1"
                   className={`font-bold ${active ? 'text-white' : 'text-muted-foreground'}`}>
-                  {t.label}
+                  {tabOption.label}
                 </Text>
               </Pressable>
             );
@@ -195,11 +197,11 @@ export const EstimatesReturnsScreen: React.FC<EstimatesReturnsScreenProps> = ({
             ListEmptyComponent={
               <EmptyState
                 icon="document-text-outline"
-                title={`No ${tab === 'estimate' ? 'estimates' : 'sales returns'} yet`}
+                title={tab === 'estimate' ? t('billing.emptyQuotesTitle') : t('billing.emptyReturnsTitle')}
                 description={
                   tab === 'estimate'
-                    ? 'Save quotes without deducting stock — convert to Cash Memo in 1 tap.'
-                    : 'Sales returns automatically add stock back & adjust customer Udhar.'
+                    ? t('billing.emptyQuotesDesc')
+                    : t('billing.emptyReturnsDesc')
                 }
                 className="mt-4"
               />
