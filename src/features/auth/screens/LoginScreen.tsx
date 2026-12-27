@@ -45,6 +45,7 @@ interface ShopAuthPayload {
   active_shop_id: string | null;
   active_shop_role: ShopRole | null;
   needs_shop_setup: boolean;
+  shops?: Array<{ shop_id: string; shop_name?: string; role?: ShopRole }>;
 }
 
 const DEFAULT_OTP_LENGTH = 4;
@@ -167,20 +168,47 @@ export const LoginScreen: React.FC = () => {
           user: payload.user,
         });
 
-        if (payload.needs_shop_setup || !payload.active_shop_id) {
+        const existingShops = payload.shops ?? [];
+        if (payload.needs_shop_setup || (existingShops.length === 0 && !payload.active_shop_id)) {
           router.replace(routes.auth.shopSetup);
           return;
+        }
+
+        let targetRole = payload.active_shop_role ?? existingShops[0]?.role ?? 'owner';
+        // Safety net: if backend ever omits active_shop_id despite existing shops, auto-switch to first shop.
+        if (!payload.active_shop_id && existingShops[0]?.shop_id) {
+          try {
+            const sw = await httpClient.post<
+              ApiResponse<{ accessToken: string; refreshToken: string; active_shop_role?: 'owner' | 'manager' | 'cashier' | 'stock_manager' | 'accountant' }>
+            >('/auth/switch-shop', { shop_id: existingShops[0].shop_id });
+            if (sw.data.data?.accessToken) {
+              login({
+                accessToken: sw.data.data.accessToken,
+                refreshToken: sw.data.data.refreshToken,
+                user: payload.user,
+              });
+              if (sw.data.data.active_shop_role) {
+                targetRole = sw.data.data.active_shop_role;
+              }
+            }
+          } catch {
+            // Fall through and let /shops/me attempt load
+          }
         }
 
         try {
           const shopRes = await httpClient.get<ApiResponse<Shop>>('/shops/me');
           if (shopRes.data.data) {
-            setActiveShop(shopRes.data.data, payload.active_shop_role ?? 'owner');
+            setActiveShop(shopRes.data.data, targetRole);
             router.replace(routes.tabs.home);
             return;
           }
         } catch {
-          // Fallback to shop setup if shop profile fetch fails on first sign-in
+          // Do NOT force shop setup if user already has shops — take them home and let ShopProvider recover
+          if (existingShops.length > 0) {
+            router.replace(routes.tabs.home);
+            return;
+          }
         }
         router.replace(routes.auth.shopSetup);
       } catch (err) {
