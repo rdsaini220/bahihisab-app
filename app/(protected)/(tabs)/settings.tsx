@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/primitives/toast';
 import { routes } from '@/core/navigation/routes';
-import { useAuthStore } from '@/core/store/auth.store';
+import { useLogout } from '@/features/auth/hooks/useLogout';
 import { LEGAL_CONSTANTS, openLegalLink } from '@/features/profile/constants';
 import {
   SettingsHubScreen,
@@ -13,7 +13,7 @@ import {
 export default function SettingsTabRoute() {
   const router = useRouter();
   const { t } = useTranslation();
-  const logout = useAuthStore((s) => s.logout);
+  const { handleLogout: callLogout } = useLogout();
 
   const handleNavigate = (target: SettingsMenuTarget) => {
     switch (target) {
@@ -103,8 +103,8 @@ export default function SettingsTabRoute() {
   };
 
   const handleLogout = () => {
-    logout();
-    router.replace(routes.auth.login);
+    // ProtectedLayout automatically redirects to Login once useLogout clears auth state in onSettled.
+    callLogout();
   };
 
   return <SettingsHubScreen onNavigate={handleNavigate} onLogout={handleLogout} />;

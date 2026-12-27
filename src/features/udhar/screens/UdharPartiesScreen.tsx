@@ -10,11 +10,12 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/feedback/EmptyState';
-import { Input } from '@/components/ui/atoms/Input';
+import { SearchBar } from '@/components/ui/molecules/SearchBar';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { useSearchQuery } from '@/core/hooks/useDebounce';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useShopStore } from '@/core/store/shop.store';
 import { useTheme } from '@/core/hooks/useTheme';
@@ -56,12 +57,13 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
 
   const [activeTab, setActiveTab] = useState<TabKey>('customer');
   const [search, setSearch] = useState('');
+  const debouncedSearch = useSearchQuery(search);
   const [isAddOpen, setIsAddOpen] = useState(false);
 
   const query = useParties({
     type: activeTab === 'due_today' ? 'all' : activeTab,
     due_today: activeTab === 'due_today',
-    search,
+    search: debouncedSearch,
   });
 
   const summary = query.data?.summary;
@@ -286,16 +288,13 @@ export const UdharPartiesScreen: React.FC<UdharPartiesScreenProps> = ({
           </ScrollView>
         </View>
 
-        {/* Search using global <Input /> */}
+        {/* Global SearchBar (350ms debounce, min 3 chars) */}
         <View className="mb-3">
-          <Input
+          <SearchBar
             value={search}
             onChangeText={setSearch}
+            onClear={() => setSearch('')}
             placeholder={t('udhar.searchPlaceholder')}
-            leftIcon="search-outline"
-            rightIcon={search.length > 0 ? 'close-circle' : undefined}
-            onRightIconPress={search.length > 0 ? () => setSearch('') : undefined}
-            className="min-h-12"
           />
         </View>
 

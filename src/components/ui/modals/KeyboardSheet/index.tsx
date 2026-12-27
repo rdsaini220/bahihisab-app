@@ -36,7 +36,7 @@ export const KeyboardSheet: React.FC<KeyboardSheetProps> = ({
   header,
   children,
 }) => {
-  const { isDark } = useTheme();
+  const { isDark, colors } = useTheme();
   const { footerBottomPadding } = useSafeAreaPadding();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
@@ -67,8 +67,11 @@ export const KeyboardSheet: React.FC<KeyboardSheetProps> = ({
         style={{
           maxHeight: maxSheetHeight,
           paddingBottom: bottomPad,
+          backgroundColor: colors.card,
+          borderTopColor: colors.border,
+          borderTopWidth: 1,
         }}
-        className="rounded-t-3xl border-t border-border bg-card px-5 pt-3.5">
+        className="rounded-t-3xl px-5 pt-3.5">
         <View className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
         {header}
         <ScrollView
@@ -91,6 +94,7 @@ export const KeyboardSheet: React.FC<KeyboardSheetProps> = ({
       transparent
       animationType="slide"
       statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={handleBackdropPress}>
       {innerContent}
     </Modal>

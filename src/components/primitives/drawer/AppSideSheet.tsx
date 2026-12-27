@@ -69,6 +69,8 @@ export const AppSideSheet = ({
   return (
     <Modal
       transparent
+      statusBarTranslucent
+      navigationBarTranslucent
       visible={visible}
       onRequestClose={onClose}
       animationType="none"

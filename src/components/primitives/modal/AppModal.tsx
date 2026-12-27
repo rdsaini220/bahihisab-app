@@ -42,7 +42,7 @@ export const AppModal: React.FC<AppModalProps> = ({
   blurIntensity = 50,
   androidBlurMethod,
 }) => {
-  const { isDark } = useTheme();
+  const { isDark, colors: themeColors } = useTheme();
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
   const androidKbPad = Platform.OS === 'android' ? keyboardHeight : 0;
@@ -66,16 +66,20 @@ export const AppModal: React.FC<AppModalProps> = ({
     <Modal
       visible={visible}
       transparent
+      statusBarTranslucent
+      navigationBarTranslucent
       animationType="fade"
       onRequestClose={dismissible ? onClose : undefined}>
       <View className={cn('flex-1 items-center px-4', positionClass)} style={paddingStyle}>
-        {/* iOS style Blur Backdrop */}
-        <BlurView
-          intensity={blurIntensity}
-          tint="dark"
-          experimentalBlurMethod={androidBlurMethod}
-          style={StyleSheet.absoluteFill}
-        />
+        {/* iOS blur backdrop; Android uses crisp translucent scrim to avoid blank/flickering BlurView in <Modal> */}
+        {Platform.OS === 'ios' ? (
+          <BlurView
+            intensity={blurIntensity}
+            tint="dark"
+            experimentalBlurMethod={androidBlurMethod}
+            style={StyleSheet.absoluteFill}
+          />
+        ) : null}
         {/* Soft dimming overlay that handles backdrop dismissal */}
         <TouchableOpacity
           activeOpacity={1}
@@ -83,7 +87,7 @@ export const AppModal: React.FC<AppModalProps> = ({
           style={[
             StyleSheet.absoluteFill,
             !backdropClassName && {
-              backgroundColor: isDark ? 'rgba(0, 0, 0, 0.78)' : 'rgba(0, 0, 0, 0.55)',
+              backgroundColor: isDark ? 'rgba(0, 0, 0, 0.78)' : 'rgba(0, 0, 0, 0.58)',
             },
           ]}
           className={backdropClassName}
@@ -91,9 +95,13 @@ export const AppModal: React.FC<AppModalProps> = ({
 
         <TouchableWithoutFeedback>
           <View
+            style={{
+              backgroundColor: themeColors.card,
+              borderColor: isDark ? themeColors.border : 'rgba(15, 23, 42, 0.08)',
+              borderWidth: isDark ? 1 : StyleSheet.hairlineWidth,
+            }}
             className={cn(
-              'bg-card border-border/70 relative w-full rounded-2xl p-5 shadow-lg',
-              isDark && 'border',
+              'relative w-full max-w-sm rounded-2xl p-5 shadow-lg',
               className
             )}>
             {/* Header Area */}

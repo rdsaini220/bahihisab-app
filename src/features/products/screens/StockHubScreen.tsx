@@ -5,12 +5,13 @@ import { FlashList, type FlashListProps } from '@shopify/flash-list';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
-import { Input } from '@/components/ui/atoms/Input';
+import { SearchBar } from '@/components/ui/molecules/SearchBar';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { useVerticalConfig } from '@/core/config/verticalConfig';
+import { useSearchQuery } from '@/core/hooks/useDebounce';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useProducts } from '@/features/products/api/useProductsApi';
@@ -119,6 +120,7 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
   const { tabScrollStyle } = useSafeAreaPadding();
   const vertical = useVerticalConfig();
   const [search, setSearch] = useState('');
+  const debouncedSearch = useSearchQuery(search);
   const [filter, setFilter] = useState<StockFilter>('all');
   const [importOpen, setImportOpen] = useState(false);
 
@@ -134,7 +136,7 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
       : BASE_FILTERS.filter((f) => f.key !== 'expiring');
 
   const query = useProducts({
-    search: search.trim() || undefined,
+    search: debouncedSearch || undefined,
     item_type: filter === 'service' || filter === 'product' ? filter : undefined,
     filter: filter === 'low_stock' || filter === 'out_of_stock' || filter === 'expiring' ? filter : undefined,
   });
@@ -178,14 +180,13 @@ export const StockHubScreen: React.FC<StockHubScreenProps> = ({
       />
 
       <AppContainer className="gap-3 pb-3 pt-4">
-        <Input
+        <SearchBar
           value={search}
           onChangeText={setSearch}
+          onClear={() => setSearch('')}
           placeholder="Search name or scan barcode"
-          leftIcon="search-outline"
           rightIcon="barcode-outline"
           onRightIconPress={onScanBarcode}
-          className="min-h-12 rounded-full"
         />
 
         <View className="flex-row flex-wrap gap-2">

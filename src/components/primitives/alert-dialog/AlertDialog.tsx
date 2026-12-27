@@ -37,12 +37,12 @@ export const AlertDialog: React.FC<AlertDialogProps> = ({
           {description}
         </Text>
 
-        <View className="flex-row gap-x-3 w-full">
+        <View className="flex-row gap-3 w-full">
           <Button
             label={cancelLabel}
             onPress={onClose}
             variant="outline"
-            className="flex-1 rounded-xl h-12 mr-3"
+            className="flex-1 rounded-xl h-12"
           />
           <Button
             label={confirmLabel}

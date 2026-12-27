@@ -12,12 +12,13 @@ import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { toast } from '@/components/primitives/toast';
-import { Input } from '@/components/ui/atoms/Input';
+import { SearchBar } from '@/components/ui/molecules/SearchBar';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { useVerticalConfig } from '@/core/config/verticalConfig';
+import { useSearchQuery } from '@/core/hooks/useDebounce';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { httpClient } from '@/core/lib/axios';
@@ -102,6 +103,7 @@ export const AllInvoicesScreen: React.FC<AllInvoicesScreenProps> = ({
   const { normalScrollStyle } = useSafeAreaPadding();
   const vertical = useVerticalConfig();
   const [search, setSearch] = useState('');
+  const debouncedSearch = useSearchQuery(search);
   const [statusFilter, setStatusFilter] = useState<'all' | PaymentStatus>('all');
   const [datePreset, setDatePreset] = useState<DateRangePreset>(
     initialDateFrom && initialDateTo ? 'custom' : 'all'
@@ -121,7 +123,7 @@ export const AllInvoicesScreen: React.FC<AllInvoicesScreenProps> = ({
   );
 
   // Reset pagination whenever filters change
-  const filterKey = `${search.trim()}|${statusFilter}|${dateParams.date_from ?? ''}|${dateParams.date_to ?? ''}`;
+  const filterKey = `${debouncedSearch}|${statusFilter}|${dateParams.date_from ?? ''}|${dateParams.date_to ?? ''}`;
   useEffect(() => {
     setOffset(0);
     setAccumulated([]);
@@ -129,7 +131,7 @@ export const AllInvoicesScreen: React.FC<AllInvoicesScreenProps> = ({
 
   const query = useInvoices({
     doc_type: 'bill',
-    search: search.trim() || undefined,
+    search: debouncedSearch || undefined,
     payment_status: statusFilter === 'all' ? undefined : statusFilter,
     ...dateParams,
     limit: PAGE_SIZE,
@@ -225,18 +227,15 @@ export const AllInvoicesScreen: React.FC<AllInvoicesScreenProps> = ({
       />
 
       <AppContainer className="gap-2.5 pb-2 pt-3">
-        <Input
+        <SearchBar
           value={search}
           onChangeText={setSearch}
+          onClear={() => setSearch('')}
           placeholder={
             vertical.supportsVehicleDetails
               ? 'Search bill #, name, or vehicle no...'
               : 'Search invoice # or customer...'
           }
-          leftIcon="search-outline"
-          rightIcon={search.length > 0 ? 'close-circle' : undefined}
-          onRightIconPress={search.length > 0 ? () => setSearch('') : undefined}
-          className="min-h-12 rounded-full"
         />
 
         <DateRangeFilterChips

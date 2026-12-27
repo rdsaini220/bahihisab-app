@@ -10,11 +10,12 @@ import {
 import { MoneyText } from '@/components/pos/MoneyText';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { toast } from '@/components/primitives/toast';
-import { Input } from '@/components/ui/atoms/Input';
+import { SearchBar } from '@/components/ui/molecules/SearchBar';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { useSearchQuery } from '@/core/hooks/useDebounce';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { httpClient } from '@/core/lib/axios';
@@ -63,6 +64,7 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
       : null
   );
   const [search, setSearch] = useState('');
+  const debouncedSearch = useSearchQuery(search);
   const [offset, setOffset] = useState(0);
   const [accumulated, setAccumulated] = useState<Purchase[]>([]);
   const [exporting, setExporting] = useState(false);
@@ -72,7 +74,7 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
     [customRange, datePreset]
   );
 
-  const filterKey = `${filter}|${search.trim()}|${dateParams.date_from ?? ''}|${dateParams.date_to ?? ''}`;
+  const filterKey = `${filter}|${debouncedSearch}|${dateParams.date_from ?? ''}|${dateParams.date_to ?? ''}`;
   useEffect(() => {
     setOffset(0);
     setAccumulated([]);
@@ -80,7 +82,7 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
 
   const query = usePurchases({
     status: filter,
-    search: search.trim() || undefined,
+    search: debouncedSearch || undefined,
     ...dateParams,
     limit: PAGE_SIZE,
     offset,
@@ -257,14 +259,12 @@ export const PurchaseHistoryScreen: React.FC<PurchaseHistoryScreenProps> = ({
       />
 
       <AppContainer className="flex-1 pt-3">
-        <Input
+        <SearchBar
           value={search}
           onChangeText={setSearch}
+          onClear={() => setSearch('')}
           placeholder="Search supplier, phone, or bill #..."
-          leftIcon="search-outline"
-          rightIcon={search.length > 0 ? 'close-circle' : undefined}
-          onRightIconPress={search.length > 0 ? () => setSearch('') : undefined}
-          className="mb-2.5 min-h-12 rounded-full"
+          className="mb-2.5"
         />
 
         <DateRangeFilterChips

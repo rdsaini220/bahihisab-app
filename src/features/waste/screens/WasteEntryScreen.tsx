@@ -4,11 +4,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { MoneyText } from '@/components/pos/MoneyText';
 import { Button } from '@/components/ui/atoms/Button';
 import { Input } from '@/components/ui/atoms/Input';
+import { SearchBar } from '@/components/ui/molecules/SearchBar';
 import { Text } from '@/components/ui/atoms/Text';
 import { Header } from '@/components/ui/organisms/Header';
 import { AppContainer } from '@/components/ui/templates/AppContainer';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
 import { ScreenFooter } from '@/components/ui/templates/ScreenFooter';
+import { useSearchQuery } from '@/core/hooks/useDebounce';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useProducts } from '@/features/products/api/useProductsApi';
@@ -46,6 +48,7 @@ export const WasteEntryScreen: React.FC<WasteEntryScreenProps> = ({
   const [selectedName, setSelectedName] = useState(initialProductName);
   const [selectedCost, setSelectedCost] = useState(initialUnitCost);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useSearchQuery(search);
 
   const [reason, setReason] = useState<WasteReason>('damaged');
   const [qty, setQty] = useState('1');
@@ -53,7 +56,7 @@ export const WasteEntryScreen: React.FC<WasteEntryScreenProps> = ({
 
   const needsPicker = !selectedId;
   const productsQuery = useProducts(
-    needsPicker ? { search: search.trim() || undefined } : undefined
+    needsPicker ? { search: debouncedSearch || undefined } : undefined
   );
   const pickerItems = useMemo<Product[]>(
     () => (productsQuery.data?.items ?? []).slice(0, 8),
@@ -89,11 +92,11 @@ export const WasteEntryScreen: React.FC<WasteEntryScreenProps> = ({
               <Text size="l1" className="font-semibold text-foreground">
                 Select Product *
               </Text>
-              <Input
+              <SearchBar
                 value={search}
                 onChangeText={setSearch}
+                onClear={() => setSearch('')}
                 placeholder="Search product name or barcode..."
-                leftIcon="search-outline"
               />
               <View className="gap-2">
                 {pickerItems.map((p) => (

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, TouchableOpacity, Modal, ScrollView } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
+import { KeyboardSheet } from '@/components/ui/modals/KeyboardSheet';
 import { Control, Controller, FieldPath, FieldValues } from 'react-hook-form';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@/components/ui/atoms/Text';
@@ -86,59 +87,52 @@ export const FormSelect = <T extends FieldValues>({
               </Text>
             )}
 
-            <Modal
+            <KeyboardSheet
               visible={showModal}
-              transparent
-              animationType="slide"
-              onRequestClose={() => setShowModal(false)}
-            >
-              <View className="flex-1 bg-black/50 justify-end">
-                <View className="bg-card border-t border-border rounded-t-3xl max-h-[70%] p-6">
-                  <View className="flex-row justify-between items-center mb-6">
-                    <Text className="text-lg font-bold text-foreground">
-                      {label || 'Select Option'}
-                    </Text>
-                    <TouchableOpacity
-                      onPress={() => setShowModal(false)}
-                      className="w-9 h-9 rounded-full bg-muted justify-center items-center"
-                    >
-                      <Ionicons name="close" size={20} color={isDark ? "white" : "black"} />
-                    </TouchableOpacity>
-                  </View>
-
-                  <ScrollView showsVerticalScrollIndicator={false} className="mb-4">
-                    <View className="space-y-3 pb-8">
-                      {normalizedOptions.map((opt) => {
-                        const isSelected = value === opt.value;
-                        return (
-                          <TouchableOpacity
-                            key={opt.value}
-                            onPress={() => handleOptionSelect(opt.value)}
-                            className={cn(
-                              'p-4 bg-card border rounded-lg mb-3 flex-row justify-between items-center',
-                              isSelected ? 'border-primary' : 'border-border'
-                            )}
-                          >
-                            <Text
-                              className={cn(
-                                'text-base',
-                                isSelected ? 'text-primary font-bold' : 'text-foreground'
-                              )}
-                            >
-                              {opt.label}
-                            </Text>
-
-                            {isSelected && (
-                              <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
-                            )}
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </View>
-                  </ScrollView>
+              onClose={() => setShowModal(false)}
+              header={
+                <View className="flex-row justify-between items-center mb-4">
+                  <Text className="text-lg font-bold text-foreground">
+                    {label || 'Select Option'}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => setShowModal(false)}
+                    className="w-9 h-9 rounded-full bg-muted justify-center items-center"
+                  >
+                    <Ionicons name="close" size={20} color={isDark ? 'white' : 'black'} />
+                  </TouchableOpacity>
                 </View>
+              }
+            >
+              <View className="space-y-3 pb-2">
+                {normalizedOptions.map((opt) => {
+                  const isSelected = value === opt.value;
+                  return (
+                    <TouchableOpacity
+                      key={opt.value}
+                      onPress={() => handleOptionSelect(opt.value)}
+                      className={cn(
+                        'p-4 bg-card border rounded-lg mb-3 flex-row justify-between items-center',
+                        isSelected ? 'border-primary' : 'border-border'
+                      )}
+                    >
+                      <Text
+                        className={cn(
+                          'text-base',
+                          isSelected ? 'text-primary font-bold' : 'text-foreground'
+                        )}
+                      >
+                        {opt.label}
+                      </Text>
+
+                      {isSelected && (
+                        <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
+                      )}
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
-            </Modal>
+            </KeyboardSheet>
           </View>
         );
       }}

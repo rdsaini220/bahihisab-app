@@ -373,14 +373,17 @@ export const TeamManagementScreen: React.FC = () => {
       <Modal
         visible={Boolean(invitedMember)}
         transparent
+        statusBarTranslucent
+        navigationBarTranslucent
         animationType="fade"
         onRequestClose={() => setInvitedMember(null)}>
         <View
           className="flex-1 items-center justify-center p-5"
           style={{ backgroundColor: isDark ? 'rgba(0,0,0,0.78)' : 'rgba(0,0,0,0.55)' }}>
           <View
+            style={{ backgroundColor: colors.card }}
             className={cn(
-              'w-full items-center gap-3 rounded-3xl bg-card p-6',
+              'w-full max-w-sm items-center gap-3 rounded-3xl p-6',
               isDark && 'border border-border/70'
             )}>
             <View className="h-14 w-14 items-center justify-center rounded-full bg-emerald-soft">
@@ -421,14 +424,17 @@ export const TeamManagementScreen: React.FC = () => {
       <Modal
         visible={Boolean(editingMember)}
         transparent
+        statusBarTranslucent
+        navigationBarTranslucent
         animationType="fade"
         onRequestClose={() => setEditingMember(null)}>
         <View
           className="flex-1 items-center justify-center p-5"
           style={{ backgroundColor: isDark ? 'rgba(0,0,0,0.78)' : 'rgba(0,0,0,0.55)' }}>
           <View
+            style={{ backgroundColor: colors.card }}
             className={cn(
-              'w-full gap-4 rounded-3xl bg-card p-5',
+              'w-full max-w-sm gap-4 rounded-3xl p-5',
               isDark && 'border border-border/70'
             )}>
             <View className="flex-row items-center justify-between">

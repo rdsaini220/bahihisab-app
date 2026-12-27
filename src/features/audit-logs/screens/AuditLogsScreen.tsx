@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { Spinner } from '@/components/ui/atoms/Spinner';
 import { Text } from '@/components/ui/atoms/Text';
+import { SearchBar } from '@/components/ui/molecules/SearchBar';
 import { Header } from '@/components/ui/organisms/Header';
 import { ScreenContainer } from '@/components/ui/templates/ScreenContainer';
+import { useSearchQuery } from '@/core/hooks/useDebounce';
 import { useSafeAreaPadding } from '@/core/hooks/useSafeAreaPadding';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useShopStore } from '@/core/store/shop.store';
@@ -60,11 +62,12 @@ export const AuditLogsScreen: React.FC = () => {
 
   const [category, setCategory] = useState('ALL');
   const [search, setSearch] = useState('');
+  const debouncedSearch = useSearchQuery(search);
   const [selected, setSelected] = useState<ShopAuditLogItem | null>(null);
 
   const { data, isLoading, isFetching, refetch } = useShopAuditLogs({
     category,
-    search,
+    search: debouncedSearch,
     limit: 60,
   });
 
@@ -101,23 +104,14 @@ export const AuditLogsScreen: React.FC = () => {
 
       {/* Search + Category Chips */}
       <View className="border-b border-border/50 bg-background px-4 pb-3 pt-3">
-        <View className="flex-row items-center rounded-2xl border border-border/60 bg-card px-3.5 py-2.5">
-          <Ionicons name="search-outline" size={18} color={colors.mutedForeground} />
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder={t('audit.searchPlaceholder', {
-              defaultValue: 'Search bill no., action or staff...',
-            })}
-            placeholderTextColor={colors.mutedForeground}
-            style={{ flex: 1, marginLeft: 8, color: colors.foreground, fontSize: 14, textAlign: 'left' }}
-          />
-          {search ? (
-            <Pressable onPress={() => setSearch('')} hitSlop={8}>
-              <Ionicons name="close-circle" size={18} color={colors.mutedForeground} />
-            </Pressable>
-          ) : null}
-        </View>
+        <SearchBar
+          value={search}
+          onChangeText={setSearch}
+          onClear={() => setSearch('')}
+          placeholder={t('audit.searchPlaceholder', {
+            defaultValue: 'Search bill no., action or staff...',
+          })}
+        />
 
         <ScrollView
           horizontal
